@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-B">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ジドリリ デモ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', 'system-ui', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f4f4f0; /* Light warm gray background */
+            color: #1f2937; /* Dark gray text (Tailwind's gray-800) */
+            line-height: 1.7;
+        }
+        .accent-color { color: #2563eb; } /* Darker Blue Accent (Tailwind blue-600) */
+        .bg-accent-color { background-color: #2563eb; }
+        .border-accent-color { border-color: #2563eb; }
+
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); } /* Tailwind's shadow-md */
+        
+        .btn-primary {
+            background-color: #2563eb; /* Darker Blue Accent */
+            color: white; 
+            font-weight: 700;
+            border-radius: 0.5rem; /* md */
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8; /* Darker blue-700 */
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background-color: #e5e7eb; /* Tailwind gray-200 */
+            color: #1f2937; /* Dark gray text */
+            border: 1px solid #d1d5db; /* Tailwind gray-300 */
+            border-radius: 0.5rem;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db; /* Tailwind gray-300 */
+            border-color: #9ca3af; /* Tailwind gray-400 */
+        }
+
+        .form-input, .form-textarea, .form-select, .form-file-input {
+            background-color: #ffffff; /* White input background */
+            border-color: #d1d5db; /* Tailwind gray-300 */
+            color: #1f2937; /* Dark gray text */
+            border-radius: 0.5rem; /* md */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: #9ca3af; /* Tailwind gray-400 */
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus, .form-file-input:focus {
+            border-color: #2563eb; /* Accent border on focus */
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2); 
+            outline: none;
+        }
+        .form-file-input::file-selector-button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+        }
+        .form-file-input::file-selector-button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .slide-up { animation: slideUp 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .required-label::after { content: ' *'; color: #ef4444; } /* Tailwind red-500 */
+        .ai-generating-btn-spinner { animation: spin 1s linear infinite; display: inline-block; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .image-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+        .image-preview-item { position: relative; border: 1px solid #e5e7eb; border-radius: 0.5rem; overflow: hidden; }
+        .image-preview-item img { width: 100%; height: 100px; object-fit: cover; }
+        .image-preview-item button { position: absolute; top: 0.25rem; right: 0.25rem; background-color: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 1.5rem; height: 1.5rem; font-size: 0.75rem; line-height: 1.5rem; text-align: center; cursor: pointer; }
+        .logo-preview { max-width: 150px; max-height: 75px; margin-top: 0.5rem; border: 1px solid #e5e7eb; border-radius: 0.25rem; background-color: #f9fafb; padding: 5px;}
+
+        /* Custom scrollbar for Webkit browsers */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e5e7eb; } /* Lighter track */
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 4px; } /* Medium gray thumb */
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; } /* Darker gray on hover */
+        
+        .form-field-group { /* Style for field groups */
+            border: 1px solid #d1d5db; /* Tailwind gray-300 */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 1rem; /* p-4 */
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+        .legal-page-container {
+            min-height: calc(100vh - 10rem); /* Adjust based on navbar and footer height */
+            padding-top: 7rem; /* Space for fixed navbar */
+            padding-bottom: 3rem;
+        }
+        .legal-page-content h2 {
+            font-size: 1.5rem; /* text-2xl */
+            font-weight: 700; /* font-bold */
+            color: #111827; /* gray-900 */
+            margin-top: 1.5rem; /* mt-6 */
+            margin-bottom: 0.75rem; /* mb-3 */
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 0.5rem;
+        }
+         .legal-page-content h3 {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            color: #1f2937; /* gray-800 */
+            margin-top: 1.25rem; /* mt-5 */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+        .legal-page-content p {
+            margin-bottom: 1rem; /* mb-4 */
+            line-height: 1.75;
+            color: #374151; /* gray-700 */
+        }
+        .legal-page-content ul {
+            list-style-type: disc;
+            margin-left: 1.5rem; /* ml-6 */
+            margin-bottom: 1rem; /* mb-4 */
+        }
+         .legal-page-content li {
+            margin-bottom: 0.25rem; /* mb-1 */
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Constants ---
+        const NAV_LINKS_CONFIG = [ 
+            { name: 'ホーム', href: '#', page: 'home' },
+            { name: 'プレスリリース作成', href: '#', page: 'upload' }, 
+            { name: '料金プラン', href: '#', page: 'pricing' },
+            { name: '会社概要', href: '#', page: 'company' }, 
+            { name: 'サポート', href: '#', page: 'support' },
+            // Removed: { name: '利用規約', href: '#', page: 'terms'},
+            // Removed: { name: 'プライバシーポリシー', href: '#', page: 'privacy'}
+        ];
+        
+        const NOTO_SANS_JP_REGULAR_BASE64 = "PLACEHOLDER_FOR_ACTUAL_BASE64_FONT_DATA_VERY_LONG_STRING";
+        const FONT_NAME_PDF = "NotoSansJP"; 
+
+
+        // --- Icons ---
+        const ArrowUpTrayIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-12 h-12 mx-auto text-gray-400"> <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /> </svg> );
+        const CheckCircleIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 text-green-500"> <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" /> </svg> );
+        const SparklesIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"> <path fillRule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.39-3.27 3.27a.75.75 0 0 0 .53 1.28h1.866l-1.83 4.401c-.321.772.754 1.54 1.475 1.168l4.753-.39 3.27-3.27a.75.75 0 0 0-.53-1.28H8.868l1.83-4.401c.321-.772-.754-1.54-1.475-1.168L5.247 8.868.25 8.478Z" clipRule="evenodd" /> </svg>);
+        const LoadingSpinnerIcon = () => ( <svg className="ai-generating-btn-spinner w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"> <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle> <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path> </svg> );
+        const XMarkIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>); 
+        const ClipboardIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 mr-1"><path strokeLinecap="round" strokeLinejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>);
+        const MapPinIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 mr-2 text-blue-500"><path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.145l.005-.002.007-.004.011-.007a48.454 48.454 0 00.64-.41l.004-.002.002-.001l.002-.002c.163-.129.31-.267.438-.414l.002-.002.002-.002a6.932 6.932 0 00.34-.404l.002-.002.002-.002.001-.001a5.574 5.574 0 00.194-.249l.001-.002.001-.002c.16-.203.305-.417.43-.641l.001-.002.001-.002c.152-.27.285-.552.396-.838l.001-.002.001-.002c.102-.27.188-.549.256-.833l.001-.002.001-.002c.06-.25.104-.508.132-.773l.001-.002.001-.002a7.01 7.01 0 00.03-.55l.001-.002.001-.001C12 10.933 12 10.462 12 10a2 2 0 00-2-2S8 7.067 8 10c0 .462 0 .933.003 1.388l.001.001.001.002.001.002c.028.265.072.523.132.773l.001.002.001.002c.068.284.154.563.256.833l.001.002.001.002c.11.286.244.569.396.838l.001.002.001.002c.125.224.27.438.43.641l.001.002.001-.002a5.574 5.574 0 00.194-.249l.001-.002.001-.002.002-.002a6.932 6.932 0 00.34-.404l.002-.002.002-.002.001-.001a48.454 48.454 0 00.64-.41l.004-.002.002-.001.002-.002a5.741 5.741 0 00.281-.145l.005-.002.007-.004.011-.007.018-.008.006-.003ZM10 11.25a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5Z" clipRule="evenodd" /></svg>);
+        const PhoneIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 mr-2 text-blue-500"><path fillRule="evenodd" d="M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.716 3.223a1.5 1.5 0 01-1.052 1.767l-.933.267c-.41.117-.643.555-.48.95a11.542 11.542 0 006.254 6.254c.395.163.833-.07.95-.48l.267-.933a1.5 1.5 0 011.767-1.052l3.223.716A1.5 1.5 0 0118 15.352V16.5a1.5 1.5 0 01-1.5 1.5H15c-1.149 0-2.263-.15-3.326-.43A13.022 13.022 0 012.43 8.326 13.019 13.019 0 012 5V3.5Z" clipRule="evenodd" /></svg>);
+        const EnvelopeIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 mr-2 text-blue-500"><path d="M3 4a2 2 0 00-2 2v1.161l8.441 4.221a1.25 1.25 0 001.118 0L19 7.162V6a2 2 0 00-2-2H3Z" /><path d="M19 8.839l-7.77 3.885a2.75 2.75 0 01-2.46 0L1 8.839V14a2 2 0 002 2h14a2 2 0 002-2V8.839Z" /></svg>);
+        const GlobeAltIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 mr-2 text-blue-500"><path fillRule="evenodd" d="M9.492 2.004a.75.75 0 01.016.005L10 2.01l.492-.001a.75.75 0 01.016-.005A10.038 10.038 0 0110 2c.193 0 .385.007.573.021A8.509 8.509 0 0112.75 2.5a.75.75 0 01.5.255l.09.1a.75.75 0 01.037.335l.001.015c.02.18.032.363.032.545a8.5 8.5 0 01-2.478 5.843.75.75 0 01-1.06 0A8.5 8.5 0 017.5 3.65a.75.75 0 01.038-.35l.09-.1a.75.75 0 01.5-.255A8.509 8.509 0 019.427 2.02 10.038 10.038 0 0110 2c.193 0 .385.007.573.021ZM8.363 3.081A7.004 7.004 0 007.65 5.566a.75.75 0 001.044.205 4.042 4.042 0 014.612 0 .75.75 0 001.044-.205 7.004 7.004 0 00-.712-2.485A6.976 6.976 0 0010 3c-.689 0-1.354.1-1.972.282a.75.75 0 01-.38.08L7.5 3.5a.75.75 0 01-.137-.081ZM10 4.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11Z" clipRule="evenodd" /></svg>);
+
+
+        // --- UI Components (Restored and Styled for New Theme) ---
+        function Button({ variant = 'primary', size = 'md', children, className = '', ...props }) {
+            const sizeClasses = {
+                sm: 'px-3 py-1.5 text-sm',
+                md: 'px-4 py-2 text-base',
+                lg: 'px-6 py-3 text-lg',
+            };
+            const variantClasses = {
+                primary: 'btn-primary',
+                secondary: 'btn-secondary',
+                ghost: 'hover:bg-gray-200 text-gray-700', 
+                link: 'text-blue-600 underline-offset-4 hover:underline hover:text-blue-500', 
+            };
+            return (
+                <button
+                    className={`inline-flex items-center justify-center font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
+                    {...props}
+                >
+                    {children}
+                </button>
+            );
+        }
+
+        function Card({ children, className = '', ...props }) {
+            return (
+                <div className={`bg-white border border-gray-200 rounded-lg card-shadow ${className}`} {...props}> 
+                    {children}
+                </div>
+            );
+        }
+        function CardHeader({ children, className = '' }) {
+            return <div className={`p-6 border-b border-gray-200 ${className}`}>{children}</div>; 
+        }
+        function CardTitle({ children, className = '' }) {
+            return <h3 className={`text-2xl font-semibold leading-none tracking-tight text-gray-900 ${className}`}>{children}</h3>; 
+        }
+        function CardDescription({ children, className = '' }) {
+            return <p className={`text-sm text-gray-500 ${className}`}>{children}</p>; 
+        }
+        function CardContent({ children, className = '' }) {
+            return <div className={`p-6 ${className}`}>{children}</div>; 
+        }
+        function CardFooter({ children, className = '' }) {
+            return <div className={`flex items-center p-6 border-t border-gray-200 ${className}`}>{children}</div>; 
+        }
+
+        function Input({ type = 'text', placeholder, className = '', value, onChange, id, name, required }) {
+            return ( <input type={type} id={id} name={name} placeholder={placeholder} value={value || ''} onChange={onChange} required={required} className={`form-input flex h-10 w-full px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50 ${className}`} /> );
+        }
+        function Textarea({ placeholder, className = '', value, onChange, id, name, required, rows = 3 }) {
+            return ( <textarea id={id} name={name} placeholder={placeholder} value={value || ''} onChange={onChange} required={required} rows={rows} className={`form-textarea flex min-h-[80px] w-full p-3 text-sm placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50 ${className}`} /> );
+        }
+        function Label({ htmlFor, children, className = '', required }) {
+            const requiredClass = required ? "required-label" : "";
+            return <label htmlFor={htmlFor} className={`block text-sm font-medium text-gray-700 ${requiredClass} ${className}`}>{children}</label>; 
+        }
+        function Select({ children, className = '', value, onChange, id, name, required }) {
+            return ( <select id={id} name={name} value={value || ''} onChange={onChange} required={required} className={`form-select flex h-10 w-full items-center justify-between px-3 py-2 text-sm placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 ${className}`} > {children} </select> );
+        }
+        
+        function Tabs({ defaultValue, value: controlledValue, onValueChange, children, className = '' }) {
+            const [internalValue, setInternalValue] = useState(defaultValue);
+            const isControlled = controlledValue !== undefined;
+            const currentValue = isControlled ? controlledValue : internalValue;
+            const handleValueChange = (newValue) => { if (!isControlled) { setInternalValue(newValue); } if (onValueChange) { onValueChange(newValue); } };
+            let listElement = null; const contentElements = [];
+            React.Children.forEach(children, child => { if (!React.isValidElement(child)) return; if (child.type === TabsList) { listElement = React.cloneElement(child, { ...child.props, currentValue: currentValue, onValueChange: handleValueChange, }); } else if (child.type === TabsContent) { contentElements.push(child); } });
+            const activeContent = contentElements.find(content => React.isValidElement(content) && content.props.value === currentValue);
+            return ( <div className={className}> {listElement} {activeContent} </div> );
+        }
+        function TabsList({ children, className = '', currentValue, onValueChange }) { 
+            return ( <div className={`flex flex-nowrap overflow-x-auto border-b border-gray-300 mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6 ${className}`}> {React.Children.map(children, child => { if (!React.isValidElement(child) || child.type !== TabsTrigger) return child; return React.cloneElement(child, { ...child.props, isActive: child.props.value === currentValue, onClick: () => onValueChange(child.props.value), }); })} </div> );
+        }
+        function TabsTrigger({ value, children, isActive, onClick, className = '', isInvalid }) { 
+            return ( <button type="button" onClick={onClick} role="tab" aria-selected={isActive} data-state={isActive ? 'active' : 'inactive'} 
+            className={`py-3 px-4 font-medium text-sm whitespace-nowrap focus:outline-none transition-colors mr-1 last:mr-0
+                ${isActive 
+                    ? 'border-b-2 border-blue-600 text-blue-600' // Accent color for active tab
+                    : 'text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-400'
+                }
+                ${isInvalid ? 'ring-1 ring-red-500' : ''} ${className}`} > {children} {isInvalid && <span className="ml-1 text-red-500">*</span>} </button> );
+        }
+        function TabsContent({ value, children, className = '' }) { return ( <div role="tabpanel" className={`ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${className}`}> {children} </div> ); }
+        function Progress({ value, className = '' }) { return ( <div className={`relative h-2 w-full overflow-hidden rounded-full bg-gray-200 ${className}`}> <div className="h-full w-full flex-1 bg-blue-600 transition-all" style={{ transform: `translateX(-${100 - (value || 0)}%)` }} /> </div> ); }
+
+
+        // --- Layout Components ---
+        function Navbar({ currentPage, onNavigate }) { 
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false); 
+            return ( 
+                <nav className="bg-white bg-opacity-90 backdrop-blur-md fixed w-full top-0 z-50 border-b border-gray-200"> 
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"> 
+                        <div className="flex h-20 items-center justify-between"> 
+                            <div className="flex items-center"> 
+                                <div className="flex-shrink-0"> 
+                                    <span className="font-black text-3xl text-gray-900 tracking-tight">ジドリリ<span className="accent-color">.</span></span> 
+                                </div> 
+                            </div> 
+                            <div className="hidden md:flex items-center space-x-6"> 
+                                {NAV_LINKS_CONFIG.map((item) => ( 
+                                    <a key={item.name} href={item.href} onClick={(e) => { e.preventDefault(); onNavigate(item.page); }} className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${currentPage === item.page ? 'text-blue-600 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}> {item.name} </a> 
+                                ))} 
+                                <Button variant="primary" size="md" onClick={() => onNavigate('upload')} className="shadow-lg"> 無料で試す </Button> 
+                            </div> 
+                            <div className="-mr-2 flex md:hidden"> 
+                                <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} type="button" className="inline-flex items-center justify-center rounded-md bg-gray-100 p-2 text-gray-500 hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500" aria-controls="mobile-menu" aria-expanded={mobileMenuOpen}> 
+                                    <span className="sr-only">メインメニューを開く</span> 
+                                    {mobileMenuOpen ? ( <svg className="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg> ) : ( <svg className="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg> )} 
+                                </button> 
+                            </div> 
+                        </div> 
+                    </div> 
+                    {mobileMenuOpen && ( <div className="md:hidden bg-white border-t border-gray-200" id="mobile-menu"> <div className="space-y-1 px-2 pb-3 pt-2 sm:px-3"> {NAV_LINKS_CONFIG.map((item) => ( <a key={item.name} href={item.href} onClick={(e) => { e.preventDefault(); onNavigate(item.page); setMobileMenuOpen(false); }} className={`block px-3 py-2 rounded-md text-base font-medium ${currentPage === item.page ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}> {item.name} </a> ))} </div> <div className="border-t border-gray-200 pb-3 pt-4 px-5"> <Button variant="primary" size="md" className="w-full" onClick={() => { onNavigate('upload'); setMobileMenuOpen(false);}}> 無料で試す </Button> </div> </div> )} 
+                </nav> 
+            ); 
+        }
+        function Footer({ onNavigate }) { 
+            return ( 
+                <footer className="bg-gray-100 border-t border-gray-200 text-gray-600"> 
+                    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"> 
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-8"> 
+                            <div> <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-700">サービス</h3> <ul role="list" className="mt-4 space-y-2"> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('home')}} className="text-base hover:text-blue-600">ホーム</a></li> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('upload')}} className="text-base hover:text-blue-600">プレスリリース作成</a></li> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('pricing')}} className="text-base hover:text-blue-600">料金プラン</a></li> </ul> </div> 
+                            <div> <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-700">企業情報</h3> <ul role="list" className="mt-4 space-y-2"> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('company')}}  className="text-base hover:text-blue-600">会社概要</a></li> <li><a href="#" className="text-base hover:text-blue-600">採用情報</a></li> </ul> </div> 
+                            <div> <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-700">サポート</h3> <ul role="list" className="mt-4 space-y-2"> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('docs')}} className="text-base hover:text-blue-600">ドキュメント</a></li> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('support')}} className="text-base hover:text-blue-600">お問い合わせ</a></li> </ul> </div> 
+                            <div> <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-700">法務</h3> <ul role="list" className="mt-4 space-y-2"> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('terms')}} className="text-base hover:text-blue-600">利用規約</a></li> <li><a href="#" onClick={(e) => {e.preventDefault(); onNavigate('privacy')}} className="text-base hover:text-blue-600">プライバシーポリシー</a></li> </ul> </div> 
+                        </div> 
+                        <div className="mt-8 border-t border-gray-300 pt-8 text-center"> 
+                            <p className="text-base text-gray-500">© {new Date().getFullYear()} ジドリリ. All rights reserved.</p> 
+                        </div> 
+                    </div> 
+                </footer> 
+            ); 
+        }
+        
+        // --- HomePage Components ---
+        function HeroSection({ onCTAClick }) { return ( <div className="bg-stone-50 text-gray-800 py-20 sm:py-32"> <div className="mx-auto max-w-7xl px-6 lg:px-8"> <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 items-center"> <div className="text-center lg:text-left"> <h1 className="text-4xl font-bold tracking-tight sm:text-6xl leading-tight"> <span className="block">AIが瞬時に作成</span> <span className="block accent-color">魅力的なプレスリリースを。</span> </h1> <p className="mt-6 text-lg leading-8 text-gray-600"> 新製品やサービスの発表をもっと簡単に、もっと効果的に。AIプレスリリース自動生成サービスが、あなたの広報活動を強力にサポートします。 </p> <div className="mt-10 flex items-center justify-center gap-x-6 lg:justify-start"> <Button variant="primary" size="lg" onClick={onCTAClick}> 今すぐ無料で試す </Button> <Button variant="link" size="lg" className="text-gray-700 hover:text-blue-600"> さらに詳しく <span aria-hidden="true">→</span> </Button> </div> </div> <div className="mt-16 lg:mt-0 h-80 lg:h-auto"> <img className="rounded-lg shadow-2xl object-cover w-full h-full" src="https://placehold.co/800x600/E0E0E0/2563EB?text=ジドリリ+Mockup" alt="AIプレスリリース生成サービスデモ画像" onError={(e) => e.target.src = 'https://placehold.co/800x600/cccccc/333333?text=Image+Error'} /> </div> </div> </div> </div> ); }
+        function LogoCloudSection() { 
+            const logos = ["TRUSTED CORP", "SecureAI", "InnovateHub", "PR Experts", "Media Partner"];
+            return (
+                <div className="bg-white py-12 sm:py-16">
+                    <div className="mx-auto max-w-7xl px-6 lg:px-8">
+                        <h2 className="text-center text-lg font-semibold leading-8 text-gray-900">
+                            多くの企業に信頼されています
+                        </h2>
+                        <div className="mx-auto mt-10 grid max-w-lg grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-3 lg:mx-0 lg:max-w-none lg:grid-cols-5">
+                            {logos.map(logo => (
+                                <div key={logo} className="col-span-1 flex justify-center">
+                                     <p className="text-gray-500 font-medium text-center opacity-75 hover:opacity-100 transition-opacity">{logo}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        const featuresData = [ { name: 'AIによる自動生成', description: '製品情報を入力するだけで、AIが最適なプレスリリースのドラフトを数分で作成します。', icon: '✨' }, { name: '簡単操作', description: '直感的なインターフェースで、誰でも簡単に高品質なプレスリリースを作成できます。', icon: '🖱️' }, { name: '多様な出力形式', description: 'PDF、DOCX形式でのエクスポートや、主要プレスリリース配信サービスとの連携（予定）も。', icon: '📄' }, ];
+        function FeaturesSection() { 
+            return (
+                <div className="bg-stone-50 py-16 sm:py-24">
+                    <div className="mx-auto max-w-7xl px-6 lg:px-8">
+                        <div className="mx-auto max-w-2xl lg:text-center">
+                            <h2 className="text-base font-semibold leading-7 accent-color">より速く、より効果的に</h2>
+                            <p className="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+                                広報担当者のための革新的なツール
+                            </p>
+                            <p className="mt-6 text-lg leading-8 text-gray-600">
+                                時間のかかるプレスリリース作成作業から解放され、戦略的な広報活動に集中できます。
+                            </p>
+                        </div>
+                        <div className="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-none">
+                            <dl className="grid max-w-xl grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-3">
+                                {featuresData.map((feature) => (
+                                    <div key={feature.name} className="flex flex-col items-center text-center lg:items-start lg:text-left p-6 rounded-lg bg-white hover:bg-gray-50 transition-colors duration-300 card-shadow slide-up">
+                                        <dt className="flex items-center gap-x-3 text-xl font-semibold leading-7 text-gray-900">
+                                            <span className="text-3xl">{feature.icon}</span>
+                                            {feature.name}
+                                        </dt>
+                                        <dd className="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-600">
+                                            <p className="flex-auto">{feature.description}</p>
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        function PricingTeaserSection({ onCTAClick }) { 
+             return (
+                <div className="bg-white">
+                    <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 lg:px-8">
+                        <div className="mx-auto max-w-2xl text-center">
+                            <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+                                シンプルな料金プラン
+                            </h2>
+                            <p className="mt-6 text-lg leading-8 text-gray-600">
+                                まずは無料でお試しください。あなたのビジネスに最適なプランがきっと見つかります。
+                            </p>
+                            <div className="mt-10 flex items-center justify-center gap-x-6">
+                                <Button variant="primary" size="lg" onClick={onCTAClick}>
+                                    料金プランを見る
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        function HomePage({ onNavigate }) { return ( <div className="fade-in pt-20"> <HeroSection onCTAClick={() => onNavigate('upload')} /> <FeaturesSection /> <PricingTeaserSection onCTAClick={() => onNavigate('pricing')} /> <LogoCloudSection /> </div> ); }
+
+        // --- Company Page ---
+        function CompanyPage() {
+            const companyInfo = {
+                name: "株式会社Casokdo（カソクド）",
+                englishName: "Casokdo Co., Ltd.",
+                address: "〒162-0807 東京都新宿区東榎町4-2 神楽坂グリーンランドビル6F",
+                tel: "03-3528-9716",
+                fax: "03-3528-9719",
+                web: "http://www.a-ms2.com/"
+            };
+            return (
+                <div className="min-h-screen bg-stone-100 text-gray-800 py-16 px-4 sm:px-6 lg:px-8 pt-24"> 
+                    <div className="max-w-3xl mx-auto">
+                        <Card className="bg-white border border-gray-200">
+                            <CardHeader>
+                                <CardTitle className="text-3xl font-bold accent-color text-center">会社概要</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-6 text-lg text-gray-700">
+                                <div>
+                                    <h4 className="font-semibold text-xl text-gray-900">会社名</h4>
+                                    <p>{companyInfo.name}</p>
+                                    <p className="text-sm text-gray-500">{companyInfo.englishName}</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-xl text-gray-900">所在地</h4>
+                                    <p className="flex items-center"><MapPinIcon /> {companyInfo.address} <a href={`https://maps.google.com/?q=${encodeURIComponent(companyInfo.address)}`} target="_blank" rel="noopener noreferrer" className="ml-2 text-blue-600 hover:text-blue-500 text-sm">[MAP]</a></p>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-xl text-gray-900">連絡先</h4>
+                                    <p className="flex items-center"><PhoneIcon /> TEL: {companyInfo.tel}</p>
+                                    <p className="text-gray-500 text-sm ml-7">FAX: {companyInfo.fax}</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-xl text-gray-900">Webサイト</h4>
+                                    <p className="flex items-center"><GlobeAltIcon /><a href={companyInfo.web} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-500">{companyInfo.web}</a></p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- Support Page (Contact Form) ---
+        function SupportPage() {
+            const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
+            const [formMessage, setFormMessage] = useState('');
+
+            const handleContactChange = (e) => {
+                setContactForm({ ...contactForm, [e.target.name]: e.target.value });
+            };
+
+            const handleContactSubmit = (e) => {
+                e.preventDefault();
+                const { name, email, subject, message } = contactForm;
+                if (!name || !email || !subject || !message) {
+                    setFormMessage({type: 'error', text: 'すべての項目を入力してください。'});
+                    return;
+                }
+                const mailtoLink = `mailto:info@a-ms2.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`お名前: ${name}\nメールアドレス: ${email}\n\nメッセージ:\n${message}`)}`;
+                window.location.href = mailtoLink;
+                setFormMessage({type: 'success', text: 'メールソフトが起動します。内容をご確認の上、送信してください。'});
+                setContactForm({ name: '', email: '', subject: '', message: '' }); 
+            };
+
+            return (
+                <div className="min-h-screen bg-stone-100 text-gray-800 py-16 px-4 sm:px-6 lg:px-8 pt-24">
+                    <div className="max-w-3xl mx-auto">
+                        <Card className="bg-white border border-gray-200">
+                            <CardHeader>
+                                <CardTitle className="text-3xl font-bold accent-color text-center">お問い合わせ</CardTitle>
+                                <CardDescription className="text-center text-gray-500 mt-2">ご不明な点やご要望がございましたら、お気軽にお問い合わせください。</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <form onSubmit={handleContactSubmit} className="space-y-6">
+                                    <div>
+                                        <Label htmlFor="name" required className="text-gray-700">お名前</Label>
+                                        <Input type="text" name="name" id="name" value={contactForm.name} onChange={handleContactChange} required placeholder="山田 太郎" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="email" required className="text-gray-700">メールアドレス</Label>
+                                        <Input type="email" name="email" id="email" value={contactForm.email} onChange={handleContactChange} required placeholder="your@email.com" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="subject" required className="text-gray-700">件名</Label>
+                                        <Input type="text" name="subject" id="subject" value={contactForm.subject} onChange={handleContactChange} required placeholder="お問い合わせ件名" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="message" required className="text-gray-700">お問い合わせ内容</Label>
+                                        <Textarea name="message" id="message" value={contactForm.message} onChange={handleContactChange} required rows={6} placeholder="お問い合わせ内容を具体的にご記入ください。" />
+                                    </div>
+                                    {formMessage && (
+                                        <p className={`text-sm ${formMessage.type === 'error' ? 'text-red-500' : 'text-green-600'}`}>{formMessage.text}</p>
+                                    )}
+                                    <div className="text-center">
+                                        <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto">送信</Button>
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            );
+        }
+        
+        // --- Legal Pages ---
+        function TermsOfServicePage() {
+            return (
+                <div className="legal-page-container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-gray-700">
+                    <Card className="bg-white border border-gray-200">
+                        <CardHeader>
+                            <CardTitle className="text-3xl font-bold accent-color text-center">利用規約</CardTitle>
+                        </CardHeader>
+                        <CardContent className="legal-page-content prose prose-stone lg:prose-lg">
+                            <h2>第1条（本規約への同意）</h2>
+                            <p>本利用規約（以下「本規約」といいます。）は、ジドリリ（以下「当サービス」といいます。）の利用条件を定めるものです。ユーザーの皆様（以下「ユーザー」といいます。）には、本規約に従って当サービスをご利用いただきます。</p>
+                            <p>ユーザーは、当サービスを利用することにより、本規約の全ての記載内容に同意したものとみなされます。</p>
+
+                            <h2>第2条（禁止事項）</h2>
+                            <p>ユーザーは、当サービスの利用にあたり、以下の行為をしてはなりません。</p>
+                            <ul>
+                                <li>法令または公序良俗に違反する行為</li>
+                                <li>犯罪行為に関連する行為</li>
+                                <li>当サービスのサーバーまたはネットワークの機能を破壊したり、妨害したりする行為</li>
+                                <li>当サービスの運営を妨害するおそれのある行為</li>
+                                <li>他のユーザーに関する個人情報等を収集または蓄積する行為</li>
+                                <li>他のユーザーに成りすます行為</li>
+                                <li>当サービスに関連して、反社会的勢力に対して直接または間接に利益を供与する行為</li>
+                                <li>その他、当サービスが不適切と判断する行為</li>
+                            </ul>
+
+                            <h2>第3条（免責事項）</h2>
+                            <p>当サービスは、ユーザーが当サービスを利用したこと、または利用できなかったことにより被った損害について、一切の責任を負いません。</p>
+                            <p>当サービスは、当サービスに関する遅滞、変更、中断、中止または廃止、当サービスを通じて登録、提供される情報等の流失もしくは消失等、またはその他当サービスに関連して発生したユーザーの損害について、一切の責任を負いません。</p>
+
+                            <h2>第4条（サービス内容の変更等）</h2>
+                            <p>当サービスは、ユーザーに通知することなく、当サービスの内容を変更しまたは当サービスの提供を中止することができるものとし、これによってユーザーに生じた損害について一切の責任を負いません。</p>
+                            
+                            <h2>第5条（利用規約の変更）</h2>
+                            <p>当サービスは、必要と判断した場合には、ユーザーに通知することなくいつでも本規約を変更することができるものとします。変更後の利用規約は、当サービスのウェブサイト内に掲示された時点から効力を生じるものとします。</p>
+
+                            <h2>第6条（準拠法・裁判管轄）</h2>
+                            <p>本規約の解釈にあたっては、日本法を準拠法とします。</p>
+                            <p>当サービスに関して紛争が生じた場合には、当サービスの本店所在地を管轄する裁判所を専属的合意管轄とします。</p>
+                            
+                            <p className="text-sm text-gray-500 mt-8">最終更新日: 2025年5月29日</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            );
+        }
+
+        function PrivacyPolicyPage() {
+            return (
+                <div className="legal-page-container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-gray-700">
+                    <Card className="bg-white border border-gray-200">
+                        <CardHeader>
+                            <CardTitle className="text-3xl font-bold accent-color text-center">プライバシーポリシー</CardTitle>
+                        </CardHeader>
+                        <CardContent className="legal-page-content prose prose-stone lg:prose-lg">
+                            <p>ジドリリ（以下「当サービス」といいます。）は、ユーザーの個人情報保護の重要性について認識し、個人情報の保護に関する法律（以下「個人情報保護法」といいます。）を遵守するとともに、以下のプライバシーポリシー（以下「本プライバシーポリシー」といいます。）に従い、適切な取扱い及び保護に努めます。</p>
+
+                            <h2>第1条（個人情報の定義）</h2>
+                            <p>本プライバシーポリシーにおいて、個人情報とは、個人情報保護法第2条第1項により定義された個人情報、すなわち、生存する個人に関する情報であって、当該情報に含まれる氏名、生年月日その他の記述等により特定の個人を識別することができるもの（他の情報と容易に照合することができ、それにより特定の個人を識別することができることとなるものを含みます。）、もしくは個人識別符号が含まれる情報を意味します。</p>
+
+                            <h2>第2条（個人情報の利用目的）</h2>
+                            <p>当サービスは、ユーザーの個人情報を、以下の目的で利用いたします。</p>
+                            <ul>
+                                <li>当サービスの提供のため</li>
+                                <li>当サービスに関するご案内、お問い合わせ等への対応のため</li>
+                                <li>当サービスに関する当サービスの規約、ポリシー等（以下「規約等」といいます。）に違反する行為に対する対応のため</li>
+                                <li>当サービスに関する規約等の変更などを通知するため</li>
+                                <li>上記の利用目的に付随する利用目的のため</li>
+                            </ul>
+
+                            <h2>第3条（個人情報利用の制限）</h2>
+                            <p>当サービスは、個人情報保護法その他の法令により許容される場合を除き、ユーザーの同意を得ず、利用目的の達成に必要な範囲を超えて個人情報を取り扱いません。但し、次の場合はこの限りではありません。</p>
+                            <ul>
+                                <li>法令に基づく場合</li>
+                                <li>人の生命、身体又は財産の保護のために必要がある場合であって、本人の同意を得ることが困難であるとき</li>
+                                <li>公衆衛生の向上又は児童の健全な育成の推進のために特に必要がある場合であって、本人の同意を得ることが困難であるとき</li>
+                                <li>国の機関もしくは地方公共団体又はその委託を受けた者が法令の定める事務を遂行することに対して協力する必要がある場合であって、本人の同意を得ることにより当該事務の遂行に支障を及ぼすおそれがあるとき</li>
+                            </ul>
+
+                            <h2>第4条（個人情報の安全管理）</h2>
+                            <p>当サービスは、個人情報の紛失、破壊、改ざん及び漏洩などのリスクに対して、個人情報の安全管理が図られるよう、必要かつ適切な措置を講じます。</p>
+                            
+                            <h2>第5条（お問い合わせ）</h2>
+                            <p>開示等のお申出、ご意見、ご質問、苦情のお申出その他個人情報の取扱いに関するお問い合わせは、当サービスの「サポート」ページよりお問い合わせください。</p>
+
+                            <h2>第6条（継続的改善）</h2>
+                            <p>当サービスは、個人情報の取扱いに関する運用状況を適宜見直し、継続的な改善に努めるものとし、必要に応じて、本プライバシーポリシーを変更することがあります。</p>
+
+                             <p className="text-sm text-gray-500 mt-8">最終更新日: 2025年5月29日</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            );
+        }
+
+
+        // --- UploadPage Components (Step 0) ---
+        // Restored FileDropZoneComponent definition
+        function FileDropZoneComponent({ onFilesSelected, uploadedFiles, onRemoveFile }) { 
+            const [isDragging, setIsDragging] = useState(false); 
+            const fileInputRef = useRef(null); 
+            const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); }; 
+            const handleDragLeave = (e) => { e.preventDefault(); setIsDragging(false); }; 
+            const handleDrop = (e) => { e.preventDefault(); setIsDragging(false); const files = Array.from(e.dataTransfer.files); if (files.length) { onFilesSelected(files); } }; 
+            const handleFileChange = (e) => { const files = Array.from(e.target.files); if (files.length) { onFilesSelected(files); } }; 
+            return ( <div className="mb-6"> <Label htmlFor="file-upload" className="block text-sm font-medium text-gray-700 mb-2">資料アップロード (PDF/DOCX等、最大5GB)</Label> <div className={`mt-1 flex justify-center rounded-lg border-2 ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-dashed border-gray-300'} px-6 pt-5 pb-6 transition-colors`} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}> <div className="space-y-1 text-center"> <ArrowUpTrayIcon /> <div className="flex text-sm text-gray-600"> <label htmlFor="file-upload-input" className="relative cursor-pointer rounded-md bg-white font-medium text-blue-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 hover:text-blue-500"> <span>ファイルを選択</span> <input id="file-upload-input" name="file-upload-input" type="file" className="sr-only" multiple onChange={handleFileChange} ref={fileInputRef} /> </label> <p className="pl-1">またはドラッグ＆ドロップ</p> </div> <p className="text-xs text-gray-500">PNG, JPG, PDF, DOCXなど</p> </div> </div> {uploadedFiles.length > 0 && ( <div className="mt-4"> <h4 className="text-sm font-medium text-gray-700">アップロードされたファイル:</h4> <ul className="mt-2 space-y-1"> {uploadedFiles.map((file, index) => ( <li key={index} className="flex items-center justify-between text-sm text-gray-600 bg-gray-100 px-3 py-1.5 rounded-md"> <div className="flex items-center"> <CheckCircleIcon /> <span className="ml-2 truncate max-w-xs sm:max-w-sm md:max-w-md">{file.name} ({ (file.size / 1024 / 1024).toFixed(2) } MB)</span> </div> <button type="button" onClick={() => onRemoveFile(index)} className="text-red-500 hover:text-red-400 p-1 rounded-full hover:bg-gray-200" title="ファイルを削除"> <XMarkIcon /> </button> </li> ))} </ul> </div> )} </div> ); 
+        }
+
+        const formTabsConfig = [ 
+            { value: "basic", label: "基本", fields: [ 
+                { id: "companyName", name: "企業名", type: "text", required: true, placeholder: "例：株式会社〇〇"}, 
+                { id: "companyUrl", name: "企業WebサイトURL", type: "url", placeholder: "例：https://example.com"}, 
+                { id: "companyLogo", name: "会社ロゴ", type: "logoUpload", required: false }, 
+                { id: "type", name: "種別", type: "select", options: ["新製品", "バージョンアップ", "新サービス", "イベント", "提携", "その他"], required: true }, 
+                { id: "announcementDate", name: "発表日", type: "date", required: true }, 
+                { id: "releaseDate", name: "発売開始日", type: "date", required: false }, 
+                { id: "preorderDate", name: "予約開始日", type: "date", required: false }, 
+                { id: "headline", name: "見出し", placeholder: "例：革新的なAI搭載〇〇ツールが登場！ (60字以内)", type: "text", maxLength: 60, required: true, aiEnabled: true }, 
+                { id: "subheadline", name: "サブタイトル", placeholder: "例：業務効率を劇的に改善する新機能を多数搭載 (100字以内)", type: "text", maxLength: 100, required: true, aiEnabled: true }, 
+            ]},
+            { value: "overview", label: "概要", fields: [ 
+                { id: "productName", name: "製品・サービス名", type: "text", required: true }, 
+                { id: "genre", name: "ジャンル", type: "text", required: false }, 
+                { id: "oneLiner", name: "要約", placeholder: "製品・サービスの最も重要な価値を140字以内で", type: "textarea", maxLength: 140, required: true, aiEnabled: true }, 
+                { id: "developmentBackground", name: "全体概要", placeholder: "開発の背景、目的、解決する課題などを400字以内で", type: "textarea", rows: 6, maxLength: 400, required: false, aiEnabled: true }, 
+            ]},
+            { value: "features", label: "特長", fields: [ 
+                { id: "featureList", name: "特長リスト", placeholder: "主な特長を3～5点、各100字程度で改行して入力", type: "textarea", rows: 5, required: true, aiEnabled: true }, 
+                { id: "targetMarket", name: "ターゲット・市場について", placeholder: "主なターゲット顧客層や市場背景を200字以内で", type: "textarea", rows: 4, maxLength: 200, required: false, aiEnabled: true }, 
+                { id: "useCases", name: "利用シーン", type: "textarea", required: false, aiEnabled: true }, 
+            ]},
+            { value: "details", label: "詳細", fields: [ 
+                { id: "mainSpec", name: "主な仕様 (サイズ/材質/色など)", type: "textarea", required: false, aiEnabled: true }, 
+                { id: "techElements", name: "技術要素 (特許/認証など)", type: "textarea", required: false, aiEnabled: true }, 
+                { id: "packageContents", name: "同梱物", type: "textarea", required: false, aiEnabled: true },
+                { id: "price", name: "価格", type: "text", required: false, aiEnabled: true }, 
+                { id: "salesChannels", name: "販売経路", type: "textarea", required: false, aiEnabled: true }, 
+                { id: "campaign", name: "キャンペーン", type: "textarea", required: false, aiEnabled: true },
+             ]},
+            { value: "others", label: "企業", fields: [ 
+                { id: "brandDescription", name: "ブランド説明", placeholder: "ブランドのストーリーや理念を200字以内で", type: "textarea", rows: 4, maxLength: 200, required: false, aiEnabled: true },
+                { id: "companyProfile", name: "会社概要", type: "textarea", required: true }, 
+                { id: "contactInfo", name: "お問い合わせ先", type: "textarea", required: true }, 
+                { id: "pressReleaseImages", name: "プレスリリース用画像 (最大4枚)", type: "imageUpload", required: false, multiple: true }, 
+            ]},
+        ];
+
+        function FormTabContent({ tabConfig, formData, handleInputChange, handleGenerateAIContent, aiLoadingStates, aiErrorStates, handleImageUpload, removeImage, handleLogoUpload }) { 
+            return (
+                <div className="space-y-6">
+                    {tabConfig.fields.map(field => (
+                        <div key={field.id} className="form-field-group"> {/* Added wrapper for border */}
+                            <Label htmlFor={field.id} className="block text-sm font-medium text-gray-700 mb-1" required={field.required}> {field.name} {field.maxLength && `(${field.maxLength}字以内)`} </Label>
+                            <div className={field.aiEnabled || field.type === "imageUpload" || field.type === "logoUpload" ? "flex items-start gap-x-2" : ""}>
+                                {field.type === "select" ? ( <Select id={field.id} name={field.id} value={formData[field.id] || ""} onChange={handleInputChange} required={field.required} className={field.aiEnabled ? "flex-grow" : "w-full"}> <option value="">選択してください</option> {field.options.map(opt => <option key={opt} value={opt}>{opt}</option>)} </Select>
+                                ) : field.type === "textarea" ? ( <Textarea id={field.id} name={field.id} placeholder={field.placeholder} value={formData[field.id] || ""} onChange={handleInputChange} required={field.required} rows={field.rows || 3} className={field.aiEnabled ? "flex-grow" : "w-full"}/>
+                                ) : field.type === "imageUpload" ? (
+                                    <input 
+                                        type="file" 
+                                        id={field.id} 
+                                        name={field.id} 
+                                        accept="image/png, image/jpeg, image/gif" 
+                                        onChange={(e) => handleImageUpload(e, field.id)} 
+                                        className="form-file-input flex-grow"
+                                        multiple={field.multiple || false} 
+                                    />
+                                ) : field.type === "logoUpload" ? (
+                                    <input 
+                                        type="file" 
+                                        id={field.id} 
+                                        name={field.id} 
+                                        accept="image/png, image/jpeg, image/svg+xml" 
+                                        onChange={(e) => handleLogoUpload(e, field.id)} 
+                                        className="form-file-input flex-grow"
+                                    />
+                                ) : ( <Input type={field.type} id={field.id} name={field.id} placeholder={field.placeholder} value={formData[field.id] || ""} onChange={handleInputChange} maxLength={field.maxLength} required={field.required} className={field.aiEnabled ? "flex-grow" : "w-full"}/>
+                                )}
+                                {field.aiEnabled && (
+                                    <Button 
+                                        type="button" 
+                                        variant="secondary" 
+                                        size="sm" 
+                                        onClick={() => handleGenerateAIContent(field.id)} 
+                                        disabled={aiLoadingStates[field.id]}
+                                        className="px-2 py-1 text-xs shrink-0 mt-1"
+                                    >
+                                        {aiLoadingStates[field.id] ? <LoadingSpinnerIcon /> : <SparklesIcon />}
+                                        <span className="ml-1">{aiLoadingStates[field.id] ? "生成中..." : "AIで生成 ✨"}</span>
+                                    </Button>
+                                )}
+                            </div>
+                             {aiErrorStates[field.id] && <p className="mt-1 text-xs text-red-500">{aiErrorStates[field.id]}</p>}
+                             {field.type === "imageUpload" && formData[field.id] && Array.isArray(formData[field.id]) && formData[field.id].length > 0 && (
+                                <div className="image-preview-grid">
+                                    {formData[field.id].map((imgSrc, index) => (
+                                        <div key={index} className="image-preview-item">
+                                            <img src={imgSrc} alt={`プレビュー ${index + 1}`}/>
+                                            <button type="button" onClick={() => removeImage(field.id, index)} title="画像を削除"><XMarkIcon /></button>
+                                        </div>
+                                    ))}
+                                </div>
+                             )}
+                             {field.type === "logoUpload" && formData[field.id] && (
+                                <div className="mt-2">
+                                    <img src={formData[field.id]} alt="ロゴプレビュー" className="logo-preview"/>
+                                    <button type="button" onClick={() => removeImage(field.id, -1)} className="text-xs text-red-500 hover:underline ml-2">ロゴ削除</button>
+                                </div>
+                             )}
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+        
+        function UploadPage({ onNavigate }) {
+            const [formData, setFormData] = useState({ companyLogo: null, pressReleaseImages: [] }); 
+            const [uploadedFiles, setUploadedFiles] = useState([]); 
+            const [activeTab, setActiveTab] = useState(formTabsConfig[0].value);
+            
+            const [aiLoadingStates, setAiLoadingStates] = useState({}); 
+            const [aiErrorStates, setAiErrorStates] = useState({});   
+            const [isAutoFillingAI, setIsAutoFillingAI] = useState(false);
+            const [autoAIFillMessage, setAutoAIFillMessage] = useState("");
+            const [isGeneratingOutput, setIsGeneratingOutput] = useState(false); 
+            const [pdfDataSource, setPdfDataSource] = useState(null); 
+
+            const isTabValid = (tabValue) => { 
+                const tab = formTabsConfig.find(t => t.value === tabValue);
+                if (!tab) return true;
+                return tab.fields.every(field => {
+                    if (!field.required) return true;
+                    const value = formData[field.id];
+                    if (field.type === 'date') return !!value;
+                    if ((field.type === 'imageUpload' || field.type === 'logoUpload') && field.required) {
+                         return Array.isArray(value) ? value.length > 0 : !!value;
+                    }
+                    return value && String(value).trim() !== "";
+                });
+            };
+            const handleInputChange = (e) => { 
+                const { name, value, type, checked } = e.target; 
+                setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value })); 
+            };
+            
+            const handleImageUpload = (event, fieldId) => { 
+                const files = Array.from(event.target.files);
+                if (!files.length) return;
+
+                const currentImages = formData[fieldId] || [];
+                const maxImages = 4; 
+
+                if (currentImages.length + files.length > maxImages) {
+                    setAutoAIFillMessage(`画像は最大${maxImages}枚までアップロードできます。`);
+                    setTimeout(() => setAutoAIFillMessage(""), 5000);
+                    event.target.value = null; 
+                    return;
+                }
+                
+                const newImagePromises = files.map(file => {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                });
+
+                Promise.all(newImagePromises).then(base64Images => {
+                    setFormData(prev => ({ ...prev, [fieldId]: [...currentImages, ...base64Images].slice(0, maxImages) }));
+                }).catch(error => {
+                    console.error("Error reading image files:", error);
+                    setAutoAIFillMessage("画像の読み込み中にエラーが発生しました。");
+                    setTimeout(() => setAutoAIFillMessage(""), 5000);
+                });
+                 event.target.value = null; 
+            };
+            
+            const handleLogoUpload = (event, fieldId) => { 
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setFormData(prev => ({ ...prev, [fieldId]: reader.result }));
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                     setFormData(prev => ({ ...prev, [fieldId]: null }));
+                }
+                event.target.value = null;
+            };
+
+
+            const removeImage = (fieldId, indexToRemove) => { 
+                if (fieldId === 'companyLogo') {
+                     setFormData(prev => ({ ...prev, companyLogo: null }));
+                } else if (fieldId === 'pressReleaseImages') {
+                     setFormData(prev => ({
+                        ...prev,
+                        pressReleaseImages: (prev.pressReleaseImages || []).filter((_, index) => index !== indexToRemove)
+                    }));
+                }
+            };
+            
+            const removeUploadedFile = (indexToRemove) => {
+                const newUploadedFiles = uploadedFiles.filter((_, index) => index !== indexToRemove);
+                setUploadedFiles(newUploadedFiles);
+                if (newUploadedFiles.length === 0) {
+                    setPdfDataSource(null); 
+                     setAutoAIFillMessage("アップロードされた資料が削除されました。");
+                } else {
+                     setAutoAIFillMessage("選択された資料が削除されました。");
+                }
+                 setTimeout(() => setAutoAIFillMessage(""), 3000);
+            };
+
+
+            const handleGenerateAIContent = async (fieldType, currentData = formData, dataSource = pdfDataSource) => { 
+                setAiLoadingStates(prev => ({ ...prev, [fieldType]: true }));
+                setAiErrorStates(prev => ({ ...prev, [fieldType]: null }));
+
+                let prompt = "";
+                const productName = currentData.productName || "指定なし"; 
+                const oneLinerVal = currentData.oneLiner || "指定なし"; 
+                const developmentBackgroundVal = currentData.developmentBackground || "指定なし"; 
+                const headlineVal = currentData.headline || "指定なし";
+                const featureListVal = currentData.featureList || "指定なし";
+                const targetMarketVal = currentData.targetMarket || "指定なし";
+                const brandDescriptionVal = currentData.brandDescription || "指定なし";
+                const companyProfileVal = currentData.companyProfile || "指定なし"; 
+                const companyNameVal = currentData.companyName || "指定なし";
+
+                // Define prompts for each field type
+                if (fieldType === 'headline') {
+                    prompt = `製品名「${productName}」と要約「${oneLinerVal}」を基に、プレスリリース用のキャッチーな見出しを1つ提案してください(60字以内)。`;
+                } else if (fieldType === 'subheadline') {
+                    prompt = `製品名「${productName}」、要約「${oneLinerVal}」、見出し「${headlineVal}」を基に、魅力的なサブタイトルを1つ提案してください(100字以内)。`;
+                } else if (fieldType === 'oneLiner') { 
+                    prompt = `製品名「${productName}」と全体概要「${developmentBackgroundVal}」を基に、プレスリリースの「要約」を140字以内で提案してください。`;
+                } else if (fieldType === 'developmentBackground') { 
+                    prompt = `製品名「${productName}」と要約「${oneLinerVal}」を基に、プレスリリースの「全体概要」（開発背景、目的、解決する課題など）を400字以内で記述してください。`;
+                } else if (fieldType === 'featureList') {
+                     prompt = `製品名「${productName}」、要約「${oneLinerVal}」、全体概要「${developmentBackgroundVal}」を基に、「特長リスト」を3～5項目提案してください。各項目は100字程度で改行区切り。`;
+                } else if (fieldType === 'targetMarket') {
+                    prompt = `製品名「${productName}」、要約「${oneLinerVal}」、特長「${featureListVal}」を基に、「ターゲット・市場について」の記述を200字以内で提案してください。`;
+                } else if (fieldType === 'brandDescription') {
+                     prompt = `製品名「${productName}」、企業名「${companyNameVal}」、会社概要「${companyProfileVal}」を基に、「ブランド説明」を200字以内で提案してください。`;
+                }
+                // Prompts for supplementing PDF data
+                else if (fieldType === 'companyName_ συμπλήρωση' && dataSource) {
+                    prompt = `以下のテキストから正式な企業名を抽出してください:\n\n${dataSource}\n\n企業名:`;
+                } else if (fieldType === 'companyProfile_ συμπλήρωση' && dataSource) { 
+                    prompt = `以下のテキストから会社概要の情報を抽出・要約してください(200字以内):\n\n${dataSource}\n\n会社概要:`;
+                } else if (fieldType === 'contactInfo_ συμπλήρωση' && dataSource) { 
+                    prompt = `以下のテキストから問い合わせ先の情報を抽出してください（電話番号、メールアドレス、担当者名などを含む）:\n\n${dataSource}\n\n問い合わせ先:`;
+                } else if (fieldType === 'productName_ συμπλήρωση' && dataSource) {
+                    prompt = `以下のテキストから製品・サービス名を抽出してください:\n\n${dataSource}\n\n製品・サービス名:`;
+                } else if (fieldType === 'headline_ συμπλήρωση' && dataSource) {
+                    prompt = `以下のテキストからプレスリリースの見出しとして最も適切と思われるものを抽出または生成してください(60字以内):\n\n${dataSource}\n\n見出し:`;
+                } else if (fieldType === 'oneLiner_ συμπλήρωση' && dataSource) {
+                     prompt = `以下のテキストからプレスリリースの「要約」として適切な内容を抽出し、140字以内でまとめてください。:\n\n${dataSource}\n\n要約:`;
+                } else if (fieldType === 'developmentBackground_ συμπλήρωση' && dataSource) {
+                     prompt = `以下のテキストからプレスリリースの「全体概要」として適切な内容を抽出し、400字以内でまとめてください。:\n\n${dataSource}\n\n全体概要:`;
+                } else if (fieldType === 'featureList_ συμπλήρωση' && dataSource) {
+                     prompt = `以下のテキストからプレスリリースの「特長」を3～5項目抽出し、各100字程度で改行してリストアップしてください。:\n\n${dataSource}\n\n特長リスト:`;
+                } else if (fieldType === 'targetMarket_ συμπλήρωση' && dataSource) {
+                     prompt = `以下のテキストからプレスリリースの「ターゲット・市場について」の記述を抽出し、200字以内でまとめてください。:\n\n${dataSource}\n\nターゲット・市場について:`;
+                } else if (fieldType === 'brandDescription_ συμπλήρωση' && dataSource) {
+                     prompt = `以下のテキストからプレスリリースの「ブランド説明」を抽出し、200字以内でまとめてください。:\n\n${dataSource}\n\nブランド説明:`;
+                }
+                 else {
+                    console.warn("Unsupported field type or missing data source for AI generation:", fieldType);
+                    setAiErrorStates(prev => ({ ...prev, [fieldType]: "このフィールドのAI生成は未対応か、情報源が不足しています。" }));
+                    setAiLoadingStates(prev => ({ ...prev, [fieldType]: false }));
+                    return fieldType.endsWith('_ συμπλήρωση') ? null : undefined; 
+                }
+
+                let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                const payload = { contents: chatHistory };
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`AIによる生成に失敗しました (ステータス: ${response.status})。`);
+                    const result = await response.json();
+                    if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0]) {
+                        let generatedText = result.candidates[0].content.parts[0].text.trim();
+                        // Remove common AI introductory phrases more robustly
+                        const prefixesToRemove = [
+                            "提案するサブタイトルは下記です。", "サブタイトル案:", "見出し案:", "要約案:", "全体概要:", "特長リスト案:", "ターゲット・市場について:", "ブランド説明:",
+                            "以下に提案します。", "はい、承知いたしました。提案します。", "提案します。", "承知しました。",
+                            "以下に、ご要望の情報を抽出・生成しました。", "以下に、抽出・生成した情報を示します。"
+                        ];
+                        for (const prefix of prefixesToRemove) {
+                            if (generatedText.toLowerCase().startsWith(prefix.toLowerCase())) {
+                                generatedText = generatedText.substring(prefix.length).trim();
+                                break; 
+                            }
+                        }
+                        // Remove leading list markers if AI adds them redundantly for single fields
+                        if (!fieldType.endsWith('List') && (generatedText.startsWith('・') || generatedText.startsWith('●') || generatedText.startsWith('- '))) {
+                            generatedText = generatedText.substring(generatedText.indexOf(' ') + 1).trim();
+                        }
+
+
+                        if (fieldType.endsWith('_ συμπλήρωση')) { 
+                            return generatedText;
+                        }
+                        setFormData(prev => ({ ...prev, [fieldType]: generatedText }));
+                    } else {
+                        throw new Error("AIによる生成に失敗しました。レスポンス形式が正しくありません。");
+                    }
+                } catch (error) {
+                    console.error(`Error generating ${fieldType}:`, error);
+                    setAiErrorStates(prev => ({ ...prev, [fieldType]: error.message || "AI生成中に不明なエラーが発生しました。" }));
+                    if (fieldType.endsWith('_ συμπλήρωση')) {
+                        return null; 
+                    }
+                } finally {
+                    setAiLoadingStates(prev => ({ ...prev, [fieldType]: false }));
+                }
+            };
+            
+            const aiFieldsToAutoFillFromPdf = { 
+                companyName: "企業名・社名",
+                companyUrl: "企業のウェブサイトURL",
+                productName: "製品名またはサービス名",
+                headline: "主要な見出しやキャッチコピー (60字以内)",
+                subheadline: "サブタイトル (100字以内)", 
+                oneLiner: "製品やサービスの要約 (140字以内)",
+                developmentBackground: "全体概要 (400字以内)", 
+                featureList: "特長リスト (3-5項目、改行区切り)", 
+                companyProfile: "会社概要に関する情報 (200字以内)",
+                contactInfo: "問い合わせ先情報",
+                mainSpec: "主な仕様 (サイズ/材質/色など)",
+                techElements: "技術要素 (特許/認証など)",
+                packageContents: "同梱物",
+                price: "価格情報",
+                salesChannels: "販売経路",
+                campaign: "キャンペーン情報",
+                useCases: "利用シーン",
+                targetMarket: "ターゲット・市場について",
+                brandDescription: "ブランド説明"
+            };
+
+            const handleFilesSelected = async (files) => { 
+                const newFiles = Array.from(files);
+                const processableFile = newFiles.find(file => 
+                    file.type === 'application/pdf' || 
+                    file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+                    file.name.endsWith('.docx')
+                );
+
+                if (uploadedFiles.length > 0 && processableFile) {
+                     setAutoAIFillMessage("一度に処理できる資料は1つです。既存の資料を削除してから新しい資料をアップロードしてください。");
+                     setTimeout(() => setAutoAIFillMessage(""), 5000);
+                     return;
+                }
+                
+                setUploadedFiles(processableFile ? [processableFile] : []); 
+
+                if (processableFile) {
+                    setIsAutoFillingAI(true);
+                    setAutoAIFillMessage(`${processableFile.type === 'application/pdf' ? 'PDF' : 'DOCX'}から情報を抽出・自動入力中です...`);
+
+                    try {
+                        let base64Data = null; 
+                        let mimeTypeForGemini = null; 
+                        let fileContentForPrompt = ""; 
+
+                        if (processableFile.type === 'application/pdf') {
+                            const arrayBuffer = await processableFile.arrayBuffer();
+                            if (!window.pdfjsLib) { 
+                                setAutoAIFillMessage("PDF処理ライブラリの読み込みに失敗しました。");
+                                setIsAutoFillingAI(false);
+                                return;
+                            }
+                            const pdfDoc = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                            
+                            let fullPdfText = ""; 
+                            for(let i = 1; i <= pdfDoc.numPages; i++) {
+                                const page = await pdfDoc.getPage(i);
+                                const textContent = await page.getTextContent();
+                                fullPdfText += textContent.items.map(item => item.str).join(' ') + "\n";
+                                if (i === 1) { 
+                                    const viewport = page.getViewport({ scale: 1.0 }); 
+                                    const canvas = document.createElement('canvas');
+                                    const context = canvas.getContext('2d');
+                                    canvas.height = viewport.height;
+                                    canvas.width = viewport.width;
+                                    await page.render({ canvasContext: context, viewport: viewport }).promise;
+                                    const pngDataUrl = canvas.toDataURL('image/png');
+                                    base64Data = pngDataUrl.split(',')[1]; 
+                                    mimeTypeForGemini = "image/png";
+                                }
+                            }
+                            fileContentForPrompt = fullPdfText; 
+                        } else { // DOCX 
+                             base64Data = await new Promise((resolve, reject) => { 
+                                const reader = new FileReader();
+                                reader.onload = (event) => resolve(event.target.result.split(',')[1]);
+                                reader.onerror = (err) => reject(err);
+                                reader.readAsDataURL(processableFile);
+                            });
+                            mimeTypeForGemini = processableFile.type; 
+                            fileContentForPrompt = `ファイル名: ${processableFile.name}. この${mimeTypeForGemini}ファイルの内容を解析し、プレスリリースに必要な情報を抽出してください。`;
+                        }
+                        
+                        const extractionPrompt = `以下のドキュメント内容（${processableFile.type === 'application/pdf' ? 'PDFから抽出したテキストと最初のページの画像' : 'DOCXファイル'}）から、プレスリリース作成に必要な情報を抽出してください。特に企業名、企業ウェブサイトURL、製品名、見出し、サブタイトル、要約、全体概要、特長リスト、会社概要、連絡先、主な仕様、技術要素、同梱物、価格、販売経路、キャンペーン情報、利用シーン、ターゲット市場、ブランド説明などに注目してください。\n\nドキュメント内容 (ファイル名: ${processableFile.name}):\n${fileContentForPrompt || "（ファイル内容のテキスト抽出に失敗しました。）"}`;
+                        
+                        const parts = [{ text: extractionPrompt }];
+                        if (base64Data && mimeTypeForGemini) { 
+                             parts.push({ inlineData: { mimeType: mimeTypeForGemini, data: base64Data } });
+                        }
+
+                        const payload = { contents: [{ role: "user", parts: parts }] };
+                        const apiKey = "";
+                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+                        
+                        const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                        if (!response.ok) throw new Error(`資料からの情報抽出エラー (ステータス: ${response.status})`);
+                        const result = await response.json();
+                        
+                        if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0]) {
+                            const extractedText = result.candidates[0].content.parts[0].text;
+                            setPdfDataSource(extractedText); 
+                            setAutoAIFillMessage("抽出情報を基にフォーム項目をAIが入力中...");
+
+                            let newFormData = { ...formData };
+                            for (const fieldId in aiFieldsToAutoFillFromPdf) {
+                                const fieldDescription = aiFieldsToAutoFillFromPdf[fieldId];
+                                setAutoAIFillMessage(`AIが「${fieldDescription}」を入力中です...`);
+                                const fieldPrompt = `以下の抽出テキストから「${fieldDescription}」に該当する情報を抜き出し、指定があれば文字数制限に従って簡潔に記述してください。該当情報がない場合は「該当なし」と回答してください。\n\n抽出テキスト:\n${extractedText}\n\n${fieldDescription}:`;
+                                
+                                let fieldChatHistory = [{ role: "user", parts: [{ text: fieldPrompt }] }];
+                                const fieldPayload = { contents: fieldChatHistory };
+                                const fieldResponse = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fieldPayload) });
+                                if (fieldResponse.ok) {
+                                    const fieldResult = await fieldResponse.json();
+                                    if (fieldResult.candidates && fieldResult.candidates[0].content && fieldResult.candidates[0].content.parts[0]) {
+                                        let fieldValue = fieldResult.candidates[0].content.parts[0].text.trim();
+                                        const prefixesToRemove = ["該当なし:", "該当なし", "None:", "None", `${fieldDescription}:`]; 
+                                        for(const prefix of prefixesToRemove){
+                                            if(fieldValue.toLowerCase().startsWith(prefix.toLowerCase())){
+                                                fieldValue = fieldValue.substring(prefix.length).trim();
+                                                break;
+                                            }
+                                        }
+                                        if (fieldValue && fieldValue.toLowerCase() !== "該当なし" && fieldValue.toLowerCase() !== "none") {
+                                            newFormData[fieldId] = fieldValue;
+                                        }
+                                    }
+                                }
+                                await new Promise(resolve => setTimeout(resolve, 300)); 
+                            }
+                            setFormData(newFormData);
+                            setAutoAIFillMessage("資料からの情報抽出と自動入力が完了しました。");
+                        } else {
+                            throw new Error("資料からの情報抽出に失敗しました (レスポンス形式エラー)。");
+                        }
+                    } catch (error) {
+                        console.error("Error processing file for auto-fill:", error);
+                        setAutoAIFillMessage(`資料処理エラー: ${error.message}`);
+                    } finally {
+                        setIsAutoFillingAI(false);
+                        setTimeout(() => setAutoAIFillMessage(""), 7000);
+                    }
+                }
+            };
+
+
+            const generatePdf = async () => {
+                setIsGeneratingOutput(true); 
+                setAutoAIFillMessage("PDFを生成中です...");
+
+                let currentData = { ...formData };
+                const fieldsToSupplement = [
+                    {id: 'companyName', name: '企業名', type: 'companyName_ συμπλήρωση'},
+                    {id: 'companyUrl', name: '企業URL', type: 'companyUrl_ συμπλήρωση'}, 
+                    {id: 'companyProfile', name: '会社概要', type: 'companyProfile_ συμπλήρωση'},
+                    {id: 'contactInfo', name: '問い合わせ先', type: 'contactInfo_ συμπλήρωση'},
+                    {id: 'productName', name: '製品名', type: 'productName_ συμπλήρωση'},
+                    {id: 'headline', name: '見出し', type: 'headline_ συμπλήρωση'},
+                    {id: 'oneLiner', name: '要約', type: 'oneLiner_ συμπλήρωση'}, 
+                    {id: 'developmentBackground', name: '全体概要', type: 'developmentBackground_ συμπλήρωση'},
+                    {id: 'featureList', name: '特長リスト', type: 'featureList_ συμπλήρωση'},
+                    {id: 'targetMarket', name: 'ターゲット・市場について', type: 'targetMarket_ συμπλήρωση'},
+                    {id: 'brandDescription', name: 'ブランド説明', type: 'brandDescription_ συμπλήρωση'}
+                ];
+
+                if (pdfDataSource) { 
+                    for (const field of fieldsToSupplement) {
+                        if (!currentData[field.id] || String(currentData[field.id]).trim() === "") {
+                             setAutoAIFillMessage(`「${field.name}」を資料から補完生成中です...`);
+                             const supplementedValue = await handleGenerateAIContent(field.type, currentData, pdfDataSource);
+                             if (supplementedValue) {
+                                 currentData[field.id] = supplementedValue;
+                             }
+                             await new Promise(resolve => setTimeout(resolve, 200)); 
+                        }
+                    }
+                    setFormData(currentData); 
+                }
+                
+                setAutoAIFillMessage("PDFレイアウトを作成中です...");
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'pt', 'a4'); 
+                
+                let FONT_TO_USE = "Helvetica"; 
+                if (NOTO_SANS_JP_REGULAR_BASE64 && NOTO_SANS_JP_REGULAR_BASE64 !== "PLACEHOLDER_FOR_ACTUAL_BASE64_FONT_DATA_VERY_LONG_STRING") {
+                    try {
+                        doc.addFileToVFS('NotoSansJP-Regular.ttf', NOTO_SANS_JP_REGULAR_BASE64);
+                        doc.addFont('NotoSansJP-Regular.ttf', FONT_NAME_PDF, 'normal');
+                        doc.addFont('NotoSansJP-Regular.ttf', FONT_NAME_PDF, 'bold'); 
+                        doc.setFont(FONT_NAME_PDF, 'normal');
+                        FONT_TO_USE = FONT_NAME_PDF;
+                        console.log("Noto Sans JP font presumably loaded and set for PDF.");
+                    } catch (e) {
+                        console.error("Error adding Noto Sans JP font to PDF. Falling back to Helvetica. Error:", e);
+                        doc.setFont("Helvetica", "normal"); 
+                    }
+                } else {
+                    console.warn("Noto Sans JP font data is a placeholder. PDF will use Helvetica and may not render Japanese correctly.");
+                    doc.setFont("Helvetica", "normal"); 
+                }
+
+                const pageMargins = { top: 60, right: 40, bottom: 60, left: 40 }; 
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const contentWidth = pageWidth - pageMargins.left - pageMargins.right;
+                let currentY = pageMargins.top;
+                
+                const lineSpacingFactor = 1.5; 
+                const sectionSpacing = 18; 
+                const paragraphSpacing = 8; 
+
+                const titleFontSize = 20;
+                const subTitleFontSize = 14;
+                const headingFontSize = 12; 
+                const bodyFontSize = 10;
+                const smallFontSize = 8;
+                const listIndent = 20;
+
+                const addWrappedText = (text, x, y, options = {}) => { 
+                    const {
+                        fontSize = bodyFontSize,
+                        fontStyle = 'normal', 
+                        align = 'left',
+                        color = [0,0,0], 
+                        maxWidth = contentWidth,
+                        lineHeight = fontSize * lineSpacingFactor, 
+                        isListItem = false,
+                        bullet = '● ' 
+                    } = options;
+
+                    doc.setFontSize(fontSize);
+                    doc.setFont(FONT_TO_USE, fontStyle); 
+                    doc.setTextColor(color[0],color[1], color[2]);
+
+                    const textToSplit = String(text || '');
+                    const textLines = doc.splitTextToSize(textToSplit, isListItem ? maxWidth - listIndent : maxWidth); 
+
+                    textLines.forEach((line, index) => {
+                        if (currentY + lineHeight > pageHeight - pageMargins.bottom) {
+                            doc.addPage();
+                            currentY = pageMargins.top;
+                            addPageHeaderFooter(doc.internal.getNumberOfPages(), doc.internal.getNumberOfPages()); 
+                        }
+                        let textX = x;
+                        if (isListItem) textX += listIndent; 
+
+                        if (align === 'center') {
+                            const textWidth = doc.getStringUnitWidth(line) * fontSize / doc.internal.scaleFactor;
+                            textX = (pageWidth - textWidth) / 2;
+                        } else if (align === 'right') {
+                            const textWidth = doc.getStringUnitWidth(line) * fontSize / doc.internal.scaleFactor;
+                            textX = pageWidth - pageMargins.right - textWidth;
+                        }
+                        
+                        if (isListItem && index === 0) { 
+                            doc.text(bullet, x, currentY + (lineHeight - fontSize)/2 + 1); 
+                        }
+                        doc.text(line, textX, currentY);
+                        currentY += lineHeight;
+                    });
+                    return currentY; 
+                };
+                
+                const addPageHeaderFooter = (pageNumber, totalPages) => { 
+                    doc.setFontSize(smallFontSize);
+                    doc.setFont(FONT_TO_USE, "normal");
+                    doc.setTextColor(100, 100, 100); 
+
+                    // Header
+                    const headerY = pageMargins.top - 35;
+                    if(currentData.companyLogo) {
+                        try {
+                            const logoProps = doc.getImageProperties(currentData.companyLogo);
+                            const logoMaxHeight = 25; 
+                            const logoMaxWidth = 100;
+                            let logoWidth = (logoProps.width * logoMaxHeight) / logoProps.height;
+                            let logoHeight = logoMaxHeight;
+                            if (logoWidth > logoMaxWidth) {
+                                logoWidth = logoMaxWidth;
+                                logoHeight = (logoProps.height * logoWidth) / logoProps.width;
+                            }
+                            doc.addImage(currentData.companyLogo, logoProps.fileType || 'PNG', pageMargins.left, headerY - 5, logoWidth, logoHeight);
+                        } catch (e) { 
+                            console.error("Error adding logo to header:", e); 
+                            if (currentData.companyName) { 
+                                doc.setFont(FONT_TO_USE, "bold");
+                                doc.text(currentData.companyName, pageMargins.left, headerY + 5);
+                            }
+                        }
+                    } else if (currentData.companyName) {
+                         doc.setFont(FONT_TO_USE, "bold");
+                         doc.text(currentData.companyName, pageMargins.left, headerY + 5);
+                    }
+                    
+                    doc.setFont(FONT_TO_USE, "normal");
+                    if (currentData.companyUrl) {
+                        const urlWidth = doc.getStringUnitWidth(currentData.companyUrl) * smallFontSize / doc.internal.scaleFactor;
+                        doc.text(currentData.companyUrl, pageWidth - pageMargins.right - urlWidth, headerY + 5);
+                    }
+                    const releaseDateForHeader = currentData.announcementDate ? new Date(currentData.announcementDate).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' }) : new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+                    const dateWidth = doc.getStringUnitWidth(releaseDateForHeader) * smallFontSize / doc.internal.scaleFactor;
+                    doc.text(releaseDateForHeader, pageWidth - pageMargins.right - dateWidth, headerY + 15);
+                    
+                    doc.setDrawColor(200, 200, 200); 
+                    doc.line(pageMargins.left, pageMargins.top - 10, pageWidth - pageMargins.right, pageMargins.top - 10); // Line below header
+
+                    // Footer
+                    doc.line(pageMargins.left, pageHeight - pageMargins.bottom + 10, pageWidth - pageMargins.right, pageHeight - pageMargins.bottom + 10);
+                    const pageStr = `${pageNumber} / ${totalPages}`;
+                    const pageStrWidth = doc.getStringUnitWidth(pageStr) * smallFontSize / doc.internal.scaleFactor;
+                    doc.text(pageStr, (pageWidth - pageStrWidth) / 2, pageHeight - pageMargins.bottom + 25);
+                    
+                    if (currentData.contactInfo) {
+                         const contactFooter = String(currentData.contactInfo).split('\n').map(s => s.trim()).join(' / ');
+                         const contactWidth = doc.getStringUnitWidth(contactFooter) * (smallFontSize -1) / doc.internal.scaleFactor;
+                         doc.setFontSize(smallFontSize -1);
+                         doc.text(contactFooter, pageWidth - pageMargins.right - contactWidth, pageHeight - pageMargins.bottom + 25, {align: 'right', maxWidth: contentWidth / 2});
+                    }
+                };
+                
+                addPageHeaderFooter(1, 1); 
+
+                currentY = addWrappedText(currentData.headline || "（見出し未入力）", pageMargins.left, currentY, { fontSize: titleFontSize, fontStyle: 'bold', align: 'center', color: [0, 0, 0] });
+                currentY += paragraphSpacing / 2;
+
+                if (currentData.subheadline) {
+                    currentY = addWrappedText(currentData.subheadline, pageMargins.left, currentY, { fontSize: subTitleFontSize, fontStyle: 'normal', align: 'center', color: [80, 80, 80] });
+                }
+                currentY += sectionSpacing;
+
+                const localPressReleaseImages = currentData.pressReleaseImages || []; 
+                if (localPressReleaseImages.length > 0) { // Photo 1
+                    const mainImage = localPressReleaseImages[0];
+                    try {
+                        const imgProps = doc.getImageProperties(mainImage);
+                        let imgWidth = contentWidth; 
+                        let imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                        const maxImgHeight = pageHeight * 0.35; 
+                        if (imgHeight > maxImgHeight) { imgHeight = maxImgHeight; imgWidth = (imgProps.width * imgHeight) / imgProps.height; }
+                        const imgX = (pageWidth - imgWidth) / 2;
+                        if (currentY + imgHeight > pageHeight - pageMargins.bottom) { doc.addPage(); currentY = pageMargins.top; addPageHeaderFooter(doc.internal.getNumberOfPages(), 0); }
+                        doc.addImage(mainImage, imgProps.fileType || 'JPEG', imgX, currentY, imgWidth, imgHeight);
+                        currentY += imgHeight + sectionSpacing;
+                    } catch (e) { console.error("Error adding main image:", e); currentY = addWrappedText("(メイン画像の追加に失敗)", pageMargins.left, currentY, { fontSize: smallFontSize, fontStyle: 'italic', color: [255,0,0] }); }
+                }
+                
+                if (currentData.oneLiner) { // 要約
+                    currentY = addWrappedText(currentData.oneLiner, pageMargins.left, currentY, { fontSize: bodyFontSize + 1, color: [50, 50, 50], lineHeightFactor: 1.6 });
+                    currentY += sectionSpacing;
+                }
+                
+                if (currentData.developmentBackground) { // 全体概要
+                    currentY = addWrappedText("■ 全体概要", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', color: [0,51,102] });
+                    currentY = addWrappedText(currentData.developmentBackground, pageMargins.left, currentY, { lineHeightFactor: 1.6 });
+                    currentY += sectionSpacing;
+                }
+                
+                // ターゲット・市場について & Photo 2
+                if (currentData.targetMarket || localPressReleaseImages.length > 1) {
+                    currentY = addWrappedText("■ ターゲット・市場について", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', color: [0,51,102] });
+                     if (currentData.targetMarket) {
+                        currentY = addWrappedText(currentData.targetMarket, pageMargins.left, currentY, {lineHeightFactor: 1.6});
+                    }
+                    if (localPressReleaseImages.length > 1) {
+                        const secondImage = localPressReleaseImages[1];
+                        try {
+                            const imgProps = doc.getImageProperties(secondImage);
+                            let imgWidth = contentWidth * 0.6; 
+                            let imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                            const maxImgHeight = pageHeight * 0.25;
+                            if (imgHeight > maxImgHeight) { imgHeight = maxImgHeight; imgWidth = (imgProps.width * imgHeight) / imgProps.height; }
+                            const imgX = (pageWidth - imgWidth) / 2; 
+                            if (currentY + imgHeight > pageHeight - pageMargins.bottom) { doc.addPage(); currentY = pageMargins.top; addPageHeaderFooter(doc.internal.getNumberOfPages(), 0); }
+                            doc.addImage(secondImage, imgProps.fileType || 'JPEG', imgX, currentY, imgWidth, imgHeight);
+                            currentY += imgHeight;
+                        } catch (e) { console.error("Error adding Photo 2:", e); }
+                    }
+                    currentY += sectionSpacing;
+                }
+
+                // 特徴について
+                if (currentData.featureList) {
+                    currentY = addWrappedText("■ 特徴について", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', color: [0,51,102] });
+                    const features = String(currentData.featureList).split('\n');
+                    features.slice(0,3).forEach(feature => { 
+                        if (feature.trim() !== "") {
+                             currentY = addWrappedText(feature.trim(), pageMargins.left, currentY, { isListItem: true, bullet: '● ', lineHeightFactor: 1.6 });
+                        }
+                    });
+                    currentY += sectionSpacing;
+                }
+
+                // 製品概要 & Photo 3
+                currentY = addWrappedText("■ 製品概要", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', color: [0,51,102] });
+                let productDetailsText = "";
+                if (currentData.productName) productDetailsText += `製品名: ${currentData.productName}\n`;
+                if (currentData.price) productDetailsText += `価格: ${currentData.price}\n`;
+                if (currentData.releaseDate) productDetailsText += `発売開始日: ${currentData.releaseDate}\n`;
+                if (currentData.mainSpec) productDetailsText += `主な仕様: ${currentData.mainSpec}\n`;
+                if (currentData.techElements) productDetailsText += `技術要素: ${currentData.techElements}\n`;
+                if (currentData.packageContents) productDetailsText += `同梱物: ${currentData.packageContents}\n`;
+                if (currentData.salesChannels) productDetailsText += `販売経路: ${currentData.salesChannels}\n`;
+
+                if (productDetailsText) {
+                    currentY = addWrappedText(productDetailsText.trim(), pageMargins.left, currentY, { lineHeightFactor: 1.6 });
+                } else {
+                    currentY = addWrappedText("（製品詳細情報なし）", pageMargins.left, currentY, { fontStyle: 'italic', color: [120,144,156]});
+                }
+                
+                if (localPressReleaseImages.length > 2) { // Photo 3
+                    const thirdImage = localPressReleaseImages[2];
+                    try {
+                        const imgProps = doc.getImageProperties(thirdImage);
+                        let imgWidth = contentWidth * 0.5; 
+                        let imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                        const maxImgHeight = pageHeight * 0.20;
+                        if (imgHeight > maxImgHeight) { imgHeight = maxImgHeight; imgWidth = (imgProps.width * imgHeight) / imgProps.height; }
+                        const imgX = pageMargins.left + (contentWidth - imgWidth); 
+                        if (currentY + imgHeight > pageHeight - pageMargins.bottom) { doc.addPage(); currentY = pageMargins.top; addPageHeaderFooter(doc.internal.getNumberOfPages(), 0); }
+                        doc.addImage(thirdImage, imgProps.fileType || 'JPEG', imgX, currentY, imgWidth, imgHeight);
+                        currentY += imgHeight; 
+                    } catch (e) { console.error("Error adding Photo 3:", e); }
+                }
+                currentY += sectionSpacing;
+
+
+                // ブランド説明 & Photo 4
+                if (currentData.brandDescription || localPressReleaseImages.length > 3) {
+                     currentY = addWrappedText("■ ブランド説明", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', color: [0,51,102] });
+                     if(currentData.brandDescription) {
+                        currentY = addWrappedText(currentData.brandDescription, pageMargins.left, currentY, {lineHeightFactor: 1.6});
+                     }
+                     if (localPressReleaseImages.length > 3) { // Photo 4
+                        const fourthImage = localPressReleaseImages[3];
+                        try {
+                            const imgProps = doc.getImageProperties(fourthImage);
+                            let imgWidth = contentWidth * 0.5; 
+                            let imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                             const maxImgHeight = pageHeight * 0.20;
+                            if (imgHeight > maxImgHeight) { imgHeight = maxImgHeight; imgWidth = (imgProps.width * imgHeight) / imgProps.height; }
+                            const imgX = (pageWidth - imgWidth) / 2; 
+                            if (currentY + imgHeight > pageHeight - pageMargins.bottom) { doc.addPage(); currentY = pageMargins.top; addPageHeaderFooter(doc.internal.getNumberOfPages(), 0); }
+                            doc.addImage(fourthImage, imgProps.fileType || 'JPEG', imgX, currentY, imgWidth, imgHeight);
+                            currentY += imgHeight;
+                        } catch (e) { console.error("Error adding Photo 4:", e); }
+                    }
+                     currentY += sectionSpacing;
+                }
+                
+                // 会社概要 (Photo 5 logic removed as max images is 4)
+                if (currentData.companyProfile) {
+                    currentY = addWrappedText("■ 会社概要", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', color: [0,51,102] });
+                    currentY = addWrappedText(currentData.companyProfile, pageMargins.left, currentY, { lineHeightFactor: 1.6 });
+                    currentY += sectionSpacing;
+                }
+                
+                if (currentData.contactInfo) {
+                    currentY = addWrappedText("■ 本リリースに関するお問い合わせ先 ■", pageMargins.left, currentY, { fontSize: headingFontSize, fontStyle: 'bold', align: 'center', color: [0,51,102] });
+                    currentY = addWrappedText(currentData.contactInfo, pageMargins.left, currentY, { fontSize: bodyFontSize -1, align: 'center', lineHeightFactor: 1.6 });
+                }
+
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    addPageHeaderFooter(i, totalPages); 
+                }
+
+                doc.save('press-release_final_layout.pdf');
+                setAutoAIFillMessage("プレスリリースPDFが生成されました。");
+                setIsGeneratingOutput(false); 
+                setTimeout(() => setAutoAIFillMessage(""), 7000);
+            };
+
+            const generateDocx = () => {
+                setIsGeneratingOutput(true);
+                setAutoAIFillMessage("DOCXファイルを生成中です...");
+
+                let pressReleaseText = `タイトル: ${formData.headline || ""}\n`;
+                pressReleaseText += `サブタイトル: ${formData.subheadline || ""}\n\n`;
+                pressReleaseText += `発表日: ${formData.announcementDate || new Date().toLocaleDateString('ja-JP')}\n`;
+                pressReleaseText += `企業名: ${formData.companyName || ""}\n`;
+                if (formData.companyUrl) pressReleaseText += `Webサイト: ${formData.companyUrl}\n\n`;
+
+                pressReleaseText += `【要約】\n${formData.oneLiner || ""}\n\n`;
+                pressReleaseText += `【全体概要】\n${formData.developmentBackground || ""}\n\n`;
+                
+                if(formData.targetMarket) {
+                    pressReleaseText += `【ターゲット・市場について】\n${formData.targetMarket || ""}\n\n`;
+                }
+                if(formData.featureList) {
+                    pressReleaseText += `【特徴について】\n${String(formData.featureList).split('\n').map(f => `・${f}`).join('\n')}\n\n`;
+                }
+
+                pressReleaseText += `【製品概要】\n`;
+                if (formData.productName) pressReleaseText += `製品名: ${formData.productName}\n`;
+                if (formData.price) pressReleaseText += `価格: ${formData.price}\n`;
+                if (formData.releaseDate) pressReleaseText += `発売開始日: ${formData.releaseDate}\n`;
+                if (formData.mainSpec) pressReleaseText += `主な仕様: ${formData.mainSpec}\n`;
+                if (formData.techElements) pressReleaseText += `技術要素: ${formData.techElements}\n`;
+                if (formData.packageContents) pressReleaseText += `同梱物: ${formData.packageContents}\n`;
+                if (formData.salesChannels) pressReleaseText += `販売経路: ${formData.salesChannels}\n`;
+                pressReleaseText += `\n`;
+
+                if(formData.brandDescription) {
+                     pressReleaseText += `【ブランド説明】\n${formData.brandDescription || ""}\n\n`;
+                }
+                if(formData.companyProfile) {
+                    pressReleaseText += `【会社概要】\n${formData.companyProfile || ""}\n\n`;
+                }
+                if(formData.contactInfo) {
+                    pressReleaseText += `【本リリースに関するお問い合わせ先】\n${formData.contactInfo || ""}\n`;
+                }
+
+                if(formData.companyLogo) pressReleaseText += "\n[会社ロゴ: アップロード済み]\n";
+                (formData.pressReleaseImages || []).forEach((img, index) => {
+                    pressReleaseText += `\n[画像 ${index + 1} プレースホルダー]\n`;
+                });
+
+
+                const blob = new Blob([pressReleaseText], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'press-release.docx';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                setAutoAIFillMessage("DOCXファイルがダウンロードされました。ファイルが開けない場合は、テキストエディタで内容をご確認ください。");
+                setIsGeneratingOutput(false);
+                setTimeout(() => setAutoAIFillMessage(""), 7000);
+            };
+            
+            const copyContentToClipboard = () => {
+                setIsGeneratingOutput(true);
+                setAutoAIFillMessage("クリップボードにコピー中です...");
+
+                let pressReleaseText = `タイトル: ${formData.headline || ""}\n`;
+                pressReleaseText += `サブタイトル: ${formData.subheadline || ""}\n\n`;
+                pressReleaseText += `発表日: ${formData.announcementDate || new Date().toLocaleDateString('ja-JP')}\n`;
+                pressReleaseText += `企業名: ${formData.companyName || ""}\n`;
+                if (formData.companyUrl) pressReleaseText += `Webサイト: ${formData.companyUrl}\n\n`;
+
+                pressReleaseText += `【要約】\n${formData.oneLiner || ""}\n\n`;
+                pressReleaseText += `【全体概要】\n${formData.developmentBackground || ""}\n\n`;
+                
+                if(formData.targetMarket) {
+                    pressReleaseText += `【ターゲット・市場について】\n${formData.targetMarket || ""}\n\n`;
+                }
+                if(formData.featureList) {
+                    pressReleaseText += `【特徴について】\n${String(formData.featureList).split('\n').map(f => `・${f}`).join('\n')}\n\n`;
+                }
+
+                pressReleaseText += `【製品概要】\n`;
+                if (formData.productName) pressReleaseText += `製品名: ${formData.productName}\n`;
+                if (formData.price) pressReleaseText += `価格: ${formData.price}\n`;
+                if (formData.releaseDate) pressReleaseText += `発売開始日: ${formData.releaseDate}\n`;
+                if (formData.mainSpec) pressReleaseText += `主な仕様: ${formData.mainSpec}\n`;
+                if (formData.techElements) pressReleaseText += `技術要素: ${formData.techElements}\n`;
+                if (formData.packageContents) pressReleaseText += `同梱物: ${formData.packageContents}\n`;
+                if (formData.salesChannels) pressReleaseText += `販売経路: ${formData.salesChannels}\n`;
+                pressReleaseText += `\n`;
+
+                if(formData.brandDescription) {
+                     pressReleaseText += `【ブランド説明】\n${formData.brandDescription || ""}\n\n`;
+                }
+                if(formData.companyProfile) {
+                    pressReleaseText += `【会社概要】\n${formData.companyProfile || ""}\n\n`;
+                }
+                if(formData.contactInfo) {
+                    pressReleaseText += `【本リリースに関するお問い合わせ先】\n${formData.contactInfo || ""}\n`;
+                }
+                
+                if(formData.companyLogo) pressReleaseText += "\n[会社ロゴ: アップロード済み - 別途貼り付け]\n";
+                (formData.pressReleaseImages || []).forEach((img, index) => {
+                    pressReleaseText += `\n[画像 ${index + 1}: アップロード済み - 別途貼り付け]\n`;
+                });
+
+                const textarea = document.createElement('textarea');
+                textarea.value = pressReleaseText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    setAutoAIFillMessage("内容をクリップボードにコピーしました。");
+                } catch (err) {
+                    console.error('クリップボードへのコピーに失敗しました:', err);
+                    setAutoAIFillMessage("クリップボードへのコピーに失敗しました。");
+                }
+                document.body.removeChild(textarea);
+                setIsGeneratingOutput(false);
+                setTimeout(() => setAutoAIFillMessage(""), 5000);
+            };
+
+
+            const handleSubmit = async (e, outputType) => { 
+                e.preventDefault(); 
+                let firstInvalidTabFound = null;
+                const allTabsValid = formTabsConfig.every(tab => { const isValid = isTabValid(tab.value); if (!isValid && !firstInvalidTabFound) { firstInvalidTabFound = tab.value; } return isValid; });
+                if (!allTabsValid) { 
+                    setAutoAIFillMessage("必須項目が未入力のタブがあります。ご確認ください。");
+                    if (firstInvalidTabFound) { setActiveTab(firstInvalidTabFound); } 
+                    setTimeout(() => setAutoAIFillMessage(""), 5000);
+                    return; 
+                }
+                
+                if (outputType === 'pdf') {
+                    await generatePdf(); 
+                } else if (outputType === 'docx') {
+                    generateDocx();
+                } else if (outputType === 'clipboard') {
+                    copyContentToClipboard();
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-stone-100 text-gray-800 py-16 px-4 sm:px-6 lg:px-8 pt-24"> 
+                    <div className="max-w-4xl mx-auto"> 
+                        <Card className="bg-white border border-gray-200">
+                            <CardHeader> <CardTitle className="text-3xl font-bold accent-color text-center">プレスリリース情報入力</CardTitle> <CardDescription className="text-center text-gray-500 mt-2">AIが内容生成をサポートします。PDF資料のアップロードで一部項目を自動入力。</CardDescription> </CardHeader>
+                            <CardContent>
+                                <form> 
+                                    <FileDropZoneComponent 
+                                        onFilesSelected={handleFilesSelected} 
+                                        uploadedFiles={uploadedFiles} 
+                                        onRemoveFile={removeUploadedFile} 
+                                    />
+                                    
+                                    {(isAutoFillingAI || isGeneratingOutput) && ( 
+                                        <div className="my-4 p-3 bg-blue-50 text-blue-700 rounded-md text-sm flex items-center border border-blue-200">
+                                            <LoadingSpinnerIcon /> 
+                                            <span className="ml-2">{autoAIFillMessage}</span>
+                                        </div>
+                                    )}
+                                    {!(isAutoFillingAI || isGeneratingOutput) && autoAIFillMessage && ( 
+                                         <div className={`my-4 p-3 rounded-md text-sm ${autoAIFillMessage.includes("エラー") || autoAIFillMessage.includes("失敗") ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-700 border border-green-200'}`}>
+                                            {autoAIFillMessage}
+                                        </div>
+                                    )}
+
+                                    <div className="mb-6">
+                                        <Tabs defaultValue={formTabsConfig[0].value} value={activeTab} onValueChange={setActiveTab} className="w-full" >
+                                            <TabsList className="flex flex-nowrap overflow-x-auto border-b border-gray-300 mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6"> 
+                                                {formTabsConfig.map(tab => (
+                                                    <TabsTrigger 
+                                                        key={tab.value} 
+                                                        value={tab.value} 
+                                                        isActive={activeTab === tab.value}
+                                                        onClick={() => setActiveTab(tab.value)}
+                                                        className={`py-3 px-4 font-medium text-sm whitespace-nowrap focus:outline-none transition-colors mr-1 last:mr-0
+                                                            ${activeTab === tab.value 
+                                                                ? 'border-b-2 border-blue-600 text-blue-600' 
+                                                                : 'text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-400'
+                                                            }
+                                                            ${!isTabValid(tab.value) && Object.keys(formData).some(key => formTabsConfig.find(t => t.value === tab.value)?.fields.find(f => f.id === key)) ? 'ring-1 ring-red-500' : ''}
+                                                        `}
+                                                    >
+                                                        {tab.label}
+                                                    </TabsTrigger>
+                                                ))}
+                                            </TabsList>
+                                            {formTabsConfig.map(tab => (
+                                                <TabsContent key={tab.value} value={tab.value}>
+                                                    <FormTabContent 
+                                                        tabConfig={tab} 
+                                                        formData={formData} 
+                                                        handleInputChange={handleInputChange}
+                                                        handleGenerateAIContent={handleGenerateAIContent}
+                                                        aiLoadingStates={aiLoadingStates}
+                                                        aiErrorStates={aiErrorStates}
+                                                        handleImageUpload={handleImageUpload} 
+                                                        handleLogoUpload={handleLogoUpload}
+                                                        removeImage={removeImage}
+                                                    />
+                                                </TabsContent>
+                                            ))}
+                                        </Tabs>
+                                    </div>
+                                    <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 mt-8"> 
+                                        <Button type="button" variant="secondary" size="lg" onClick={(e) => handleSubmit(e, 'clipboard')} disabled={isGeneratingOutput || isAutoFillingAI}> 
+                                            <ClipboardIcon /> {isGeneratingOutput && autoAIFillMessage.includes("クリップボード") ? "コピー中..." : "内容をコピー"}
+                                        </Button>
+                                        <Button type="button" variant="secondary" size="lg" onClick={(e) => handleSubmit(e, 'docx')} disabled={isGeneratingOutput || isAutoFillingAI}> 
+                                            {isGeneratingOutput && autoAIFillMessage.includes("DOCX") ? "DOCX生成中..." : "DOCXでダウンロード"}
+                                        </Button>
+                                        <Button type="button" variant="primary" size="lg" onClick={(e) => handleSubmit(e, 'pdf')} disabled={isGeneratingOutput || isAutoFillingAI}> 
+                                            {isGeneratingOutput && autoAIFillMessage.includes("PDF") ? "PDF生成中..." : "プレスリリースPDF生成"}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            );
+        }
+        
+        function PlaceholderPage({ title }) { return ( <div className="min-h-screen bg-stone-100 text-gray-800 py-16 px-4 sm:px-6 lg:px-8 pt-24 flex items-center justify-center"> <Card className="bg-white border border-gray-200 w-full max-w-md"> <CardHeader> <CardTitle className="text-center accent-color">{title}</CardTitle> </CardHeader> <CardContent> <p className="text-center text-gray-600">このページは現在準備中です。</p> </CardContent> <CardFooter className="justify-center"> <Button variant="primary" onClick={() => AppInstance.navigateTo('home')}>ホームに戻る</Button> </CardFooter> </Card> </div> ); }
+        
+        let AppInstance = null; 
+        function App() { 
+            const [currentPage, setCurrentPage] = useState('home'); 
+            const navigateTo = (page) => { setCurrentPage(page); window.scrollTo(0, 0); }; 
+            AppInstance = { navigateTo }; 
+            let pageComponent; 
+            switch (currentPage) { 
+                case 'home': pageComponent = <HomePage onNavigate={navigateTo} />; break; 
+                case 'upload': pageComponent = <UploadPage onNavigate={navigateTo} />; break; 
+                case 'pricing': pageComponent = <PlaceholderPage title="料金プラン" />; break; 
+                case 'docs': pageComponent = <PlaceholderPage title="ドキュメント" />; break; 
+                case 'support': pageComponent = <SupportPage />; break; 
+                case 'company': pageComponent = <CompanyPage />; break;
+                case 'terms': pageComponent = <TermsOfServicePage />; break;      
+                case 'privacy': pageComponent = <PrivacyPolicyPage />; break;    
+                default: pageComponent = <HomePage onNavigate={navigateTo} />; 
+            } 
+            return ( <div className="bg-stone-100"> <Navbar currentPage={currentPage} onNavigate={navigateTo} /> <main> {pageComponent} </main> <Footer onNavigate={navigateTo} /> </div> ); 
+        }
+
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
