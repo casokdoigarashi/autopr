@@ -1,0 +1,15 @@
+import { apiRequest } from "./queryClient";
+
+interface AIGenerationRequest {
+  title: string;
+  company: string;
+}
+
+interface AIGenerationResponse {
+  content: string;
+}
+
+export async function generateAIContent(request: AIGenerationRequest): Promise<AIGenerationResponse> {
+  const response = await apiRequest('POST', '/api/ai/generate-content', request);
+  return await response.json();
+}

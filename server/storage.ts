@@ -1,0 +1,108 @@
+import { users, pressReleases, contactMessages, type User, type InsertUser, type PressRelease, type InsertPressRelease, type ContactMessage, type InsertContactMessage } from "@shared/schema";
+
+export interface IStorage {
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  getPressRelease(id: number): Promise<PressRelease | undefined>;
+  getPressReleasesByUser(userId: number): Promise<PressRelease[]>;
+  createPressRelease(pressRelease: InsertPressRelease): Promise<PressRelease>;
+  updatePressRelease(id: number, pressRelease: Partial<InsertPressRelease>): Promise<PressRelease | undefined>;
+  deletePressRelease(id: number): Promise<boolean>;
+  
+  createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
+  getContactMessages(): Promise<ContactMessage[]>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private pressReleases: Map<number, PressRelease>;
+  private contactMessages: Map<number, ContactMessage>;
+  private currentUserId: number;
+  private currentPressReleaseId: number;
+  private currentContactMessageId: number;
+
+  constructor() {
+    this.users = new Map();
+    this.pressReleases = new Map();
+    this.contactMessages = new Map();
+    this.currentUserId = 1;
+    this.currentPressReleaseId = 1;
+    this.currentContactMessageId = 1;
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentUserId++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async getPressRelease(id: number): Promise<PressRelease | undefined> {
+    return this.pressReleases.get(id);
+  }
+
+  async getPressReleasesByUser(userId: number): Promise<PressRelease[]> {
+    return Array.from(this.pressReleases.values()).filter(
+      (pr) => pr.userId === userId,
+    );
+  }
+
+  async createPressRelease(insertPressRelease: InsertPressRelease): Promise<PressRelease> {
+    const id = this.currentPressReleaseId++;
+    const now = new Date();
+    const pressRelease: PressRelease = {
+      ...insertPressRelease,
+      id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.pressReleases.set(id, pressRelease);
+    return pressRelease;
+  }
+
+  async updatePressRelease(id: number, updateData: Partial<InsertPressRelease>): Promise<PressRelease | undefined> {
+    const existing = this.pressReleases.get(id);
+    if (!existing) return undefined;
+
+    const updated: PressRelease = {
+      ...existing,
+      ...updateData,
+      updatedAt: new Date(),
+    };
+    this.pressReleases.set(id, updated);
+    return updated;
+  }
+
+  async deletePressRelease(id: number): Promise<boolean> {
+    return this.pressReleases.delete(id);
+  }
+
+  async createContactMessage(insertMessage: InsertContactMessage): Promise<ContactMessage> {
+    const id = this.currentContactMessageId++;
+    const message: ContactMessage = {
+      ...insertMessage,
+      id,
+      createdAt: new Date(),
+    };
+    this.contactMessages.set(id, message);
+    return message;
+  }
+
+  async getContactMessages(): Promise<ContactMessage[]> {
+    return Array.from(this.contactMessages.values());
+  }
+}
+
+export const storage = new MemStorage();
