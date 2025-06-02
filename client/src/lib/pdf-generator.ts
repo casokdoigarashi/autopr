@@ -10,11 +10,31 @@ interface PressReleaseData {
   date: string;
   content: string;
   contact: string;
+  logo?: File | null;
+  images?: File[];
+  website?: string;
+  subtitle?: string;
+}
+
+// Helper function to convert file to base64
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 export function generatePDF(data: PressReleaseData): Promise<void> {
-  return new Promise<void>((resolve) => {
+  return new Promise<void>(async (resolve) => {
     try {
+      // Convert files to base64 for embedding
+      const logoBase64 = data.logo ? await fileToBase64(data.logo) : null;
+      const imageBase64s = data.images ? await Promise.all(
+        data.images.map(file => fileToBase64(file))
+      ) : [];
+
       // Create HTML content for PDF printing
       const htmlContent = `
 <!DOCTYPE html>
@@ -69,6 +89,42 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             font-weight: bold;
             margin-bottom: 10px;
         }
+        .logo {
+            max-height: 40px;
+            max-width: 150px;
+        }
+        .photo {
+            max-width: 300px;
+            max-height: 200px;
+            margin: 20px auto;
+            display: block;
+            border: 1px solid #ddd;
+        }
+        .photo-small {
+            max-width: 200px;
+            max-height: 150px;
+            margin: 10px;
+            border: 1px solid #ddd;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 200px;
+            gap: 30px;
+            margin: 20px 0;
+        }
+        .features-section {
+            margin: 20px 0;
+        }
+        .feature-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .feature-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
         .print-button {
             position: fixed;
             top: 20px;
@@ -91,19 +147,40 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
     
     <div class="header">
         <div>${data.date || ''}</div>
-        <div>${data.company || ''}</div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            ${logoBase64 ? `<img src="${logoBase64}" alt="Company Logo" class="logo">` : ''}
+            <span>${data.company || ''}</span>
+        </div>
     </div>
     
     <div class="title">${data.title || ''}</div>
+    
+    ${data.subtitle ? `<div style="text-align: center; font-size: 14px; margin: 10px 0; color: #666;">${data.subtitle}</div>` : ''}
     
     <div class="summary">
         <strong>概要</strong><br>
         ${data.content ? data.content.substring(0, 200) + '...' : ''}
     </div>
     
+    ${imageBase64s.length > 0 ? `
+    <div style="text-align: center; margin: 20px 0;">
+        ${imageBase64s.slice(0, 2).map((img: string, index: number) => 
+          `<img src="${img}" alt="Photo ${index + 1}" class="photo">`
+        ).join('')}
+    </div>
+    ` : ''}
+    
     <div class="content">
         ${data.content || ''}
     </div>
+    
+    ${imageBase64s.length > 2 ? `
+    <div style="text-align: center; margin: 20px 0;">
+        ${imageBase64s.slice(2, 4).map((img: string, index: number) => 
+          `<img src="${img}" alt="Photo ${index + 3}" class="photo-small" style="display: inline-block;">`
+        ).join('')}
+    </div>
+    ` : ''}
     
     <div class="contact">
         <div class="contact-title">お問い合わせ先</div>
