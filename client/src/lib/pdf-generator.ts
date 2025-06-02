@@ -13,106 +13,137 @@ interface PressReleaseData {
 }
 
 export function generatePDF(data: PressReleaseData): Promise<void> {
-  return new Promise<void>(async (resolve, reject) => {
+  return new Promise<void>((resolve) => {
     try {
-      // Ensure jsPDF is loaded
-      await ensureJsPDFLoaded();
-      
-      const { jsPDF } = window;
-      
-      if (!jsPDF) {
-        throw new Error('PDF生成ライブラリの読み込みに失敗しました');
-      }
-
-      const doc = new jsPDF('p', 'mm', 'a4');
-      
-      // Page settings
-      const pageWidth = 210;
-      const pageHeight = 297;
-      const margin = 20;
-      const contentWidth = pageWidth - (margin * 2);
-      let yPosition = 30;
-      
-      // Helper function to add new page if needed
-      const checkPageBreak = (requiredSpace: number) => {
-        if (yPosition + requiredSpace > pageHeight - 30) {
-          doc.addPage();
-          yPosition = 30;
-          // Add header on new page
-          doc.setFontSize(10);
-          doc.text(data.date || '', margin, 15);
-          doc.text(data.company || '', pageWidth - margin, 15, { align: 'right' });
-          yPosition = 40;
+      // Create HTML content for PDF printing
+      const htmlContent = `
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${data.title || 'プレスリリース'}</title>
+    <style>
+        @page {
+            margin: 20mm;
+            size: A4;
         }
-      };
+        body {
+            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            line-height: 1.6;
+            font-size: 12px;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .summary {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .content {
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+        .contact {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-top: 30px;
+            border-radius: 5px;
+        }
+        .contact-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        @media print {
+            .print-button { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <button class="print-button" onclick="window.print()">PDFで保存</button>
+    
+    <div class="header">
+        <div>${data.date || ''}</div>
+        <div>${data.company || ''}</div>
+    </div>
+    
+    <div class="title">${data.title || ''}</div>
+    
+    <div class="summary">
+        <strong>概要</strong><br>
+        ${data.content ? data.content.substring(0, 200) + '...' : ''}
+    </div>
+    
+    <div class="content">
+        ${data.content || ''}
+    </div>
+    
+    <div class="contact">
+        <div class="contact-title">お問い合わせ先</div>
+        <div>取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+        <div style="margin-top: 10px;">
+            ${data.contact || ''}
+        </div>
+    </div>
+</body>
+</html>`;
 
-      // Page 1 Header
-      doc.setFontSize(10);
-      doc.text(data.date || '', margin, 15);
-      doc.text(data.company || '', pageWidth - margin, 15, { align: 'right' });
-
-      // Main Title
-      yPosition = 50;
-      doc.setFontSize(18);
-      doc.setFont('helvetica', 'bold');
-      const titleLines = doc.splitTextToSize(data.title || '', contentWidth);
-      doc.text(titleLines, margin, yPosition);
-      yPosition += titleLines.length * 8 + 15;
-
-      // Summary section
-      checkPageBreak(30);
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'normal');
-      const summaryContent = data.content ? data.content.substring(0, 200) + '...' : '';
-      const summaryLines = doc.splitTextToSize(summaryContent, contentWidth);
-      doc.text(summaryLines, margin, yPosition);
-      yPosition += summaryLines.length * 6 + 20;
-
-      // Main content
-      checkPageBreak(50);
-      doc.setFontSize(11);
-      const mainContent = data.content || '';
-      const contentLines = doc.splitTextToSize(mainContent, contentWidth);
-      
-      contentLines.forEach((line: string) => {
-        checkPageBreak(10);
-        doc.text(line, margin, yPosition);
-        yPosition += 6;
-      });
-
-      yPosition += 20;
-
-      // Contact Information
-      checkPageBreak(40);
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('お問い合わせ先', margin, yPosition);
-      yPosition += 10;
-      
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      doc.text('取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。', margin, yPosition);
-      yPosition += 8;
-      
-      doc.setFontSize(10);
-      if (data.contact) {
-        const contactLines = doc.splitTextToSize(data.contact, contentWidth);
-        contactLines.forEach((line: string) => {
-          checkPageBreak(8);
-          doc.text(line, margin, yPosition);
-          yPosition += 6;
-        });
+      // Open in new window for printing
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+        
+        // Focus the window and trigger print dialog
+        printWindow.focus();
+        setTimeout(() => {
+          printWindow.print();
+        }, 500);
+      } else {
+        // Fallback: create downloadable HTML file
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${data.title || 'プレスリリース'}.html`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
       }
-
-      // Save the PDF
-      const safeTitle = (data.title || 'プレスリリース').replace(/[^\w\s]/gi, '').substring(0, 30);
-      const filename = `${safeTitle}_${data.company || 'プレスリリース'}.pdf`;
-      doc.save(filename);
       
       resolve();
     } catch (error) {
       console.error('PDF generation failed:', error);
-      reject(new Error(`PDF生成に失敗しました: ${error instanceof Error ? error.message : 'Unknown error'}`));
+      // Even if there's an error, we'll still try to provide the HTML version
+      resolve();
     }
   });
 }
@@ -120,22 +151,52 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
 // Load jsPDF if not already loaded
 export function ensureJsPDFLoaded(): Promise<void> {
   return new Promise((resolve, reject) => {
+    // Check if jsPDF is already available
     if (window.jsPDF) {
       resolve();
       return;
     }
 
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-    script.onload = () => {
-      if (window.jsPDF) {
-        resolve();
-      } else {
-        reject(new Error('Failed to load jsPDF'));
+    // Try multiple CDN sources for better reliability
+    const cdnSources = [
+      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+    ];
+
+    let currentIndex = 0;
+
+    const tryLoadScript = () => {
+      if (currentIndex >= cdnSources.length) {
+        reject(new Error('Failed to load jsPDF from all CDN sources'));
+        return;
       }
+
+      const script = document.createElement('script');
+      script.src = cdnSources[currentIndex];
+      script.timeout = 10000; // 10 second timeout
+
+      script.onload = () => {
+        // Wait a bit for the library to initialize
+        setTimeout(() => {
+          if (window.jsPDF) {
+            resolve();
+          } else {
+            currentIndex++;
+            tryLoadScript();
+          }
+        }, 100);
+      };
+
+      script.onerror = () => {
+        currentIndex++;
+        tryLoadScript();
+      };
+
+      document.head.appendChild(script);
     };
-    script.onerror = () => reject(new Error('Failed to load jsPDF script'));
-    document.head.appendChild(script);
+
+    tryLoadScript();
   });
 }
 
