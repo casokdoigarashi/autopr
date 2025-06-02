@@ -34,10 +34,7 @@ export default function ContactPage() {
 
   const contactMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
-      return await apiRequest('/api/contact', {
-        method: 'POST',
-        body: data
-      });
+      return await apiRequest('POST', '/api/contact', data);
     },
     onSuccess: () => {
       toast({
