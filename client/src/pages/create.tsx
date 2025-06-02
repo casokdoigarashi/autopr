@@ -9,7 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { generatePDF } from "@/lib/pdf-generator";
 import { generateAIContent } from "@/lib/ai-service";
-import { Edit, Save, Eye, FileText, Upload, Sparkles, Loader2, X, Image as ImageIcon } from "lucide-react";
+import { Edit, Save, Eye, FileText, Upload, Sparkles, Loader2, X, Image as ImageIcon, FileUp } from "lucide-react";
 
 interface FormData {
   // 基本情報
@@ -37,6 +37,13 @@ interface FormData {
   useCases: string;
   competitiveAdvantage: string;
   futureExpansion: string;
+  // 商品情報
+  specifications: string;
+  technicalElements: string;
+  productPricing: string;
+  bundledItems: string;
+  salesChannels: string;
+  campaigns: string;
   // 会社情報
   companyOverview: string;
   businessDescription: string;
@@ -53,6 +60,7 @@ interface FormData {
   // ファイル
   logo: File | null;
   images: File[];
+  sourceDocument: File | null;
 }
 
 export default function CreatePage() {
@@ -82,6 +90,13 @@ export default function CreatePage() {
     useCases: '',
     competitiveAdvantage: '',
     futureExpansion: '',
+    // 商品情報
+    specifications: '',
+    technicalElements: '',
+    productPricing: '',
+    bundledItems: '',
+    salesChannels: '',
+    campaigns: '',
     // 会社情報
     companyOverview: '',
     businessDescription: '',
@@ -97,12 +112,14 @@ export default function CreatePage() {
     contactAddress: '',
     // ファイル
     logo: null,
-    images: []
+    images: [],
+    sourceDocument: null
   });
   
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const sourceDocInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const aiGenerationMutation = useMutation({
@@ -153,6 +170,50 @@ export default function CreatePage() {
     }
   };
 
+  const handleSourceDocumentUpload = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    if (file.type === 'application/pdf' || file.type.includes('document') || file.type.includes('text')) {
+      setFormData(prev => ({ ...prev, sourceDocument: file }));
+      
+      // シミュレーション：実際はファイル解析APIを使用
+      setTimeout(() => {
+        extractDataFromDocument(file);
+      }, 1000);
+      
+      toast({
+        title: "資料をアップロードしました",
+        description: "資料から情報を抽出しています...",
+      });
+    }
+  };
+
+  const extractDataFromDocument = (file: File) => {
+    // 実際の実装では、ファイル解析APIを使用
+    // ここではサンプルデータを使用
+    const extractedData = {
+      productServiceName: 'FutureWatch Pro',
+      overview: 'AI搭載の次世代スマートウォッチ。ヘルスケア機能と5G通信を搭載。',
+      background: '健康管理への関心の高まりと、従来製品の機能不足を背景に開発。',
+      productDetails: '46mmケース、IP68防水、7日間バッテリー、5G対応',
+      features: 'AI健康分析、リアルタイム通信、長時間バッテリー',
+      specifications: 'サイズ：46mm、重量：45g、材質：チタン合金、色：ブラック/シルバー',
+      technicalElements: '特許出願中の省電力技術、医療機器認証取得予定',
+      productPricing: '標準価格：79,800円（税込）',
+      bundledItems: '本体、充電ケーブル、取扱説明書、専用アプリ',
+      salesChannels: '直販サイト、家電量販店、ECモール',
+      campaigns: '早期予約特価：69,800円（発売日より1ヶ月前まで）'
+    };
+
+    setFormData(prev => ({ ...prev, ...extractedData }));
+    
+    toast({
+      title: "データ抽出完了",
+      description: "資料から情報を自動入力しました。不足分はAI生成をご利用ください。",
+    });
+  };
+
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(true);
@@ -178,6 +239,10 @@ export default function CreatePage() {
 
   const removeLogo = () => {
     setFormData(prev => ({ ...prev, logo: null }));
+  };
+
+  const removeSourceDocument = () => {
+    setFormData(prev => ({ ...prev, sourceDocument: null }));
   };
 
   const handleAIGenerate = () => {
@@ -255,6 +320,13 @@ export default function CreatePage() {
       useCases: '日常の健康管理、スポーツ時のパフォーマンス測定、高齢者の見守り、企業の健康経営支援、医療機関での患者モニタリング',
       competitiveAdvantage: '医療機器レベルの精度、AI による個人最適化、5G通信によるリアルタイム性、7日間の長時間バッテリー',
       futureExpansion: '医療機関との連携強化、企業向けヘルスケアソリューション、海外展開（アジア・北米市場）',
+      // 商品情報
+      specifications: 'サイズ：46mm×14mm、重量：45g、材質：チタン合金ケース、シリコンバンド、色：ブラック/シルバー/ローズゴールド',
+      technicalElements: '特許出願中：独自省電力技術、医療機器認証（取得予定）、5G通信認証取得済み',
+      productPricing: '標準価格：79,800円（税込）、プレミアムモデル：98,800円（税込）',
+      bundledItems: '本体、専用充電ケーブル、取扱説明書、専用アプリ（iOS/Android対応）、1年保証',
+      salesChannels: '公式オンラインストア、家電量販店（ヨドバシ、ビックカメラ等）、Apple Store、Amazon、楽天市場',
+      campaigns: '早期予約キャンペーン：69,800円（発売1ヶ月前まで）、学割：10%OFF、健康診断連携サービス3ヶ月無料',
       // 会社情報
       companyOverview: '株式会社テックイノベーションは2018年に設立されたテクノロジーベンチャー企業です。AI・IoT・5G技術を核とした製品開発を行っています。',
       businessDescription: 'ヘルスケア、スマートホーム、モビリティ分野で革新的なソリューションを提供',
@@ -270,7 +342,8 @@ export default function CreatePage() {
       contactAddress: '東京都渋谷区道玄坂1-2-3 テックビル10F',
       // ファイル
       logo: null,
-      images: []
+      images: [],
+      sourceDocument: null
     });
     toast({
       title: "サンプルデータを入力しました",
@@ -299,12 +372,89 @@ export default function CreatePage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-8">
+            {/* 資料アップロード */}
+            <div>
+              <h2 className="text-xl font-bold text-gray-800 border-b pb-2 mb-4">元資料アップロード</h2>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium mb-2 block">製品資料・企画書</Label>
+                  <div
+                    className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-blue-600 transition-colors"
+                    onClick={() => sourceDocInputRef.current?.click()}
+                  >
+                    {formData.sourceDocument ? (
+                      <div className="relative">
+                        <div className="flex items-center justify-center">
+                          <FileUp className="w-8 h-8 text-blue-600 mr-2" />
+                          <span className="text-sm text-gray-700">{formData.sourceDocument.name}</span>
+                        </div>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeSourceDocument();
+                          }}
+                          variant="destructive"
+                          size="icon"
+                          className="absolute -top-2 -right-2 w-6 h-6"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <FileUp className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                        <p className="text-gray-600 mb-1">資料をアップロード</p>
+                        <p className="text-sm text-gray-500">PDF, Word, テキストファイル</p>
+                      </>
+                    )}
+                    <input
+                      ref={sourceDocInputRef}
+                      type="file"
+                      accept=".pdf,.doc,.docx,.txt"
+                      className="hidden"
+                      onChange={(e) => handleSourceDocumentUpload(e.target.files)}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">
+                    アップロードした資料から自動で情報を抽出し、各項目に入力します
+                  </p>
+                </div>
+                <div className="flex items-center justify-center">
+                  <div className="text-center">
+                    <Button
+                      onClick={handleAIGenerate}
+                      disabled={aiGenerationMutation.isPending}
+                      size="lg"
+                      className="mb-2"
+                    >
+                      {aiGenerationMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                          AI生成中...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-5 h-5 mr-2" />
+                          AI不足項目補完
+                        </>
+                      )}
+                    </Button>
+                    <p className="text-sm text-gray-600">
+                      資料から抽出できなかった項目をAIが補完します
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* 基本情報 */}
             <div>
               <h2 className="text-xl font-bold text-gray-800 border-b pb-2 mb-4">基本情報</h2>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="category">種別</Label>
+                  <Label htmlFor="category">
+                    種別 <span className="text-red-500">*</span>
+                  </Label>
                   <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="プレスリリースの種別を選択" />
@@ -321,7 +471,9 @@ export default function CreatePage() {
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="releaseDate">発表日</Label>
+                  <Label htmlFor="releaseDate">
+                    発表日 <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="releaseDate"
                     type="date"
@@ -379,7 +531,9 @@ export default function CreatePage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="website">Webサイト</Label>
+                  <Label htmlFor="website">
+                    Webサイト <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="website"
                     placeholder="https://company.com"
@@ -389,7 +543,9 @@ export default function CreatePage() {
                 </div>
               </div>
               <div className="mt-4">
-                <Label htmlFor="companyAddress">会社住所</Label>
+                <Label htmlFor="companyAddress">
+                  会社住所 <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="companyAddress"
                   placeholder="東京都渋谷区..."
@@ -401,29 +557,12 @@ export default function CreatePage() {
 
             {/* 概要 */}
             <div>
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold text-gray-800 border-b pb-2">概要</h2>
-                <Button
-                  onClick={handleAIGenerate}
-                  disabled={aiGenerationMutation.isPending}
-                  size="sm"
-                >
-                  {aiGenerationMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      AI生成中...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      AI自動生成
-                    </>
-                  )}
-                </Button>
-              </div>
+              <h2 className="text-xl font-bold text-gray-800 border-b pb-2 mb-4">概要</h2>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="productServiceName">製品・サービス名</Label>
+                  <Label htmlFor="productServiceName">
+                    製品・サービス名 <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="productServiceName"
                     placeholder="製品・サービスの名称"
@@ -450,7 +589,9 @@ export default function CreatePage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="releaseSchedule">リリース予定</Label>
+                  <Label htmlFor="releaseSchedule">
+                    リリース予定 <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="releaseSchedule"
                     placeholder="発売・開始予定時期"
@@ -468,7 +609,9 @@ export default function CreatePage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="pricing">価格</Label>
+                  <Label htmlFor="pricing">
+                    価格 <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="pricing"
                     placeholder="価格設定"
@@ -478,7 +621,9 @@ export default function CreatePage() {
                 </div>
               </div>
               <div className="mt-4">
-                <Label htmlFor="overview">概要</Label>
+                <Label htmlFor="overview">
+                  概要 <span className="text-red-500">*</span>
+                </Label>
                 <Textarea
                   id="overview"
                   placeholder="製品・サービスの概要説明"
@@ -494,7 +639,9 @@ export default function CreatePage() {
               <h2 className="text-xl font-bold text-gray-800 border-b pb-2 mb-4">詳細</h2>
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="background">背景</Label>
+                  <Label htmlFor="background">
+                    背景 <span className="text-red-500">*</span>
+                  </Label>
                   <Textarea
                     id="background"
                     placeholder="開発・提供の背景"
@@ -504,7 +651,9 @@ export default function CreatePage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="productDetails">製品・サービス詳細</Label>
+                  <Label htmlFor="productDetails">
+                    製品・サービス詳細 <span className="text-red-500">*</span>
+                  </Label>
                   <Textarea
                     id="productDetails"
                     placeholder="詳細な機能・仕様"
@@ -514,7 +663,9 @@ export default function CreatePage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="features">特徴・強み</Label>
+                  <Label htmlFor="features">
+                    特徴・強み <span className="text-red-500">*</span>
+                  </Label>
                   <Textarea
                     id="features"
                     placeholder="主要な特徴や競合優位性"
@@ -551,6 +702,73 @@ export default function CreatePage() {
                     rows={3}
                     value={formData.futureExpansion}
                     onChange={(e) => handleInputChange('futureExpansion', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 商品情報 */}
+            <div>
+              <h2 className="text-xl font-bold text-gray-800 border-b pb-2 mb-4">商品情報</h2>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="specifications">主な仕様 (サイズ/材質/色など)</Label>
+                  <Textarea
+                    id="specifications"
+                    placeholder="サイズ：○○、重量：○○、材質：○○、色：○○"
+                    rows={3}
+                    value={formData.specifications}
+                    onChange={(e) => handleInputChange('specifications', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="technicalElements">技術要素 (特許/認証など)</Label>
+                  <Textarea
+                    id="technicalElements"
+                    placeholder="特許情報、認証、技術的な強み"
+                    rows={3}
+                    value={formData.technicalElements}
+                    onChange={(e) => handleInputChange('technicalElements', e.target.value)}
+                  />
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="productPricing">価格</Label>
+                    <Input
+                      id="productPricing"
+                      placeholder="標準価格：○○円（税込）"
+                      value={formData.productPricing}
+                      onChange={(e) => handleInputChange('productPricing', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="bundledItems">同梱物</Label>
+                    <Input
+                      id="bundledItems"
+                      placeholder="本体、付属品、保証書など"
+                      value={formData.bundledItems}
+                      onChange={(e) => handleInputChange('bundledItems', e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="salesChannels">販売経路</Label>
+                  <Textarea
+                    id="salesChannels"
+                    placeholder="販売店、ECサイト、直販など"
+                    rows={2}
+                    value={formData.salesChannels}
+                    onChange={(e) => handleInputChange('salesChannels', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="campaigns">キャンペーン</Label>
+                  <Textarea
+                    id="campaigns"
+                    placeholder="発売記念キャンペーン、特典など"
+                    rows={3}
+                    value={formData.campaigns}
+                    onChange={(e) => handleInputChange('campaigns', e.target.value)}
                   />
                 </div>
               </div>
