@@ -213,41 +213,49 @@ export default function CreatePage() {
     }
   };
 
-  const handleSourceDocumentUpload = (files: FileList | null) => {
+  const handleSourceDocumentUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     
     const file = files[0];
-    if (file.type === 'application/pdf' || file.type.includes('document') || file.type.includes('text')) {
-      setFormData(prev => ({ ...prev, sourceDocument: file }));
-      
-      // シミュレーション：実際はファイル解析APIを使用
-      setTimeout(() => {
-        extractDataFromDocument(file);
-      }, 1000);
-      
-      toast({
-        title: "資料をアップロードしました",
-        description: "資料から情報を抽出しています...",
-      });
-    }
+    console.log('ファイルタイプ:', file.type);
+    console.log('ファイル名:', file.name);
+    
+    setFormData(prev => ({ ...prev, sourceDocument: file }));
+    
+    toast({
+      title: "資料をアップロードしました",
+      description: "AIが資料を解析して各項目を自動生成しています...",
+    });
+    
+    // ファイルアップロード直後にAI解析を実行
+    await extractDataFromDocument(file);
   };
 
   const extractDataFromDocument = async (file: File) => {
     try {
       setExtracting(true);
+      console.log('ファイル解析開始:', file.name);
       
       // ファイルをテキストとして読み込み
       const text = await readFileAsText(file);
+      console.log('読み込んだテキスト:', text.substring(0, 200));
+      
+      // ファイル内容が不十分な場合はエラーとして処理
+      if (text.length < 10 || text.includes("PDFファイルからテキストを抽出中")) {
+        throw new Error("ファイルからテキストを読み取れませんでした。テキストファイルまたは内容が読み取り可能なファイルをアップロードしてください。");
+      }
       
       // AIを使用して文書を解析
       const response = await apiRequest('POST', '/api/ai/analyze-document', { content: text });
       const result = await response.json();
       
+      console.log('AI解析結果:', result);
+      
       if (result.extractedData) {
         setFormData(prev => ({ ...prev, ...result.extractedData }));
         toast({
           title: "AI解析完了",
-          description: "資料からAIが情報を自動抽出しました。内容をご確認ください。",
+          description: "資料からAIが各項目を自動生成しました。内容をご確認ください。",
         });
       } else {
         throw new Error("Failed to extract data");
@@ -268,14 +276,18 @@ export default function CreatePage() {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (event) => {
-        resolve(event.target?.result as string);
+        if (file.type === 'application/pdf') {
+          // PDFの場合は簡易的なテキスト抽出（実環境ではPDF.jsを使用）
+          resolve("PDFファイルからテキストを抽出中...");
+        } else {
+          resolve(event.target?.result as string);
+        }
       };
       reader.onerror = () => {
         reject(new Error('ファイル読み込みエラー'));
       };
       
       if (file.type === 'application/pdf') {
-        // PDFの場合は簡易的な処理（実際にはPDF.jsなどを使用）
         reader.readAsArrayBuffer(file);
       } else {
         reader.readAsText(file);
