@@ -189,29 +189,103 @@ export default function CreatePage() {
     }
   };
 
-  const extractDataFromDocument = (file: File) => {
-    // 実際の実装では、ファイル解析APIを使用
-    // ここではサンプルデータを使用
-    const extractedData = {
-      productServiceName: 'FutureWatch Pro',
-      overview: 'AI搭載の次世代スマートウォッチ。ヘルスケア機能と5G通信を搭載。',
-      background: '健康管理への関心の高まりと、従来製品の機能不足を背景に開発。',
-      productDetails: '46mmケース、IP68防水、7日間バッテリー、5G対応',
-      features: 'AI健康分析、リアルタイム通信、長時間バッテリー',
-      specifications: 'サイズ：46mm、重量：45g、材質：チタン合金、色：ブラック/シルバー',
-      technicalElements: '特許出願中の省電力技術、医療機器認証取得予定',
-      productPricing: '標準価格：79,800円（税込）',
-      bundledItems: '本体、充電ケーブル、取扱説明書、専用アプリ',
-      salesChannels: '直販サイト、家電量販店、ECモール',
-      campaigns: '早期予約特価：69,800円（発売日より1ヶ月前まで）'
-    };
+  const extractDataFromDocument = async (file: File) => {
+    try {
+      // ファイルをテキストとして読み込み、内容を解析
+      const text = await readFileAsText(file);
+      
+      // 簡単なキーワードマッチングで情報を抽出
+      const extractedData = parseDocumentContent(text);
+      
+      setFormData(prev => ({ ...prev, ...extractedData }));
+      
+      toast({
+        title: "データ抽出完了",
+        description: "資料から情報を自動入力しました。内容をご確認ください。",
+      });
+    } catch (error) {
+      toast({
+        title: "抽出エラー",
+        description: "資料の解析に失敗しました。手動で入力してください。",
+        variant: "destructive",
+      });
+    }
+  };
 
-    setFormData(prev => ({ ...prev, ...extractedData }));
-    
-    toast({
-      title: "データ抽出完了",
-      description: "資料から情報を自動入力しました。不足分はAI生成をご利用ください。",
+  const readFileAsText = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        resolve(event.target?.result as string);
+      };
+      reader.onerror = () => {
+        reject(new Error('ファイル読み込みエラー'));
+      };
+      
+      if (file.type === 'application/pdf') {
+        // PDFの場合は簡易的な処理（実際にはPDF.jsなどを使用）
+        reader.readAsArrayBuffer(file);
+      } else {
+        reader.readAsText(file);
+      }
     });
+  };
+
+  const parseDocumentContent = (content: string) => {
+    const extractedData: Partial<FormData> = {};
+    
+    // 製品名を抽出
+    const productMatch = content.match(/製品名[:：]?\s*([^\n\r]+)/i) || 
+                        content.match(/サービス名[:：]?\s*([^\n\r]+)/i) ||
+                        content.match(/商品名[:：]?\s*([^\n\r]+)/i);
+    if (productMatch) {
+      extractedData.productServiceName = productMatch[1].trim();
+    }
+
+    // 価格を抽出
+    const priceMatch = content.match(/価格[:：]?\s*([^\n\r]+)/i) ||
+                      content.match(/料金[:：]?\s*([^\n\r]+)/i);
+    if (priceMatch) {
+      extractedData.pricing = priceMatch[1].trim();
+      extractedData.productPricing = priceMatch[1].trim();
+    }
+
+    // 仕様を抽出
+    const specMatch = content.match(/仕様[:：]?\s*([^\n\r]+)/i) ||
+                     content.match(/スペック[:：]?\s*([^\n\r]+)/i);
+    if (specMatch) {
+      extractedData.specifications = specMatch[1].trim();
+    }
+
+    // 特徴を抽出
+    const featureMatch = content.match(/特徴[:：]?\s*([^\n\r]+)/i) ||
+                        content.match(/機能[:：]?\s*([^\n\r]+)/i);
+    if (featureMatch) {
+      extractedData.features = featureMatch[1].trim();
+    }
+
+    // 背景を抽出
+    const backgroundMatch = content.match(/背景[:：]?\s*([^\n\r]+)/i) ||
+                           content.match(/目的[:：]?\s*([^\n\r]+)/i);
+    if (backgroundMatch) {
+      extractedData.background = backgroundMatch[1].trim();
+    }
+
+    // 会社名を抽出
+    const companyMatch = content.match(/会社名[:：]?\s*([^\n\r]+)/i) ||
+                        content.match(/企業名[:：]?\s*([^\n\r]+)/i);
+    if (companyMatch) {
+      extractedData.company = companyMatch[1].trim();
+    }
+
+    // 概要を抽出（最初の段落または概要セクション）
+    const overviewMatch = content.match(/概要[:：]?\s*([^\n\r]+)/i) ||
+                         content.match(/説明[:：]?\s*([^\n\r]+)/i);
+    if (overviewMatch) {
+      extractedData.overview = overviewMatch[1].trim();
+    }
+
+    return extractedData;
   };
 
   const handleDragOver = (e: React.DragEvent) => {
