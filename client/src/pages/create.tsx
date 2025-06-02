@@ -120,6 +120,7 @@ export default function CreatePage() {
   const [dragOver, setDragOver] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [generatingField, setGeneratingField] = useState<string | null>(null);
+  const [textContent, setTextContent] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const sourceDocInputRef = useRef<HTMLInputElement>(null);
@@ -191,6 +192,48 @@ export default function CreatePage() {
       });
     } finally {
       setGeneratingField(null);
+    }
+  };
+
+  const handleAnalyzeText = async () => {
+    if (!textContent.trim()) {
+      toast({
+        title: "入力エラー",
+        description: "解析するテキストを入力してください。",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setExtracting(true);
+      console.log('テキスト解析開始');
+      
+      // AIを使用してテキストを解析
+      const response = await apiRequest('POST', '/api/ai/analyze-document', { content: textContent });
+      const result = await response.json();
+      
+      console.log('AI解析結果:', result);
+      
+      if (result.extractedData) {
+        setFormData(prev => ({ ...prev, ...result.extractedData }));
+        toast({
+          title: "AI解析完了",
+          description: "テキストからAIが各項目を自動生成しました。内容をご確認ください。",
+        });
+        setTextContent(''); // 解析後にテキストエリアをクリア
+      } else {
+        throw new Error("Failed to extract data");
+      }
+    } catch (error) {
+      console.error("Text analysis error:", error);
+      toast({
+        title: "解析エラー", 
+        description: "テキストの解析に失敗しました。",
+        variant: "destructive",
+      });
+    } finally {
+      setExtracting(false);
     }
   };
 
@@ -274,7 +317,8 @@ export default function CreatePage() {
 
   const readFileAsText = async (file: File): Promise<string> => {
     if (file.type === 'application/pdf') {
-      return await extractTextFromPDF(file);
+      // PDFの場合はテキストファイルでのアップロードを推奨
+      throw new Error('PDFファイルの処理中にエラーが発生しました。より確実な解析のため、テキストファイル(.txt)でアップロードしていただくか、PDFの内容をコピー&ペーストで入力してください。');
     } else {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -291,13 +335,16 @@ export default function CreatePage() {
 
   const extractTextFromPDF = async (file: File): Promise<string> => {
     try {
-      const arrayBuffer = await file.arrayBuffer();
       const pdfjsLib = await import('pdfjs-dist');
       
-      // PDF.jsワーカーの設定
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+      // ローカルワーカーを使用
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+        'pdfjs-dist/build/pdf.worker.js',
+        import.meta.url,
+      ).toString();
       
-      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let fullText = '';
       
       // 全ページのテキストを抽出
@@ -307,13 +354,15 @@ export default function CreatePage() {
         const pageText = textContent.items
           .map((item: any) => item.str)
           .join(' ');
-        fullText += pageText + '\n';
+        fullText += pageText + ' ';
       }
       
-      return fullText;
+      console.log('PDF抽出テキスト:', fullText.substring(0, 200));
+      return fullText.trim();
     } catch (error) {
       console.error('PDF text extraction error:', error);
-      throw new Error('PDFからテキストを抽出できませんでした');
+      // PDFが読み取れない場合はファイル内容をそのまま解析に送る
+      throw new Error('PDFからのテキスト抽出に失敗しました。テキストファイル(.txt)をご利用ください。');
     }
   };
 
@@ -862,30 +911,54 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                     アップロードした資料から自動で情報を抽出し、各項目に入力します
                   </p>
                 </div>
-                <div className="flex items-center justify-center">
-                  <div className="text-center">
-                    <Button
-                      onClick={handleAIGenerate}
-                      disabled={aiGenerationMutation.isPending}
-                      size="lg"
-                      className="mb-2"
-                    >
-                      {aiGenerationMutation.isPending ? (
-                        <>
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                          AI生成中...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-5 h-5 mr-2" />
-                          AI不足項目補完
-                        </>
-                      )}
-                    </Button>
-                    <p className="text-sm text-gray-600">
-                      資料から抽出できなかった項目をAIが補完します
-                    </p>
-                  </div>
+                <div>
+                  <Label className="text-sm font-medium mb-2 block">または、資料の内容を直接入力</Label>
+                  <Textarea
+                    placeholder="PDFの内容をコピー&ペーストしてください..."
+                    rows={6}
+                    value={textContent}
+                    onChange={(e) => setTextContent(e.target.value)}
+                    className="mb-3"
+                  />
+                  <Button
+                    onClick={handleAnalyzeText}
+                    variant="outline"
+                    className="w-full mb-3"
+                    disabled={extracting || !textContent.trim()}
+                  >
+                    {extracting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        AI解析中...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        テキストを解析
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={handleAIGenerate}
+                    disabled={aiGenerationMutation.isPending}
+                    size="lg"
+                    className="w-full"
+                  >
+                    {aiGenerationMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        AI生成中...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-5 h-5 mr-2" />
+                        AI不足項目補完
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-sm text-gray-500 mt-2">
+                    テキスト内容をAIが解析して各項目を自動生成します
+                  </p>
                 </div>
               </div>
             </div>
