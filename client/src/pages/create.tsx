@@ -1030,9 +1030,25 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                 </div>
               </div>
               <div className="mt-4">
-                <Label htmlFor="overview">
-                  概要 <span className="text-red-500">*</span>
-                </Label>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="overview">
+                    概要 <span className="text-red-500">*</span>
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => generateFieldContent('overview')}
+                    disabled={generatingField === 'overview'}
+                  >
+                    {generatingField === 'overview' ? (
+                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 mr-1" />
+                    )}
+                    AI生成
+                  </Button>
+                </div>
                 <Textarea
                   id="overview"
                   placeholder="製品・サービスの概要説明"
@@ -1048,9 +1064,25 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
               <h2 className="text-xl font-bold text-gray-800 border-b pb-2 mb-4">詳細</h2>
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="background">
-                    背景 <span className="text-red-500">*</span>
-                  </Label>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label htmlFor="background">
+                      背景 <span className="text-red-500">*</span>
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => generateFieldContent('background')}
+                      disabled={generatingField === 'background'}
+                    >
+                      {generatingField === 'background' ? (
+                        <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-4 h-4 mr-1" />
+                      )}
+                      AI生成
+                    </Button>
+                  </div>
                   <Textarea
                     id="background"
                     placeholder="開発・提供の背景"
@@ -1060,9 +1092,25 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="productDetails">
-                    製品・サービス詳細 <span className="text-red-500">*</span>
-                  </Label>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label htmlFor="productDetails">
+                      製品・サービス詳細 <span className="text-red-500">*</span>
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => generateFieldContent('productDetails')}
+                      disabled={generatingField === 'productDetails'}
+                    >
+                      {generatingField === 'productDetails' ? (
+                        <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-4 h-4 mr-1" />
+                      )}
+                      AI生成
+                    </Button>
+                  </div>
                   <Textarea
                     id="productDetails"
                     placeholder="詳細な機能・仕様"
