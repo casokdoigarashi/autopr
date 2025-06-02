@@ -718,7 +718,7 @@ ${formData.background}
 ${formData.productDetails}
 
 【特徴・強み】
-${formData.features}
+${Array.isArray(formData.features) ? formData.features.join('\n') : formData.features}
 
 ${formData.specifications ? `【主な仕様】\n${formData.specifications}\n` : ''}
 ${formData.technicalElements ? `【技術要素】\n${formData.technicalElements}\n` : ''}
@@ -887,7 +887,7 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
     ${formData.features ? `
     <div class="section">
         <div class="section-title">特徴・強み</div>
-        <div class="content">${formData.features.replace(/\n/g, '<br>')}</div>
+        <div class="content">${Array.isArray(formData.features) ? formData.features.join('<br>') : (typeof formData.features === 'string' ? formData.features.replace(/\n/g, '<br>') : formData.features)}</div>
     </div>
     ` : ''}
 
