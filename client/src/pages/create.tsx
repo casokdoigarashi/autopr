@@ -238,7 +238,7 @@ export default function CreatePage() {
   };
 
   const handlePreview = () => {
-    // プレビュー用のHTMLコンテンツを生成
+    // 参考フォーマットに従ったプレビュー用のHTMLコンテンツを生成
     const previewContent = `
 <!DOCTYPE html>
 <html lang="ja">
@@ -247,54 +247,154 @@ export default function CreatePage() {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${formData.title || 'プレスリリース'}</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
-        .header { display: flex; justify-content: space-between; margin-bottom: 30px; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
-        .title { font-size: 24px; font-weight: bold; margin: 20px 0; }
-        .subtitle { font-size: 16px; margin-bottom: 20px; color: #666; }
-        .section { margin: 20px 0; }
-        .section-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; border-left: 4px solid #0066cc; padding-left: 10px; }
-        .contact { background: #f5f5f5; padding: 15px; margin-top: 30px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        body { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif; max-width: 800px; margin: 0 auto; padding: 30px; line-height: 1.6; background: white; }
+        .page { min-height: 100vh; page-break-after: always; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+        .logo { font-size: 14px; font-weight: bold; }
+        .website { font-size: 12px; color: #666; }
+        .date-company { text-align: right; font-size: 12px; line-height: 1.4; }
+        .main-title { font-size: 28px; font-weight: bold; margin: 40px 0 20px 0; line-height: 1.3; }
+        .subtitle { font-size: 16px; margin-bottom: 30px; color: #444; line-height: 1.5; }
+        .summary { font-size: 14px; margin-bottom: 30px; padding: 15px; background: #f8f9fa; border-left: 4px solid #007bff; }
+        .main-content { font-size: 14px; margin-bottom: 40px; line-height: 1.7; }
+        .two-column { display: grid; grid-template-columns: 1fr 200px; gap: 30px; margin: 30px 0; }
+        .target-market { font-size: 14px; }
+        .photo-placeholder { width: 200px; height: 150px; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px; }
+        .features-section { margin: 30px 0; }
+        .feature-item { margin: 15px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        .feature-title { font-weight: bold; margin-bottom: 5px; }
+        .product-overview { font-size: 14px; margin: 20px 0; }
+        .company-section { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 30px 0; }
+        .brand-description, .company-overview { font-size: 14px; }
+        .contact-section { background: #f8f9fa; padding: 20px; margin-top: 40px; border-radius: 5px; }
+        .contact-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .contact-note { font-size: 12px; margin-bottom: 15px; color: #666; }
+        .contact-details { font-size: 14px; line-height: 1.6; }
+        .page-break { page-break-before: always; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div>${formData.releaseDate}</div>
-        <div>${formData.company}</div>
+    <!-- Page 1 -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <div class="logo">${formData.company || 'ロゴ'}</div>
+            </div>
+            <div>
+                <div class="website">${formData.website || 'Webアドレス'}</div>
+            </div>
+        </div>
+
+        <div class="date-company">
+            <div>${formData.releaseDate || 'release_date（日付）'}</div>
+            <div>${formData.company || '社名・住所'}</div>
+        </div>
+
+        <div style="text-align: center; margin: 40px 0;">
+            <div class="photo-placeholder">Photo 1</div>
+        </div>
+
+        <div class="main-title">${formData.title || '見出し 60'}</div>
+        
+        <div class="subtitle">${formData.subtitle || 'サブタイトル 100'}</div>
+
+        <div class="summary">${formData.overview || 'summary 140'}</div>
+
+        <div class="main-content">${formData.background || '全体概要 400'}</div>
+
+        <div class="contact-section">
+            <div class="contact-title">問い合わせ先</div>
+            <div class="contact-note">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+            <div class="contact-details">
+                ${formData.contactPerson ? `担当者：${formData.contactPerson}<br>` : ''}
+                ${formData.contactDepartment ? `部署：${formData.contactDepartment}<br>` : ''}
+                ${formData.contactPhone ? `電話：${formData.contactPhone}<br>` : ''}
+                ${formData.contactEmail ? `メール：${formData.contactEmail}<br>` : ''}
+                ${formData.contactAddress ? `住所：${formData.contactAddress}` : ''}
+            </div>
+        </div>
     </div>
-    
-    <div class="title">${formData.title}</div>
-    ${formData.subtitle ? `<div class="subtitle">${formData.subtitle}</div>` : ''}
-    
-    <div class="section">
-        <div class="section-title">概要</div>
-        <div>${formData.overview}</div>
-    </div>
-    
-    <div class="section">
-        <div class="section-title">背景</div>
-        <div>${formData.background}</div>
-    </div>
-    
-    <div class="section">
-        <div class="section-title">製品詳細</div>
-        <div>${formData.productDetails}</div>
-    </div>
-    
-    ${formData.features ? `
-    <div class="section">
-        <div class="section-title">主な特徴</div>
-        <div>${formData.features}</div>
-    </div>` : ''}
-    
-    <div class="contact">
-        <div class="section-title">お問い合わせ先</div>
-        <div>取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
-        <div class="grid">
-            ${formData.contactPerson ? `<div><strong>担当者:</strong> ${formData.contactPerson}</div>` : ''}
-            ${formData.contactDepartment ? `<div><strong>部署:</strong> ${formData.contactDepartment}</div>` : ''}
-            ${formData.contactPhone ? `<div><strong>電話:</strong> ${formData.contactPhone}</div>` : ''}
-            ${formData.contactEmail ? `<div><strong>メール:</strong> ${formData.contactEmail}</div>` : ''}
+
+    <!-- Page 2 -->
+    <div class="page page-break">
+        <div class="header">
+            <div>
+                <div class="logo">${formData.company || 'ロゴ'}</div>
+            </div>
+            <div>
+                <div class="website">${formData.website || 'Webアドレス'}</div>
+            </div>
+        </div>
+
+        <div class="date-company">
+            <div>${formData.releaseDate || 'release_date（日付）'}</div>
+            <div>${formData.company || '社名・住所'}</div>
+        </div>
+
+        <div class="two-column">
+            <div class="target-market">
+                <h3>ターゲット・市場について</h3>
+                <p>${formData.targetUser || 'ターゲット・市場について 200'}</p>
+            </div>
+            <div class="photo-placeholder">Photo 2</div>
+        </div>
+
+        <div class="features-section">
+            <h3>特徴について</h3>
+            ${(() => {
+              if (Array.isArray(formData.features)) {
+                return formData.features.map((feature, index) => 
+                  `<div class="feature-item">
+                    <div class="feature-title">特徴${index + 1}</div>
+                    <div>${feature}</div>
+                  </div>`
+                ).join('');
+              } else if (formData.features) {
+                const featuresArray = formData.features.split('\n').filter(f => f.trim());
+                return featuresArray.slice(0, 3).map((feature, index) => 
+                  `<div class="feature-item">
+                    <div class="feature-title">特徴${index + 1}</div>
+                    <div>${feature}</div>
+                  </div>`
+                ).join('');
+              }
+              return '<div class="feature-item"><div>特徴について３つ　それぞれ100</div></div>';
+            })()}
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <div class="photo-placeholder">Photo 3</div>
+        </div>
+
+        <div class="product-overview">
+            <h3>製品概要</h3>
+            <p>${formData.productDetails || '製品概要 140'}</p>
+        </div>
+
+        <div class="company-section">
+            <div class="brand-description">
+                <h3>ブランド説明</h3>
+                <p>${formData.businessDescription || 'ブランド説明 200'}</p>
+                <div style="text-align: center; margin: 20px 0;">
+                    <div class="photo-placeholder">Photo 4</div>
+                </div>
+            </div>
+            <div class="company-overview">
+                <h3>会社概要</h3>
+                <p>${formData.companyOverview || '会社概要 200'}</p>
+            </div>
+        </div>
+
+        <div class="contact-section">
+            <div class="contact-title">問い合わせ先</div>
+            <div class="contact-note">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+            <div class="contact-details">
+                ${formData.contactPerson ? `担当者：${formData.contactPerson}<br>` : ''}
+                ${formData.contactDepartment ? `部署：${formData.contactDepartment}<br>` : ''}
+                ${formData.contactPhone ? `電話：${formData.contactPhone}<br>` : ''}
+                ${formData.contactEmail ? `メール：${formData.contactEmail}<br>` : ''}
+                ${formData.contactAddress ? `住所：${formData.contactAddress}` : ''}
+            </div>
         </div>
     </div>
 </body>
