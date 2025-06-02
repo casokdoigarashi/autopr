@@ -10,6 +10,7 @@ import CreatePage from "@/pages/create";
 import PricingPage from "@/pages/pricing";
 import CompanyPage from "@/pages/company";
 import SupportPage from "@/pages/support";
+import ContactPage from "@/pages/contact";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/pricing" component={PricingPage} />
       <Route path="/company" component={CompanyPage} />
       <Route path="/support" component={SupportPage} />
+      <Route path="/contact" component={ContactPage} />
       <Route component={NotFound} />
     </Switch>
   );
