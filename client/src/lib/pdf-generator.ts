@@ -13,81 +13,103 @@ interface PressReleaseData {
 }
 
 export function generatePDF(data: PressReleaseData) {
-  // Import jsPDF from global window object
-  const { jsPDF } = window;
-  
-  if (!jsPDF) {
-    throw new Error('jsPDF is not loaded');
-  }
-
-  const doc = new jsPDF();
-  
-  // Set font (Note: jsPDF has limited Japanese font support)
-  // For production, you would need to add a Japanese font
   try {
-    doc.setFont('Arial', 'normal');
-  } catch (error) {
-    console.warn('Font setting failed, using default font');
-  }
-
-  let yPosition = 20;
-  const lineHeight = 10;
-  const margin = 20;
-  const pageWidth = doc.internal.pageSize.width;
-  const contentWidth = pageWidth - (margin * 2);
-
-  // Title
-  doc.setFontSize(16);
-  doc.setFont('Arial', 'bold');
-  const titleLines = doc.splitTextToSize(data.title, contentWidth);
-  doc.text(titleLines, margin, yPosition);
-  yPosition += titleLines.length * lineHeight + 10;
-
-  // Company and Date
-  doc.setFontSize(12);
-  doc.setFont('Arial', 'normal');
-  if (data.company) {
-    doc.text(`会社名: ${data.company}`, margin, yPosition);
-    yPosition += lineHeight;
-  }
-  
-  if (data.date) {
-    doc.text(`発表日: ${data.date}`, margin, yPosition);
-    yPosition += lineHeight + 5;
-  }
-
-  // Content
-  doc.setFontSize(11);
-  if (data.content) {
-    const contentLines = doc.splitTextToSize(data.content, contentWidth);
+    // Import jsPDF from global window object
+    const { jsPDF } = window;
     
-    // Check if content fits on current page
-    contentLines.forEach((line: string, index: number) => {
-      if (yPosition > doc.internal.pageSize.height - 30) {
-        doc.addPage();
-        yPosition = 20;
-      }
-      
-      doc.text(line, margin, yPosition);
-      yPosition += lineHeight;
-    });
-  }
-
-  // Contact
-  if (data.contact) {
-    yPosition += 10;
-    if (yPosition > doc.internal.pageSize.height - 40) {
-      doc.addPage();
-      yPosition = 20;
+    if (!jsPDF) {
+      throw new Error('PDF生成ライブラリが読み込まれていません');
     }
+
+    const doc = new jsPDF('p', 'mm', 'a4');
+    
+    // Page settings
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const margin = 20;
+    const contentWidth = pageWidth - (margin * 2);
+    let yPosition = 30;
+    
+    // Helper function to add new page if needed
+    const checkPageBreak = (requiredSpace: number) => {
+      if (yPosition + requiredSpace > pageHeight - 30) {
+        doc.addPage();
+        yPosition = 30;
+        // Add header on new page
+        doc.setFontSize(10);
+        doc.text(data.date || '', margin, 15);
+        doc.text(data.company || '', pageWidth - margin, 15, { align: 'right' });
+        yPosition = 40;
+      }
+    };
+
+    // Page 1 Header
+    doc.setFontSize(10);
+    doc.text(data.date || '', margin, 15);
+    doc.text(data.company || '', pageWidth - margin, 15, { align: 'right' });
+
+    // Main Title
+    yPosition = 50;
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    const titleLines = doc.splitTextToSize(data.title || '', contentWidth);
+    doc.text(titleLines, margin, yPosition);
+    yPosition += titleLines.length * 8 + 15;
+
+    // Summary section
+    checkPageBreak(30);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'normal');
+    const summaryContent = data.content ? data.content.substring(0, 200) + '...' : '';
+    const summaryLines = doc.splitTextToSize(summaryContent, contentWidth);
+    doc.text(summaryLines, margin, yPosition);
+    yPosition += summaryLines.length * 6 + 20;
+
+    // Main content
+    checkPageBreak(50);
+    doc.setFontSize(11);
+    const mainContent = data.content || '';
+    const contentLines = doc.splitTextToSize(mainContent, contentWidth);
+    
+    contentLines.forEach((line: string) => {
+      checkPageBreak(10);
+      doc.text(line, margin, yPosition);
+      yPosition += 6;
+    });
+
+    yPosition += 20;
+
+    // Contact Information
+    checkPageBreak(40);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('お問い合わせ先', margin, yPosition);
+    yPosition += 10;
+    
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text('取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。', margin, yPosition);
+    yPosition += 8;
     
     doc.setFontSize(10);
-    doc.text(`お問い合わせ: ${data.contact}`, margin, yPosition);
-  }
+    if (data.contact) {
+      const contactLines = doc.splitTextToSize(data.contact, contentWidth);
+      contactLines.forEach((line: string) => {
+        checkPageBreak(8);
+        doc.text(line, margin, yPosition);
+        yPosition += 6;
+      });
+    }
 
-  // Save the PDF
-  const filename = `${data.company || 'プレスリリース'}_${data.title || '無題'}.pdf`;
-  doc.save(filename);
+    // Save the PDF
+    const safeTitle = (data.title || 'プレスリリース').replace(/[^\w\s]/gi, '').substring(0, 30);
+    const filename = `${safeTitle}_${data.company || 'プレスリリース'}.pdf`;
+    doc.save(filename);
+    
+  } catch (error) {
+    console.error('PDF generation failed:', error);
+    throw new Error(`PDF生成に失敗しました: ${error.message}`);
+  }
 }
 
 // Load jsPDF if not already loaded
