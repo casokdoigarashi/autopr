@@ -94,7 +94,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI content generation
   app.post("/api/ai/generate-content", async (req, res) => {
     try {
-      const { title, company } = req.body;
+      const { title, company, field, currentValue } = req.body;
       
       if (!title || !company) {
         return res.status(400).json({ message: "Title and company are required" });
@@ -102,7 +102,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
-      const prompt = `あなたは日本のビジネス文書作成の専門家です。プロフェッショナルなプレスリリースを日本語で作成してください。適切な敬語と業界標準のフォーマットを使用してください。
+      let prompt = "";
+      
+      if (field) {
+        // 特定のフィールドの内容を生成
+        switch (field) {
+          case "overview":
+            prompt = `プレスリリースの概要を作成してください。
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
+
+150-200文字程度で、読者の関心を引く魅力的な概要を日本語で作成してください。`;
+            break;
+          case "background":
+            prompt = `プレスリリースの背景を作成してください。
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
+
+この製品・サービスが開発された背景や市場の状況について、200-300文字程度で日本語で説明してください。`;
+            break;
+          case "productDetails":
+            prompt = `製品・サービス詳細を作成してください。
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
+
+製品・サービスの具体的な内容や機能について、300-400文字程度で日本語で詳しく説明してください。`;
+            break;
+          case "features":
+            prompt = `特徴・強みを作成してください。
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
+
+製品・サービスの主要な特徴や競合優位性について、箇条書きまたは段落形式で日本語で説明してください。`;
+            break;
+          default:
+            prompt = `以下の項目について適切な内容を生成してください：
+項目：${field}
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
+
+適切で具体的な内容を日本語で作成してください。`;
+        }
+      } else {
+        // 全体のプレスリリース生成
+        prompt = `あなたは日本のビジネス文書作成の専門家です。プロフェッショナルなプレスリリースを日本語で作成してください。適切な敬語と業界標準のフォーマットを使用してください。
 
 会社名「${company}」のプレスリリース「${title}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
 
@@ -114,6 +162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 6. 会社について
 
 ビジネス文書として適切で、読者の関心を引く内容にしてください。`;
+      }
 
       const result = await model.generateContent(prompt);
       const response = await result.response;
@@ -122,7 +171,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ content: generatedContent });
     } catch (error) {
       console.error("AI generation error:", error);
-      res.status(500).json({ message: "Failed to generate content", error: error.message });
+      res.status(500).json({ message: "Failed to generate content", error: (error as Error).message });
+    }
+  });
+
+  // Document analysis API
+  app.post("/api/ai/analyze-document", async (req, res) => {
+    try {
+      const { content } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ message: "Document content is required" });
+      }
+
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      
+      const prompt = `以下の文書を分析し、プレスリリース作成に必要な情報を抽出してください。
+JSONフォーマットで回答してください。
+
+文書内容：
+${content}
+
+以下のフィールドに該当する情報を抽出してください：
+{
+  "title": "タイトル・見出し",
+  "company": "会社名",
+  "productServiceName": "製品・サービス名",
+  "overview": "概要・要約",
+  "background": "背景・開発理由",
+  "productDetails": "製品・サービス詳細",
+  "features": "特徴・強み",
+  "specifications": "主な仕様",
+  "pricing": "価格",
+  "releaseSchedule": "リリース予定",
+  "targetUser": "ターゲットユーザー"
+}
+
+該当する情報がない場合は空文字""にしてください。
+JSONフォーマットのみで回答し、他の文章は含めないでください。`;
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const extractedData = response.text();
+      
+      try {
+        // JSONパースを試行
+        const cleanedData = extractedData.replace(/```json|```/g, '').trim();
+        const parsedData = JSON.parse(cleanedData);
+        res.json({ extractedData: parsedData });
+      } catch (parseError) {
+        // JSONパースに失敗した場合はエラーを返す
+        console.error("JSON parse error:", parseError);
+        res.status(500).json({ message: "Failed to parse extracted data" });
+      }
+    } catch (error) {
+      console.error("Document analysis error:", error);
+      res.status(500).json({ message: "Failed to analyze document", error: (error as Error).message });
     }
   });
 

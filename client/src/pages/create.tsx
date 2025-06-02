@@ -9,6 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { generatePDF } from "@/lib/pdf-generator";
 import { generateAIContent } from "@/lib/ai-service";
+import { apiRequest } from "@/lib/queryClient";
 import { Edit, Save, Eye, FileText, Upload, Sparkles, Loader2, X, Image as ImageIcon, FileUp, Download, Type } from "lucide-react";
 
 interface FormData {
@@ -117,6 +118,8 @@ export default function CreatePage() {
   });
   
   const [dragOver, setDragOver] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [generatingField, setGeneratingField] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const sourceDocInputRef = useRef<HTMLInputElement>(null);
@@ -149,6 +152,46 @@ export default function CreatePage() {
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const generateFieldContent = async (field: string) => {
+    if (!formData.title || !formData.company) {
+      toast({
+        title: "入力エラー",
+        description: "タイトルと会社名を入力してください。",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setGeneratingField(field);
+      const response = await apiRequest('POST', '/api/ai/generate-content', {
+        title: formData.title,
+        company: formData.company,
+        field: field,
+        currentValue: (formData as any)[field]
+      });
+      const result = await response.json();
+      
+      setFormData(prev => ({
+        ...prev,
+        [field]: result.content
+      }));
+      
+      toast({
+        title: "AI生成完了",
+        description: "内容が生成されました。",
+      });
+    } catch (error) {
+      toast({
+        title: "生成エラー",
+        description: "AI生成に失敗しました。",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingField(null);
+    }
   };
 
   const handleFileUpload = (files: FileList | null) => {
@@ -191,24 +234,33 @@ export default function CreatePage() {
 
   const extractDataFromDocument = async (file: File) => {
     try {
-      // ファイルをテキストとして読み込み、内容を解析
+      setExtracting(true);
+      
+      // ファイルをテキストとして読み込み
       const text = await readFileAsText(file);
       
-      // 簡単なキーワードマッチングで情報を抽出
-      const extractedData = parseDocumentContent(text);
+      // AIを使用して文書を解析
+      const response = await apiRequest('POST', '/api/ai/analyze-document', { content: text });
+      const result = await response.json();
       
-      setFormData(prev => ({ ...prev, ...extractedData }));
-      
-      toast({
-        title: "データ抽出完了",
-        description: "資料から情報を自動入力しました。内容をご確認ください。",
-      });
+      if (result.extractedData) {
+        setFormData(prev => ({ ...prev, ...result.extractedData }));
+        toast({
+          title: "AI解析完了",
+          description: "資料からAIが情報を自動抽出しました。内容をご確認ください。",
+        });
+      } else {
+        throw new Error("Failed to extract data");
+      }
     } catch (error) {
+      console.error("Document extraction error:", error);
       toast({
-        title: "抽出エラー",
+        title: "抽出エラー", 
         description: "資料の解析に失敗しました。手動で入力してください。",
         variant: "destructive",
       });
+    } finally {
+      setExtracting(false);
     }
   };
 
