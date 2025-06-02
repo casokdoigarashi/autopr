@@ -187,27 +187,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
       const prompt = `以下の文書を分析し、プレスリリース作成に必要な情報を抽出してください。
-JSONフォーマットで回答してください。
+参考フォーマットに従った構造で情報を整理し、JSONフォーマットで回答してください。
 
 文書内容：
 ${content}
 
 以下のフィールドに該当する情報を抽出してください：
 {
-  "title": "タイトル・見出し",
+  "category": "製品・サービスの種別（新製品・新サービス、業務提携・協業など）",
+  "title": "見出し（60文字程度のメインタイトル）",
+  "subtitle": "サブタイトル（100文字程度の補足説明）",
   "company": "会社名",
+  "department": "部署名",
+  "representative": "代表者名",
+  "companyAddress": "会社住所",
+  "website": "ウェブサイトURL",
+  "releaseDate": "リリース日（YYYY-MM-DD形式）",
   "productServiceName": "製品・サービス名",
-  "overview": "概要・要約",
-  "background": "背景・開発理由",
-  "productDetails": "製品・サービス詳細",
-  "features": "特徴・強み",
-  "specifications": "主な仕様",
-  "pricing": "価格",
-  "releaseSchedule": "リリース予定",
-  "targetUser": "ターゲットユーザー"
+  "overview": "summary（140文字程度の要約）",
+  "background": "全体概要（400文字程度の詳細説明）",
+  "targetUser": "ターゲット・市場について（200文字程度）",
+  "features": "特徴について3つ（それぞれ100文字程度、配列形式）",
+  "productDetails": "製品概要（140文字程度）",
+  "specifications": "仕様・スペック",
+  "pricing": "価格設定",
+  "salesChannel": "販売チャネル",
+  "companyOverview": "会社概要（200文字程度）",
+  "businessDescription": "ブランド説明（200文字程度）",
+  "contactPerson": "お問い合わせ担当者",
+  "contactDepartment": "お問い合わせ部署",
+  "contactPhone": "お問い合わせ電話番号",
+  "contactEmail": "お問い合わせメールアドレス",
+  "contactAddress": "お問い合わせ住所"
 }
 
 該当する情報がない場合は空文字""にしてください。
+特徴については配列形式で3つの要素を含めてください：["特徴1", "特徴2", "特徴3"]
 JSONフォーマットのみで回答し、他の文章は含めないでください。`;
 
       const result = await model.generateContent(prompt);
