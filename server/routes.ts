@@ -2,14 +2,12 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertPressReleaseSchema, insertContactMessageSchema } from "@shared/schema";
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key"
-});
+const genAI = new GoogleGenerativeAI("AIzaSyDz9qDgEP1jlQ6bNpqp_iuKdoD-BFkifvk");
 
 // Configure multer for file uploads
 const upload = multer({
@@ -102,31 +100,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Title and company are required" });
       }
 
-      // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          {
-            role: "system",
-            content: "あなたは日本のビジネス文書作成の専門家です。プロフェッショナルなプレスリリースを日本語で作成してください。適切な敬語と業界標準のフォーマットを使用してください。"
-          },
-          {
-            role: "user",
-            content: `会社名「${company}」のプレスリリース「${title}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
-            
-            1. 見出し
-            2. 概要
-            3. 詳細説明
-            4. 特徴・メリット
-            5. 今後の展開
-            6. 会社について
-            
-            ビジネス文書として適切で、読者の関心を引く内容にしてください。`
-          }
-        ],
-      });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      
+      const prompt = `あなたは日本のビジネス文書作成の専門家です。プロフェッショナルなプレスリリースを日本語で作成してください。適切な敬語と業界標準のフォーマットを使用してください。
 
-      const generatedContent = response.choices[0].message.content;
+会社名「${company}」のプレスリリース「${title}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
+
+1. 見出し
+2. 概要
+3. 詳細説明
+4. 特徴・メリット
+5. 今後の展開
+6. 会社について
+
+ビジネス文書として適切で、読者の関心を引く内容にしてください。`;
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const generatedContent = response.text();
+      
       res.json({ content: generatedContent });
     } catch (error) {
       console.error("AI generation error:", error);

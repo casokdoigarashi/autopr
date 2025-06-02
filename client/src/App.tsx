@@ -11,6 +11,9 @@ import PricingPage from "@/pages/pricing";
 import CompanyPage from "@/pages/company";
 import SupportPage from "@/pages/support";
 import ContactPage from "@/pages/contact";
+import TermsPage from "@/pages/terms";
+import PrivacyPage from "@/pages/privacy";
+import SecurityPage from "@/pages/security";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +25,9 @@ function Router() {
       <Route path="/company" component={CompanyPage} />
       <Route path="/support" component={SupportPage} />
       <Route path="/contact" component={ContactPage} />
+      <Route path="/terms" component={TermsPage} />
+      <Route path="/privacy" component={PrivacyPage} />
+      <Route path="/security" component={SecurityPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -31,8 +31,8 @@ export default function Footer() {
             <ul className="space-y-2 text-gray-400">
               <li><Link href="/support" className="hover:text-white transition-colors">ヘルプセンター</Link></li>
               <li><Link href="/support" className="hover:text-white transition-colors">よくある質問</Link></li>
-              <li><Link href="/support" className="hover:text-white transition-colors">お問い合わせ</Link></li>
-              <li><span className="hover:text-white cursor-pointer transition-colors">利用規約</span></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">お問い合わせ</Link></li>
+              <li><Link href="/terms" className="hover:text-white transition-colors">利用規約</Link></li>
             </ul>
           </div>
           <div>
@@ -40,8 +40,8 @@ export default function Footer() {
             <ul className="space-y-2 text-gray-400">
               <li><Link href="/company" className="hover:text-white transition-colors">会社概要</Link></li>
               <li><span className="hover:text-white cursor-pointer transition-colors">採用情報</span></li>
-              <li><span className="hover:text-white cursor-pointer transition-colors">プライバシーポリシー</span></li>
-              <li><span className="hover:text-white cursor-pointer transition-colors">セキュリティ</span></li>
+              <li><Link href="/privacy" className="hover:text-white transition-colors">プライバシーポリシー</Link></li>
+              <li><Link href="/security" className="hover:text-white transition-colors">セキュリティ</Link></li>
             </ul>
           </div>
         </div>
