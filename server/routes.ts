@@ -7,7 +7,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-const genAI = new GoogleGenerativeAI("AIzaSyDz9qDgEP1jlQ6bNpqp_iuKdoD-BFkifvk");
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 // Configure multer for file uploads
 const upload = multer({
@@ -261,6 +261,52 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
       res.status(201).json({ message: "お問い合わせを受け付けました。ありがとうございます。" });
     } catch (error) {
       res.status(400).json({ message: "Invalid contact data", error: error.message });
+    }
+  });
+
+  // PDF text extraction endpoint
+  app.post('/api/extract-pdf', upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const filePath = req.file.path;
+      console.log('Processing PDF file:', req.file.originalname);
+
+      // Use Gemini Vision API to extract text from PDF
+      const fileData = fs.readFileSync(filePath);
+      const base64Data = fileData.toString('base64');
+
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent([
+        {
+          inlineData: {
+            data: base64Data,
+            mimeType: req.file.mimetype
+          }
+        },
+        "このPDFファイルからテキストを抽出してください。元のテキスト内容をそのまま返してください。"
+      ]);
+
+      const extractedText = result.response.text();
+      
+      // Clean up uploaded file
+      fs.unlinkSync(filePath);
+
+      console.log('PDF text extraction completed');
+      res.json({ text: extractedText });
+
+    } catch (error) {
+      console.error('PDF extraction error:', error);
+      
+      // Clean up file if it exists
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+      
+      res.status(500).json({ error: 'Failed to extract text from PDF' });
     }
   });
 

@@ -317,8 +317,18 @@ export default function CreatePage() {
 
   const readFileAsText = async (file: File): Promise<string> => {
     if (file.type === 'application/pdf') {
-      // PDFの場合はテキストファイルでのアップロードを推奨
-      throw new Error('PDFファイルの処理中にエラーが発生しました。より確実な解析のため、テキストファイル(.txt)でアップロードしていただくか、PDFの内容をコピー&ペーストで入力してください。');
+      // PDFファイルをサーバー側で処理
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await apiRequest('POST', '/api/extract-pdf', formData);
+      const result = await response.json();
+      
+      if (result.text) {
+        return result.text;
+      } else {
+        throw new Error('PDFからテキストを抽出できませんでした');
+      }
     } else {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
