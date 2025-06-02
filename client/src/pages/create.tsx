@@ -321,13 +321,26 @@ export default function CreatePage() {
       const formData = new FormData();
       formData.append('file', file);
       
-      const response = await apiRequest('POST', '/api/extract-pdf', formData);
-      const result = await response.json();
-      
-      if (result.text) {
-        return result.text;
-      } else {
-        throw new Error('PDFからテキストを抽出できませんでした');
+      try {
+        const response = await fetch('/api/extract-pdf', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.text) {
+          return result.text;
+        } else {
+          throw new Error('PDFからテキストを抽出できませんでした');
+        }
+      } catch (error) {
+        console.error('PDF extraction error:', error);
+        throw new Error('PDFファイルの処理に失敗しました');
       }
     } else {
       return new Promise((resolve, reject) => {
