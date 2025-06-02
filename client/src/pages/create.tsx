@@ -9,7 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { generatePDF } from "@/lib/pdf-generator";
 import { generateAIContent } from "@/lib/ai-service";
-import { Edit, Save, Eye, FileText, Upload, Sparkles, Loader2, X, Image as ImageIcon, FileUp } from "lucide-react";
+import { Edit, Save, Eye, FileText, Upload, Sparkles, Loader2, X, Image as ImageIcon, FileUp, Download, Type } from "lucide-react";
 
 interface FormData {
   // 基本情報
@@ -332,6 +332,289 @@ export default function CreatePage() {
     aiGenerationMutation.mutate({
       title: formData.title,
       company: formData.company
+    });
+  };
+
+  const generateTextOutput = () => {
+    if (!formData.title || !formData.company) {
+      toast({
+        title: "入力エラー",
+        description: "必須項目を入力してください。",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const textContent = `
+${formData.title}
+${formData.subtitle ? `${formData.subtitle}\n` : ''}
+発表日: ${formData.releaseDate}
+会社名: ${formData.company}
+${formData.website ? `URL: ${formData.website}` : ''}
+
+【概要】
+${formData.overview}
+
+【製品・サービス名】
+${formData.productServiceName}
+
+【背景】
+${formData.background}
+
+【製品・サービス詳細】
+${formData.productDetails}
+
+【特徴・強み】
+${formData.features}
+
+${formData.specifications ? `【主な仕様】\n${formData.specifications}\n` : ''}
+${formData.technicalElements ? `【技術要素】\n${formData.technicalElements}\n` : ''}
+${formData.productPricing ? `【価格】\n${formData.productPricing}\n` : ''}
+${formData.bundledItems ? `【同梱物】\n${formData.bundledItems}\n` : ''}
+${formData.salesChannels ? `【販売経路】\n${formData.salesChannels}\n` : ''}
+${formData.campaigns ? `【キャンペーン】\n${formData.campaigns}\n` : ''}
+
+${formData.useCases ? `【活用事例・用途】\n${formData.useCases}\n` : ''}
+${formData.competitiveAdvantage ? `【競合優位性】\n${formData.competitiveAdvantage}\n` : ''}
+${formData.futureExpansion ? `【今後の展開】\n${formData.futureExpansion}\n` : ''}
+
+【会社情報】
+${formData.companyOverview}
+${formData.businessDescription ? `事業内容: ${formData.businessDescription}` : ''}
+${formData.establishedDate ? `設立: ${formData.establishedDate}` : ''}
+${formData.capital ? `資本金: ${formData.capital}` : ''}
+${formData.employees ? `従業員数: ${formData.employees}` : ''}
+
+【お問い合わせ先】
+${formData.contactPerson ? `担当者: ${formData.contactPerson}` : ''}
+${formData.contactDepartment ? `部署: ${formData.contactDepartment}` : ''}
+${formData.contactPhone ? `電話: ${formData.contactPhone}` : ''}
+${formData.contactEmail ? `メール: ${formData.contactEmail}` : ''}
+${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
+    `.trim();
+
+    // テキストファイルとしてダウンロード
+    const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${formData.company || 'プレスリリース'}_${formData.title || '無題'}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "テキスト出力完了",
+      description: "プレスリリースのテキストファイルをダウンロードしました。",
+    });
+  };
+
+  const generateDocumentOutput = () => {
+    if (!formData.title || !formData.company) {
+      toast({
+        title: "入力エラー",
+        description: "必須項目を入力してください。",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // HTML形式のドキュメントを生成
+    const htmlContent = `
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${formData.title}</title>
+    <style>
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+        .meta-info {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .section {
+            margin: 30px 0;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2563eb;
+            border-left: 4px solid #2563eb;
+            padding-left: 10px;
+            margin-bottom: 15px;
+        }
+        .content {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        .contact-info {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 40px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .grid-item {
+            background-color: #f1f5f9;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .grid-item strong {
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">${formData.title}</div>
+        ${formData.subtitle ? `<div class="subtitle">${formData.subtitle}</div>` : ''}
+        <div class="meta-info">
+            発表日: ${formData.releaseDate} | ${formData.company}
+            ${formData.website ? ` | <a href="${formData.website}">${formData.website}</a>` : ''}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">概要</div>
+        <div class="content">${formData.overview.replace(/\n/g, '<br>')}</div>
+    </div>
+
+    ${formData.productServiceName ? `
+    <div class="section">
+        <div class="section-title">製品・サービス名</div>
+        <div class="content">${formData.productServiceName}</div>
+    </div>
+    ` : ''}
+
+    ${formData.background ? `
+    <div class="section">
+        <div class="section-title">背景</div>
+        <div class="content">${formData.background.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${formData.productDetails ? `
+    <div class="section">
+        <div class="section-title">製品・サービス詳細</div>
+        <div class="content">${formData.productDetails.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${formData.features ? `
+    <div class="section">
+        <div class="section-title">特徴・強み</div>
+        <div class="content">${formData.features.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    <div class="section">
+        <div class="section-title">商品情報</div>
+        <div class="grid">
+            ${formData.specifications ? `<div class="grid-item"><strong>主な仕様:</strong><br>${formData.specifications}</div>` : ''}
+            ${formData.technicalElements ? `<div class="grid-item"><strong>技術要素:</strong><br>${formData.technicalElements}</div>` : ''}
+            ${formData.productPricing ? `<div class="grid-item"><strong>価格:</strong><br>${formData.productPricing}</div>` : ''}
+            ${formData.bundledItems ? `<div class="grid-item"><strong>同梱物:</strong><br>${formData.bundledItems}</div>` : ''}
+            ${formData.salesChannels ? `<div class="grid-item"><strong>販売経路:</strong><br>${formData.salesChannels}</div>` : ''}
+            ${formData.campaigns ? `<div class="grid-item"><strong>キャンペーン:</strong><br>${formData.campaigns}</div>` : ''}
+        </div>
+    </div>
+
+    ${formData.useCases ? `
+    <div class="section">
+        <div class="section-title">活用事例・用途</div>
+        <div class="content">${formData.useCases.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${formData.competitiveAdvantage ? `
+    <div class="section">
+        <div class="section-title">競合優位性</div>
+        <div class="content">${formData.competitiveAdvantage.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${formData.futureExpansion ? `
+    <div class="section">
+        <div class="section-title">今後の展開</div>
+        <div class="content">${formData.futureExpansion.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    <div class="section">
+        <div class="section-title">会社情報</div>
+        <div class="content">${formData.companyOverview.replace(/\n/g, '<br>')}</div>
+        ${formData.businessDescription || formData.establishedDate || formData.capital || formData.employees ? `
+        <div class="grid">
+            ${formData.businessDescription ? `<div class="grid-item"><strong>事業内容:</strong><br>${formData.businessDescription}</div>` : ''}
+            ${formData.establishedDate ? `<div class="grid-item"><strong>設立:</strong><br>${formData.establishedDate}</div>` : ''}
+            ${formData.capital ? `<div class="grid-item"><strong>資本金:</strong><br>${formData.capital}</div>` : ''}
+            ${formData.employees ? `<div class="grid-item"><strong>従業員数:</strong><br>${formData.employees}</div>` : ''}
+        </div>
+        ` : ''}
+    </div>
+
+    <div class="contact-info">
+        <div class="section-title">お問い合わせ先</div>
+        <div class="content">
+            取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。
+        </div>
+        <div class="grid">
+            ${formData.contactPerson ? `<div><strong>担当者:</strong> ${formData.contactPerson}</div>` : ''}
+            ${formData.contactDepartment ? `<div><strong>部署:</strong> ${formData.contactDepartment}</div>` : ''}
+            ${formData.contactPhone ? `<div><strong>電話:</strong> ${formData.contactPhone}</div>` : ''}
+            ${formData.contactEmail ? `<div><strong>メール:</strong> ${formData.contactEmail}</div>` : ''}
+            ${formData.contactAddress ? `<div><strong>住所:</strong> ${formData.contactAddress}</div>` : ''}
+        </div>
+    </div>
+</body>
+</html>
+    `;
+
+    // HTMLファイルとしてダウンロード
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${formData.company || 'プレスリリース'}_${formData.title || '無題'}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "ドキュメント出力完了",
+      description: "プレスリリースのHTMLドキュメントをダウンロードしました。",
     });
   };
 
@@ -1074,6 +1357,14 @@ export default function CreatePage() {
               <Button variant="outline">
                 <Eye className="w-4 h-4 mr-2" />
                 プレビュー
+              </Button>
+              <Button onClick={generateTextOutput} variant="outline">
+                <Type className="w-4 h-4 mr-2" />
+                テキスト出力
+              </Button>
+              <Button onClick={generateDocumentOutput} variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                ドキュメント出力
               </Button>
               <Button onClick={handlePDFGenerate}>
                 <FileText className="w-4 h-4 mr-2" />
