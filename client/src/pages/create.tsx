@@ -1126,7 +1126,8 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                     />
                   </div>
                   <p className="text-xs text-gray-500 mt-2">
-                    アップロードした資料から自動で情報を抽出し、各項目に入力します
+                    アップロードした資料から自動で情報を抽出し、各項目に入力します<br/>
+                    <span className="text-red-600 font-medium">※エラーが表示されたときはリロードしてください。</span>
                   </p>
                 </div>
                 <div>
@@ -1175,7 +1176,8 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                     )}
                   </Button>
                   <p className="text-sm text-gray-500 mt-2">
-                    テキスト内容をAIが解析して各項目を自動生成します
+                    テキスト内容をAIが解析して各項目を自動生成します<br/>
+                    <span className="text-red-600 font-medium">※エラーが表示されたときはリロードしてください。</span>
                   </p>
                 </div>
               </div>
