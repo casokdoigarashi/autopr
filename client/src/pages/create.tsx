@@ -272,27 +272,49 @@ export default function CreatePage() {
     }
   };
 
-  const readFileAsText = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (file.type === 'application/pdf') {
-          // PDFの場合は簡易的なテキスト抽出（実環境ではPDF.jsを使用）
-          resolve("PDFファイルからテキストを抽出中...");
-        } else {
+  const readFileAsText = async (file: File): Promise<string> => {
+    if (file.type === 'application/pdf') {
+      return await extractTextFromPDF(file);
+    } else {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
           resolve(event.target?.result as string);
-        }
-      };
-      reader.onerror = () => {
-        reject(new Error('ファイル読み込みエラー'));
-      };
-      
-      if (file.type === 'application/pdf') {
-        reader.readAsArrayBuffer(file);
-      } else {
+        };
+        reader.onerror = () => {
+          reject(new Error('ファイル読み込みエラー'));
+        };
         reader.readAsText(file);
+      });
+    }
+  };
+
+  const extractTextFromPDF = async (file: File): Promise<string> => {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfjsLib = await import('pdfjs-dist');
+      
+      // PDF.jsワーカーの設定
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+      
+      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+      let fullText = '';
+      
+      // 全ページのテキストを抽出
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items
+          .map((item: any) => item.str)
+          .join(' ');
+        fullText += pageText + '\n';
       }
-    });
+      
+      return fullText;
+    } catch (error) {
+      console.error('PDF text extraction error:', error);
+      throw new Error('PDFからテキストを抽出できませんでした');
+    }
   };
 
   const parseDocumentContent = (content: string) => {
