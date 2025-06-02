@@ -278,7 +278,10 @@ export default function CreatePage() {
     <div class="page">
         <div class="header">
             <div>
-                <div class="logo">${formData.company || 'ロゴ'}</div>
+                ${formData.logo ? 
+                  `<img src="${URL.createObjectURL(formData.logo)}" alt="ロゴ" style="max-height: 40px; max-width: 150px;">` : 
+                  `<div class="logo">${formData.company || 'ロゴ'}</div>`
+                }
             </div>
             <div>
                 <div class="website">${formData.website || 'Webアドレス'}</div>
@@ -291,7 +294,10 @@ export default function CreatePage() {
         </div>
 
         <div style="text-align: center; margin: 40px 0;">
-            <div class="photo-placeholder">Photo 1</div>
+            ${formData.images && formData.images.length > 0 ? 
+              `<img src="${URL.createObjectURL(formData.images[0])}" alt="Photo 1" style="max-width: 300px; max-height: 200px; border: 1px solid #ddd;">` :
+              `<div class="photo-placeholder">Photo 1</div>`
+            }
         </div>
 
         <div class="main-title">${formData.title || '見出し 60'}</div>
@@ -319,7 +325,10 @@ export default function CreatePage() {
     <div class="page page-break">
         <div class="header">
             <div>
-                <div class="logo">${formData.company || 'ロゴ'}</div>
+                ${formData.logo ? 
+                  `<img src="${URL.createObjectURL(formData.logo)}" alt="ロゴ" style="max-height: 40px; max-width: 150px;">` : 
+                  `<div class="logo">${formData.company || 'ロゴ'}</div>`
+                }
             </div>
             <div>
                 <div class="website">${formData.website || 'Webアドレス'}</div>
@@ -336,7 +345,10 @@ export default function CreatePage() {
                 <h3>ターゲット・市場について</h3>
                 <p>${formData.targetUser || 'ターゲット・市場について 200'}</p>
             </div>
-            <div class="photo-placeholder">Photo 2</div>
+            ${formData.images && formData.images.length > 1 ? 
+              `<img src="${URL.createObjectURL(formData.images[1])}" alt="Photo 2" style="width: 200px; height: 150px; object-fit: cover; border: 1px solid #ddd;">` :
+              `<div class="photo-placeholder">Photo 2</div>`
+            }
         </div>
 
         <div class="features-section">
@@ -349,7 +361,7 @@ export default function CreatePage() {
                     <div>${feature}</div>
                   </div>`
                 ).join('');
-              } else if (formData.features) {
+              } else if (formData.features && typeof formData.features === 'string') {
                 const featuresArray = formData.features.split('\n').filter(f => f.trim());
                 return featuresArray.slice(0, 3).map((feature, index) => 
                   `<div class="feature-item">
@@ -363,7 +375,10 @@ export default function CreatePage() {
         </div>
 
         <div style="text-align: center; margin: 30px 0;">
-            <div class="photo-placeholder">Photo 3</div>
+            ${formData.images && formData.images.length > 2 ? 
+              `<img src="${URL.createObjectURL(formData.images[2])}" alt="Photo 3" style="max-width: 300px; max-height: 200px; object-fit: cover; border: 1px solid #ddd;">` :
+              `<div class="photo-placeholder">Photo 3</div>`
+            }
         </div>
 
         <div class="product-overview">
@@ -376,7 +391,10 @@ export default function CreatePage() {
                 <h3>ブランド説明</h3>
                 <p>${formData.businessDescription || 'ブランド説明 200'}</p>
                 <div style="text-align: center; margin: 20px 0;">
-                    <div class="photo-placeholder">Photo 4</div>
+                    ${formData.images && formData.images.length > 3 ? 
+                      `<img src="${URL.createObjectURL(formData.images[3])}" alt="Photo 4" style="max-width: 200px; max-height: 150px; object-fit: cover; border: 1px solid #ddd;">` :
+                      `<div class="photo-placeholder">Photo 4</div>`
+                    }
                 </div>
             </div>
             <div class="company-overview">
