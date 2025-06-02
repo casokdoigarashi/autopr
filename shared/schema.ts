@@ -11,11 +11,30 @@ export const users = pgTable("users", {
 export const pressReleases = pgTable("press_releases", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),
+  // Basic info
   title: text("title").notNull(),
+  subtitle: text("subtitle"),
   company: text("company").notNull(),
-  content: text("content").notNull(),
-  contact: text("contact"),
-  publishDate: text("publish_date"),
+  companyAddress: text("company_address"),
+  website: text("website"),
+  releaseDate: text("release_date"),
+  // Content sections
+  summary: text("summary"),
+  overview: text("overview"),
+  targetMarket: text("target_market"),
+  feature1: text("feature1"),
+  feature2: text("feature2"),
+  feature3: text("feature3"),
+  productOverview: text("product_overview"),
+  brandDescription: text("brand_description"),
+  companyDescription: text("company_description"),
+  // Contact info
+  contactPerson: text("contact_person"),
+  contactAddress: text("contact_address"),
+  contactPhone: text("contact_phone"),
+  contactEmail: text("contact_email"),
+  // Files
+  logo: text("logo"),
   images: json("images").$type<string[]>().default([]),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
