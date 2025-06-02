@@ -237,6 +237,83 @@ export default function CreatePage() {
     }
   };
 
+  const handlePreview = () => {
+    // プレビュー用のHTMLコンテンツを生成
+    const previewContent = `
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${formData.title || 'プレスリリース'}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 30px; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+        .title { font-size: 24px; font-weight: bold; margin: 20px 0; }
+        .subtitle { font-size: 16px; margin-bottom: 20px; color: #666; }
+        .section { margin: 20px 0; }
+        .section-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; border-left: 4px solid #0066cc; padding-left: 10px; }
+        .contact { background: #f5f5f5; padding: 15px; margin-top: 30px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>${formData.releaseDate}</div>
+        <div>${formData.company}</div>
+    </div>
+    
+    <div class="title">${formData.title}</div>
+    ${formData.subtitle ? `<div class="subtitle">${formData.subtitle}</div>` : ''}
+    
+    <div class="section">
+        <div class="section-title">概要</div>
+        <div>${formData.overview}</div>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">背景</div>
+        <div>${formData.background}</div>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">製品詳細</div>
+        <div>${formData.productDetails}</div>
+    </div>
+    
+    ${formData.features ? `
+    <div class="section">
+        <div class="section-title">主な特徴</div>
+        <div>${formData.features}</div>
+    </div>` : ''}
+    
+    <div class="contact">
+        <div class="section-title">お問い合わせ先</div>
+        <div>取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+        <div class="grid">
+            ${formData.contactPerson ? `<div><strong>担当者:</strong> ${formData.contactPerson}</div>` : ''}
+            ${formData.contactDepartment ? `<div><strong>部署:</strong> ${formData.contactDepartment}</div>` : ''}
+            ${formData.contactPhone ? `<div><strong>電話:</strong> ${formData.contactPhone}</div>` : ''}
+            ${formData.contactEmail ? `<div><strong>メール:</strong> ${formData.contactEmail}</div>` : ''}
+        </div>
+    </div>
+</body>
+</html>`;
+
+    // 新しいウィンドウでプレビューを表示
+    const previewWindow = window.open('', '_blank');
+    if (previewWindow) {
+      previewWindow.document.write(previewContent);
+      previewWindow.document.close();
+    } else {
+      toast({
+        title: "プレビューエラー",
+        description: "ポップアップがブロックされました。ブラウザの設定を確認してください。",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleFileUpload = (files: FileList | null) => {
     if (!files) return;
     
@@ -1584,7 +1661,7 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                 <Save className="w-4 h-4 mr-2" />
                 下書き保存
               </Button>
-              <Button variant="outline">
+              <Button onClick={handlePreview} variant="outline">
                 <Eye className="w-4 h-4 mr-2" />
                 プレビュー
               </Button>
