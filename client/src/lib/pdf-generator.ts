@@ -35,7 +35,7 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         data.images.map(file => fileToBase64(file))
       ) : [];
 
-      // Create HTML content for PDF printing
+      // Create HTML content for PDF printing - same as preview layout
       const htmlContent = `
 <!DOCTYPE html>
 <html lang="ja">
@@ -49,93 +49,101 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             size: A4;
         }
         body {
-            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
             line-height: 1.6;
-            font-size: 12px;
-            color: #333;
+            color: #1a202c;
             margin: 0;
-            padding: 0;
+            padding: 20px;
+            background: white;
         }
         .header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 30px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ccc;
-        }
-        .title {
-            font-size: 18px;
-            font-weight: bold;
-            margin: 20px 0;
             text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
         }
-        .summary {
-            background: #f8f9fa;
-            padding: 15px;
-            margin: 20px 0;
-            border-left: 4px solid #007bff;
-        }
-        .content {
-            margin: 15px 0;
-            line-height: 1.8;
-        }
-        .contact {
-            background: #f8f9fa;
-            padding: 15px;
-            margin-top: 30px;
-            border-radius: 5px;
-        }
-        .contact-title {
+        .header .title {
+            font-size: 24px;
             font-weight: bold;
             margin-bottom: 10px;
+            color: #2d3748;
         }
-        .logo {
-            max-height: 40px;
-            max-width: 150px;
+        .header .subtitle {
+            font-size: 16px;
+            color: #4a5568;
+            margin-bottom: 15px;
         }
-        .photo {
-            max-width: 300px;
-            max-height: 200px;
-            margin: 20px auto;
-            display: block;
-            border: 1px solid #ddd;
+        .header .meta-info {
+            font-size: 14px;
+            color: #718096;
         }
-        .photo-small {
-            max-width: 200px;
-            max-height: 150px;
-            margin: 10px;
-            border: 1px solid #ddd;
+        .section {
+            margin-bottom: 30px;
         }
-        .two-column {
-            display: grid;
-            grid-template-columns: 1fr 200px;
-            gap: 30px;
-            margin: 20px 0;
-        }
-        .features-section {
-            margin: 20px 0;
-        }
-        .feature-item {
-            margin: 10px 0;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
-        }
-        .feature-title {
+        .section-title {
+            font-size: 18px;
             font-weight: bold;
-            margin-bottom: 5px;
+            color: #2b6cb0;
+            border-bottom: 2px solid #3182ce;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #2d3748;
+        }
+        .contact-info {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 40px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .grid-item {
+            background-color: #f1f5f9;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .grid-item strong {
+            color: #2563eb;
         }
         .print-button {
             position: fixed;
             top: 20px;
             right: 20px;
             padding: 10px 20px;
-            background: #007bff;
+            background: #3182ce;
             color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
             font-size: 14px;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .image-item {
+            text-align: center;
+        }
+        .image-item img {
+            max-width: 100%;
+            max-height: 200px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+        }
+        .logo {
+            max-height: 40px;
+            max-width: 150px;
+            margin-right: 10px;
         }
         @media print {
             .print-button { display: none; }
@@ -146,47 +154,119 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
     <button class="print-button" onclick="window.print()">PDFで保存</button>
     
     <div class="header">
-        <div>${data.date || ''}</div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-            ${logoBase64 ? `<img src="${logoBase64}" alt="Company Logo" class="logo">` : ''}
-            <span>${data.company || ''}</span>
+        <div class="title">${data.title || ''}</div>
+        ${data.subtitle ? `<div class="subtitle">${data.subtitle}</div>` : ''}
+        <div class="meta-info">
+            発表日: ${data.releaseDate || ''} | 
+            ${logoBase64 ? `<img src="${logoBase64}" alt="Logo" class="logo">` : ''}
+            ${data.company || ''}
+            ${data.website ? ` | <a href="${data.website}">${data.website}</a>` : ''}
         </div>
     </div>
-    
-    <div class="title">${data.title || ''}</div>
-    
-    ${data.subtitle ? `<div style="text-align: center; font-size: 14px; margin: 10px 0; color: #666;">${data.subtitle}</div>` : ''}
-    
-    <div class="summary">
-        <strong>概要</strong><br>
-        ${data.content ? data.content.substring(0, 200) + '...' : ''}
-    </div>
-    
+
     ${imageBase64s.length > 0 ? `
-    <div style="text-align: center; margin: 20px 0;">
-        ${imageBase64s.slice(0, 2).map((img: string, index: number) => 
-          `<img src="${img}" alt="Photo ${index + 1}" class="photo">`
+    <div class="image-grid">
+        ${imageBase64s.slice(0, 4).map((img: string, index: number) => 
+          `<div class="image-item">
+            <img src="${img}" alt="Photo ${index + 1}">
+            <div style="font-size: 12px; color: #718096; margin-top: 5px;">Photo ${index + 1}</div>
+           </div>`
         ).join('')}
     </div>
     ` : ''}
-    
-    <div class="content">
-        ${data.content || ''}
-    </div>
-    
-    ${imageBase64s.length > 2 ? `
-    <div style="text-align: center; margin: 20px 0;">
-        ${imageBase64s.slice(2, 4).map((img: string, index: number) => 
-          `<img src="${img}" alt="Photo ${index + 3}" class="photo-small" style="display: inline-block;">`
-        ).join('')}
+
+    ${data.overview ? `
+    <div class="section">
+        <div class="section-title">概要</div>
+        <div class="content">${data.overview.replace(/\n/g, '<br>')}</div>
     </div>
     ` : ''}
-    
-    <div class="contact">
-        <div class="contact-title">お問い合わせ先</div>
-        <div>取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
-        <div style="margin-top: 10px;">
-            ${data.contact || ''}
+
+    ${data.productServiceName ? `
+    <div class="section">
+        <div class="section-title">製品・サービス名</div>
+        <div class="content">${data.productServiceName}</div>
+    </div>
+    ` : ''}
+
+    ${data.background ? `
+    <div class="section">
+        <div class="section-title">背景</div>
+        <div class="content">${data.background.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${data.productDetails ? `
+    <div class="section">
+        <div class="section-title">製品・サービス詳細</div>
+        <div class="content">${data.productDetails.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${data.features ? `
+    <div class="section">
+        <div class="section-title">特徴・強み</div>
+        <div class="content">${Array.isArray(data.features) ? data.features.join('<br>') : (typeof data.features === 'string' ? data.features.replace(/\n/g, '<br>') : data.features)}</div>
+    </div>
+    ` : ''}
+
+    <div class="section">
+        <div class="section-title">商品情報</div>
+        <div class="grid">
+            ${data.specifications ? `<div class="grid-item"><strong>主な仕様:</strong><br>${data.specifications}</div>` : ''}
+            ${data.technicalElements ? `<div class="grid-item"><strong>技術要素:</strong><br>${data.technicalElements}</div>` : ''}
+            ${data.productPricing ? `<div class="grid-item"><strong>価格:</strong><br>${data.productPricing}</div>` : ''}
+            ${data.bundledItems ? `<div class="grid-item"><strong>同梱物:</strong><br>${data.bundledItems}</div>` : ''}
+            ${data.salesChannels ? `<div class="grid-item"><strong>販売経路:</strong><br>${data.salesChannels}</div>` : ''}
+            ${data.campaigns ? `<div class="grid-item"><strong>キャンペーン:</strong><br>${data.campaigns}</div>` : ''}
+        </div>
+    </div>
+
+    ${data.useCases ? `
+    <div class="section">
+        <div class="section-title">活用事例・用途</div>
+        <div class="content">${data.useCases.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${data.competitiveAdvantage ? `
+    <div class="section">
+        <div class="section-title">競合優位性</div>
+        <div class="content">${data.competitiveAdvantage.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    ${data.futureExpansion ? `
+    <div class="section">
+        <div class="section-title">今後の展開</div>
+        <div class="content">${data.futureExpansion.replace(/\n/g, '<br>')}</div>
+    </div>
+    ` : ''}
+
+    <div class="section">
+        <div class="section-title">会社情報</div>
+        <div class="content">${data.companyOverview ? data.companyOverview.replace(/\n/g, '<br>') : ''}</div>
+        ${data.businessDescription || data.establishedDate || data.capital || data.employees ? `
+        <div class="grid">
+            ${data.businessDescription ? `<div class="grid-item"><strong>事業内容:</strong><br>${data.businessDescription}</div>` : ''}
+            ${data.establishedDate ? `<div class="grid-item"><strong>設立:</strong><br>${data.establishedDate}</div>` : ''}
+            ${data.capital ? `<div class="grid-item"><strong>資本金:</strong><br>${data.capital}</div>` : ''}
+            ${data.employees ? `<div class="grid-item"><strong>従業員数:</strong><br>${data.employees}</div>` : ''}
+        </div>
+        ` : ''}
+    </div>
+
+    <div class="contact-info">
+        <div class="section-title">お問い合わせ先</div>
+        <div class="content">
+            取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。
+        </div>
+        <div class="grid">
+            ${data.contactPerson ? `<div><strong>担当者:</strong> ${data.contactPerson}</div>` : ''}
+            ${data.contactDepartment ? `<div><strong>部署:</strong> ${data.contactDepartment}</div>` : ''}
+            ${data.contactPhone ? `<div><strong>電話:</strong> ${data.contactPhone}</div>` : ''}
+            ${data.contactEmail ? `<div><strong>メール:</strong> ${data.contactEmail}</div>` : ''}
+            ${data.contactAddress ? `<div><strong>住所:</strong> ${data.contactAddress}</div>` : ''}
         </div>
     </div>
 </body>
