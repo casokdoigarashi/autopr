@@ -257,7 +257,7 @@ export default function CreatePage() {
         .subtitle { font-size: 16px; margin-bottom: 30px; color: #444; line-height: 1.5; }
         .summary { font-size: 14px; margin-bottom: 30px; padding: 15px; background: #f8f9fa; border-left: 4px solid #007bff; }
         .main-content { font-size: 14px; margin-bottom: 40px; line-height: 1.7; }
-        .two-column { display: grid; grid-template-columns: 1fr 200px; gap: 30px; margin: 30px 0; }
+        .two-column { display: grid; grid-template-columns: 1fr 300px; gap: 30px; margin: 30px 0; align-items: start; }
         .target-market { font-size: 14px; }
         .photo-placeholder { width: 100%; height: 200px; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px; }
         .photo-placeholder.small { width: 200px; height: 150px; }
@@ -346,10 +346,12 @@ export default function CreatePage() {
                 <h3>ターゲット・市場について</h3>
                 <p>${formData.targetUser || 'ターゲット・市場について 200'}</p>
             </div>
-            ${formData.images && formData.images.length > 1 ? 
-              `<img src="${URL.createObjectURL(formData.images[1])}" alt="Photo 2" style="width: 300px; height: 225px; object-fit: cover; border: 1px solid #ddd;">` :
-              `<div class="photo-placeholder" style="width: 300px; height: 225px;">Photo 2</div>`
-            }
+            <div style="text-align: right;">
+              ${formData.images && formData.images.length > 1 ? 
+                `<img src="${URL.createObjectURL(formData.images[1])}" alt="Photo 2" style="width: 300px; height: 225px; object-fit: cover; border: 1px solid #ddd;">` :
+                `<div class="photo-placeholder" style="width: 300px; height: 225px; margin-left: auto;">Photo 2</div>`
+              }
+            </div>
         </div>
 
         <div class="features-section">
