@@ -986,14 +986,7 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
     }
 
     try {
-      const pdfData = {
-        title: formData.title,
-        company: formData.company,
-        date: formData.releaseDate,
-        content: formData.overview,
-        contact: formData.contactEmail || formData.contactPerson || ''
-      };
-      generatePDF(pdfData);
+      generatePDF(formData);
       toast({
         title: "PDF生成完了",
         description: "プレスリリースのPDFが生成されました。",
