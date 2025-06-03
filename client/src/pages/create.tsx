@@ -297,8 +297,8 @@ export default function CreatePage() {
 
         <div style="text-align: center; margin: 40px 0;">
             ${formData.images && formData.images.length > 0 ? 
-              `<img src="${URL.createObjectURL(formData.images[0])}" alt="Photo 1" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
-              `<div class="photo-placeholder photo1">Photo 1</div>`
+              `<img src="${URL.createObjectURL(formData.images[0])}" alt="Photo 1" style="width: 70%; height: auto; border: 1px solid #ddd;">` :
+              `<div class="photo-placeholder photo1" style="width: 70%; margin: 0 auto;">Photo 1</div>`
             }
         </div>
 

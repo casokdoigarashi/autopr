@@ -108,8 +108,8 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
 
         <div style="text-align: center; margin: 40px 0;">
             ${imageBase64s.length > 0 ? 
-              `<img src="${imageBase64s[0]}" alt="Photo 1" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
-              `<div class="photo-placeholder photo1">Photo 1</div>`
+              `<img src="${imageBase64s[0]}" alt="Photo 1" style="width: 70%; height: auto; border: 1px solid #ddd;">` :
+              `<div class="photo-placeholder photo1" style="width: 70%; margin: 0 auto;">Photo 1</div>`
             }
         </div>
 
