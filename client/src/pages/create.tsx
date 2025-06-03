@@ -1216,23 +1216,27 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                 </div>
                 <div>
                   <Label htmlFor="title">
-                    タイトル <span className="text-red-500">*</span>
+                    タイトル（30文字以内） <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="title"
                     placeholder="プレスリリースのタイトル"
+                    maxLength={30}
                     value={formData.title}
                     onChange={(e) => handleInputChange('title', e.target.value)}
                   />
+                  <div className="text-sm text-gray-500 mt-1">{formData.title.length}/30文字</div>
                 </div>
                 <div>
-                  <Label htmlFor="subtitle">サブタイトル</Label>
+                  <Label htmlFor="subtitle">サブタイトル（50文字以内）</Label>
                   <Input
                     id="subtitle"
                     placeholder="サブタイトル（任意）"
+                    maxLength={50}
                     value={formData.subtitle}
                     onChange={(e) => handleInputChange('subtitle', e.target.value)}
                   />
+                  <div className="text-sm text-gray-500 mt-1">{formData.subtitle.length}/50文字</div>
                 </div>
                 <div>
                   <Label htmlFor="company">
@@ -1356,7 +1360,7 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
               <div className="mt-4">
                 <div className="flex items-center justify-between mb-2">
                   <Label htmlFor="overview">
-                    概要 <span className="text-red-500">*</span>
+                    概要（80文字以内） <span className="text-red-500">*</span>
                   </Label>
                   <Button
                     type="button"
@@ -1376,10 +1380,12 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                 <Textarea
                   id="overview"
                   placeholder="製品・サービスの概要説明"
-                  rows={4}
+                  maxLength={80}
+                  rows={3}
                   value={formData.overview}
                   onChange={(e) => handleInputChange('overview', e.target.value)}
                 />
+                <div className="text-sm text-gray-500 mt-1">{formData.overview.length}/80文字</div>
               </div>
             </div>
 
@@ -1390,7 +1396,7 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <Label htmlFor="background">
-                      背景 <span className="text-red-500">*</span>
+                      背景（200文字以内） <span className="text-red-500">*</span>
                     </Label>
                     <Button
                       type="button"
@@ -1410,10 +1416,12 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
                   <Textarea
                     id="background"
                     placeholder="開発・提供の背景"
+                    maxLength={200}
                     rows={3}
                     value={formData.background}
                     onChange={(e) => handleInputChange('background', e.target.value)}
                   />
+                  <div className="text-sm text-gray-500 mt-1">{formData.background.length}/200文字</div>
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-2">
