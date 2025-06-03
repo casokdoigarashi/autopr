@@ -347,8 +347,8 @@ export default function CreatePage() {
                 <p>${formData.targetUser || 'ターゲット・市場について 200'}</p>
             </div>
             ${formData.images && formData.images.length > 1 ? 
-              `<img src="${URL.createObjectURL(formData.images[1])}" alt="Photo 2" style="width: 400px; height: 300px; object-fit: cover; border: 1px solid #ddd;">` :
-              `<div class="photo-placeholder small">Photo 2</div>`
+              `<img src="${URL.createObjectURL(formData.images[1])}" alt="Photo 2" style="width: 300px; height: 225px; object-fit: cover; border: 1px solid #ddd;">` :
+              `<div class="photo-placeholder" style="width: 300px; height: 225px;">Photo 2</div>`
             }
         </div>
 
