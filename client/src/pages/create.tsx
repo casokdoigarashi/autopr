@@ -261,7 +261,7 @@ export default function CreatePage() {
         .target-market { font-size: 14px; }
         .photo-placeholder { width: 100%; min-height: 200px; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px; }
         .photo-placeholder.small { width: 200px; height: 150px; }
-        .photo-placeholder.photo1 { width: 100%; height: auto; min-height: 150px; }
+        .photo-placeholder.photo1 { width: 100%; aspect-ratio: 4/3; }
         .features-section { margin: 30px 0; }
         .feature-item { margin: 15px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
         .feature-title { font-weight: bold; margin-bottom: 5px; }
