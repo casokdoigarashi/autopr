@@ -259,7 +259,8 @@ export default function CreatePage() {
         .main-content { font-size: 14px; margin-bottom: 40px; line-height: 1.7; }
         .two-column { display: grid; grid-template-columns: 1fr 200px; gap: 30px; margin: 30px 0; }
         .target-market { font-size: 14px; }
-        .photo-placeholder { width: 200px; height: 150px; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px; }
+        .photo-placeholder { width: 100%; height: 200px; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px; }
+        .photo-placeholder.small { width: 200px; height: 150px; }
         .features-section { margin: 30px 0; }
         .feature-item { margin: 15px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
         .feature-title { font-weight: bold; margin-bottom: 5px; }
@@ -347,7 +348,7 @@ export default function CreatePage() {
             </div>
             ${formData.images && formData.images.length > 1 ? 
               `<img src="${URL.createObjectURL(formData.images[1])}" alt="Photo 2" style="width: 400px; height: 300px; object-fit: cover; border: 1px solid #ddd;">` :
-              `<div class="photo-placeholder">Photo 2</div>`
+              `<div class="photo-placeholder small">Photo 2</div>`
             }
         </div>
 
@@ -377,7 +378,7 @@ export default function CreatePage() {
         <div style="text-align: center; margin: 30px 0;">
             ${formData.images && formData.images.length > 2 ? 
               `<img src="${URL.createObjectURL(formData.images[2])}" alt="Photo 3" style="width: 600px; max-height: 400px; object-fit: cover; border: 1px solid #ddd;">` :
-              `<div class="photo-placeholder">Photo 3</div>`
+              `<div class="photo-placeholder" style="width: 600px; height: 400px; margin: 0 auto;">Photo 3</div>`
             }
         </div>
 
@@ -393,7 +394,7 @@ export default function CreatePage() {
                 <div style="text-align: center; margin: 20px 0;">
                     ${formData.images && formData.images.length > 3 ? 
                       `<img src="${URL.createObjectURL(formData.images[3])}" alt="Photo 4" style="width: 400px; max-height: 300px; object-fit: cover; border: 1px solid #ddd;">` :
-                      `<div class="photo-placeholder">Photo 4</div>`
+                      `<div class="photo-placeholder" style="width: 400px; height: 300px; margin: 0 auto;">Photo 4</div>`
                     }
                 </div>
             </div>
