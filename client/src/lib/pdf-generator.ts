@@ -1,8 +1,4 @@
-declare global {
-  interface Window {
-    jsPDF: any;
-  }
-}
+// PDF Generation using browser print functionality
 
 interface PressReleaseData {
   title: string;
@@ -30,17 +26,17 @@ interface PressReleaseData {
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
     reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = error => reject(error);
   });
 }
 
 export function generatePDF(data: PressReleaseData): Promise<void> {
-  return new Promise<void>(async (resolve) => {
+  return new Promise(async (resolve, reject) => {
     try {
-      // Convert files to base64 for embedding
-      const logoBase64 = data.logo ? await fileToBase64(data.logo) : null;
+      // Convert logo and images to base64
+      const logoBase64 = data.logo ? await fileToBase64(data.logo) : '';
       const imageBase64s = data.images ? await Promise.all(
         data.images.map(file => fileToBase64(file))
       ) : [];
@@ -84,7 +80,7 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         .contact-note { font-size: 12px; margin-bottom: 15px; color: #666; }
         .contact-details { font-size: 14px; line-height: 1.6; }
         .page-break { page-break-before: always; }
-        .print-button { position: fixed; top: 20px; right: 20px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .print-button { position: fixed; top: 20px; right: 20px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; z-index: 1000; }
         @media print { .print-button { display: none; } }
     </style>
 </head>
@@ -243,86 +239,20 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         printWindow.document.write(htmlContent);
         printWindow.document.close();
         
-        // Focus the window and trigger print dialog
-        printWindow.focus();
+        // Wait for images to load
         setTimeout(() => {
           printWindow.print();
-        }, 500);
+          resolve();
+        }, 1000);
       } else {
-        // Fallback: create downloadable HTML file
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${data.title || 'プレスリリース'}.html`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        reject(new Error('ポップアップブロックが有効になっています。ポップアップを許可してください。'));
       }
-      
-      resolve();
     } catch (error) {
-      console.error('PDF generation failed:', error);
-      // Even if there's an error, we'll still try to provide the HTML version
-      resolve();
+      reject(error);
     }
   });
 }
 
-// Load jsPDF if not already loaded
 export function ensureJsPDFLoaded(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    // Check if jsPDF is already available
-    if (window.jsPDF) {
-      resolve();
-      return;
-    }
-
-    // Try multiple CDN sources for better reliability
-    const cdnSources = [
-      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-      'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js',
-      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
-    ];
-
-    let currentIndex = 0;
-
-    const tryLoadScript = () => {
-      if (currentIndex >= cdnSources.length) {
-        reject(new Error('Failed to load jsPDF from all CDN sources'));
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = cdnSources[currentIndex];
-      // Set timeout for script loading
-
-      script.onload = () => {
-        // Wait a bit for the library to initialize
-        setTimeout(() => {
-          if (window.jsPDF) {
-            resolve();
-          } else {
-            currentIndex++;
-            tryLoadScript();
-          }
-        }, 100);
-      };
-
-      script.onerror = () => {
-        currentIndex++;
-        tryLoadScript();
-      };
-
-      document.head.appendChild(script);
-    };
-
-    tryLoadScript();
-  });
-}
-
-// Initialize PDF generator
-if (typeof window !== 'undefined') {
-  ensureJsPDFLoaded().catch(console.error);
+  return Promise.resolve();
 }
