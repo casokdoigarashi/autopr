@@ -186,6 +186,38 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             })()}
         </div>
 
+        <div class="contact-section">
+            <div class="contact-title">問い合わせ先</div>
+            <div class="contact-note">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+            <div class="contact-details">
+                ${data.contactPerson ? `担当者：${data.contactPerson}<br>` : ''}
+                ${data.contactDepartment ? `部署：${data.contactDepartment}<br>` : ''}
+                ${data.contactPhone ? `電話：${data.contactPhone}<br>` : ''}
+                ${data.contactEmail ? `メール：${data.contactEmail}<br>` : ''}
+                ${data.contactAddress ? `住所：${data.contactAddress}` : ''}
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 3 -->
+    <div class="page">
+        <div class="header">
+            <div>
+                ${logoBase64 ? 
+                  `<img src="${logoBase64}" alt="ロゴ" style="max-height: 40px; max-width: 150px;">` : 
+                  `<div class="logo">${data.company || 'ロゴ'}</div>`
+                }
+            </div>
+            <div>
+                <div class="website">${data.website || 'Webアドレス'}</div>
+            </div>
+        </div>
+
+        <div class="date-company">
+            <div>${data.releaseDate || 'release_date（日付）'}</div>
+            <div>${data.company || '社名・住所'}</div>
+        </div>
+
         <div style="text-align: center; margin: 15px 0;">
             ${imageBase64s.length > 2 ? 
               `<img src="${imageBase64s[2]}" alt="Photo 3" style="width: 450px; max-height: 250px; object-fit: cover; border: 1px solid #ddd;">` :
