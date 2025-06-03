@@ -218,36 +218,36 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             <div>${data.company || '社名・住所'}</div>
         </div>
 
-        <div style="text-align: center; margin: 15px 0;">
+        <div style="text-align: center; margin: 10px 0;">
             ${imageBase64s.length > 2 ? 
-              `<img src="${imageBase64s[2]}" alt="Photo 3" style="width: 450px; max-height: 250px; object-fit: cover; border: 1px solid #ddd;">` :
-              `<div style="width: 450px; height: 250px; margin: 0 auto; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px;">Photo 3</div>`
+              `<img src="${imageBase64s[2]}" alt="Photo 3" style="width: 350px; max-height: 200px; object-fit: cover; border: 1px solid #ddd;">` :
+              `<div style="width: 350px; height: 200px; margin: 0 auto; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px;">Photo 3</div>`
             }
         </div>
 
         <div class="product-overview">
-            <h3>製品概要</h3>
-            <p>${data.productDetails || '製品概要 140'}</p>
+            <h3 style="margin: 10px 0 5px 0;">製品概要</h3>
+            <p style="margin: 0 0 15px 0;">${data.productDetails || '製品概要 140'}</p>
         </div>
 
-        <div class="company-section">
+        <div class="company-section" style="margin: 15px 0;">
             <div class="brand-description">
-                <h3>ブランド説明</h3>
-                <p>${data.businessDescription || 'ブランド説明 200'}</p>
-                <div style="text-align: center; margin: 10px 0;">
+                <h3 style="margin: 10px 0 5px 0;">ブランド説明</h3>
+                <p style="margin: 0 0 10px 0;">${data.businessDescription || 'ブランド説明 200'}</p>
+                <div style="text-align: center; margin: 8px 0;">
                     ${imageBase64s.length > 3 ? 
-                      `<img src="${imageBase64s[3]}" alt="Photo 4" style="width: 300px; max-height: 200px; object-fit: cover; border: 1px solid #ddd;">` :
-                      `<div style="width: 300px; height: 200px; margin: 0 auto; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px;">Photo 4</div>`
+                      `<img src="${imageBase64s[3]}" alt="Photo 4" style="width: 250px; max-height: 150px; object-fit: cover; border: 1px solid #ddd;">` :
+                      `<div style="width: 250px; height: 150px; margin: 0 auto; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px;">Photo 4</div>`
                     }
                 </div>
             </div>
             <div class="company-overview">
-                <h3>会社概要</h3>
-                <p>${data.companyOverview || '会社概要 200'}</p>
+                <h3 style="margin: 10px 0 5px 0;">会社概要</h3>
+                <p style="margin: 0 0 15px 0;">${data.companyOverview || '会社概要 200'}</p>
             </div>
         </div>
 
-        <div class="contact-section">
+        <div class="contact-section" style="margin-top: 15px;">
             <div class="contact-title">問い合わせ先</div>
             <div class="contact-note">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
             <div class="contact-details">
