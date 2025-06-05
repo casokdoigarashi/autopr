@@ -473,9 +473,16 @@ export default function CreatePage() {
     <!-- Page 1 -->
     <div class="page">
         <div class="header">
-            <div class="press-release-title">Press Release</div>
+            <div class="header-left">
+                ${logoBase64 ? 
+                  `<img src="${logoBase64}" alt="Company Logo" style="width: 80px; height: auto; margin-bottom: 10px;">` :
+                  `<div style="width: 80px; height: 40px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 10px;">ロゴ</div>`
+                }
+                <div class="press-release-title">Press Release</div>
+                <div style="font-size: 10px;">${formData.releaseDate || '2025.5'} | 1 / 3</div>
+            </div>
             <div class="header-right">
-                <div>${formData.website || 'https://company.com/'}</div>
+                <div style="font-size: 10px;">${formData.website || 'https://company.com/'}</div>
                 <div>${formData.company || '会社名'}<br>${formData.companyAddress || '住所'}</div>
             </div>
         </div>
