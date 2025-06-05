@@ -314,11 +314,7 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
             <div>
               ${imageBase64s.length > 1 ? 
-                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd; margin-bottom: 20px;">` :
-                `<div class="image-right" style="margin-bottom: 20px;">画像</div>`
-              }
-              ${imageBase64s.length > 2 ? 
-                `<img src="${imageBase64s[2]}" alt="画像3" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
                 `<div class="image-right">画像</div>`
               }
             </div>
@@ -353,6 +349,13 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
+        ${imageBase64s.length > 2 ? 
+          `<div style="text-align: center; margin: 20px 0;">
+            <img src="${imageBase64s[2]}" alt="画像3" style="max-width: 500px; height: auto; border: 1px solid #ddd;">
+          </div>` :
+          `<div class="image-placeholder">画像3</div>`
+        }
+
         <div class="feature-box">
             <div class="section-title">特徴・強み</div>
             <p>${data.features || '主な特徴や競合優位性について詳しく説明します。独自技術や特許技術、ユーザビリティの向上、コスト削減効果など、製品・サービスの価値提案を明確に示します。'}</p>
@@ -373,13 +376,6 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
                 <div>${data.salesChannels || '販売チャネル'}</div>
             </div>
         </div>
-
-        ${imageBase64s.length > 2 ? 
-          `<div style="text-align: center; margin: 20px 0;">
-            <img src="${imageBase64s[2]}" alt="画像3" style="max-width: 500px; height: auto; border: 1px solid #ddd;">
-          </div>` :
-          `<div class="image-placeholder">画像3</div>`
-        }
 
         <div class="contact-section">
             <div class="contact-title">本リリースに関するお問い合わせ▷</div>

@@ -276,10 +276,6 @@ export default function CreatePage() {
         <div class="two-column-right">
           ${imageBase64s.length > 1 ? 
             `<img src="${imageBase64s[1]}" alt="画像2" class="image-side" style="border: 1px solid #ddd;">` :
-            `<div style="width: 100%; height: 180px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">画像</div>`
-          }
-          ${imageBase64s.length > 2 ? 
-            `<img src="${imageBase64s[2]}" alt="画像3" class="image-side" style="border: 1px solid #ddd;">` :
             `<div style="width: 100%; height: 180px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">画像</div>`
           }
         </div>
@@ -310,6 +306,11 @@ export default function CreatePage() {
             </div>
         </div>
 
+        ${imageBase64s.length > 2 ? 
+          `<div class="image-container"><img src="${imageBase64s[2]}" alt="画像3" style="max-width: 500px; height: auto; border: 1px solid #ddd;"></div>` :
+          `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 30px 0;">製品画像</div>`
+        }
+
         <div class="feature-box">
             <div class="section-title">特徴・強み</div>
             <p>${formData.features || '主な特徴や競合優位性について詳しく説明します。独自技術や特許技術、ユーザビリティの向上、コスト削減効果など、製品・サービスの価値提案を明確に示します。'}</p>
@@ -327,13 +328,8 @@ export default function CreatePage() {
         </div>
 
         ${imageBase64s.length > 3 ? 
-          `<div class="image-container"><img src="${imageBase64s[3]}" alt="画像4" style="max-width: 500px; height: auto; border: 1px solid #ddd;"></div>` :
-          `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 30px 0;">製品画像</div>`
-        }
-
-        ${imageBase64s.length > 4 ? 
           `<div class="images-row">
-            ${imageBase64s.slice(4, 6).map((img, i) => `<img src="${img}" alt="画像${i+5}" style="width: 200px; height: auto; border: 1px solid #ddd; margin: 0 10px;">`).join('')}
+            ${imageBase64s.slice(3, 5).map((img, i) => `<img src="${img}" alt="画像${i+4}" style="width: 200px; height: auto; border: 1px solid #ddd; margin: 0 10px;">`).join('')}
           </div>` : ''
         }
 
@@ -503,11 +499,7 @@ export default function CreatePage() {
             </div>
             <div>
               ${imageBase64s.length > 1 ? 
-                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd; margin-bottom: 20px;">` :
-                `<div style="width: 250px; height: 180px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">画像</div>`
-              }
-              ${imageBase64s.length > 2 ? 
-                `<img src="${imageBase64s[2]}" alt="画像3" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
                 `<div style="width: 250px; height: 180px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">画像</div>`
               }
             </div>
@@ -537,6 +529,11 @@ export default function CreatePage() {
             </div>
         </div>
 
+        ${imageBase64s.length > 2 ? 
+          `<div style="text-align: center; margin: 30px 0;"><img src="${imageBase64s[2]}" alt="画像3" style="max-width: 500px; height: auto; border: 1px solid #ddd;"></div>` :
+          `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 30px 0;">製品画像</div>`
+        }
+
         <div class="feature-box">
             <div class="section-title">特徴・強み</div>
             <p>${formData.features || '主な特徴や競合優位性について詳しく説明します。独自技術や特許技術、ユーザビリティの向上、コスト削減効果など、製品・サービスの価値提案を明確に示します。'}</p>
@@ -557,11 +554,6 @@ export default function CreatePage() {
                 <div>${formData.salesChannel || '販売チャネル'}</div>
             </div>
         </div>
-
-        ${imageBase64s.length > 3 ? 
-          `<div style="text-align: center; margin: 30px 0;"><img src="${imageBase64s[3]}" alt="画像4" style="max-width: 500px; height: auto; border: 1px solid #ddd;"></div>` :
-          `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 30px 0;">製品画像</div>`
-        }
 
         <div class="contact-section">
             <div style="font-weight: bold; margin-bottom: 10px;">本リリースに関するお問い合わせ▷</div>
