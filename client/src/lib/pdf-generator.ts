@@ -304,11 +304,11 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             ${data.overview || 'プレスリリースの概要文がここに入ります。'}
         </div>
 
+        <div class="section-title">背景・開発経緯</div>
+        <p>${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
+
         <div class="two-column">
             <div>
-                <div class="section-title">背景・開発経緯</div>
-                <p>${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
-                
                 <div class="section-title">製品・サービス詳細</div>
                 <p>${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
             </div>

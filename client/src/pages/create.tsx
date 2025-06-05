@@ -265,11 +265,11 @@ export default function CreatePage() {
     <div class="subtitle">${formData.subtitle || formData.productServiceName || 'サブタイトル'}</div>
     <div class="overview-section">${formData.overview || 'プレスリリースの概要文がここに入ります。'}</div>
 
+    <div class="section-title">背景・開発経緯</div>
+    <p>${formData.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
+
     <div class="two-column">
         <div class="two-column-left">
-            <div class="section-title">背景・開発経緯</div>
-            <p>${formData.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
-            
             <div class="section-title">製品・サービス詳細</div>
             <p>${formData.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
         </div>
@@ -493,11 +493,11 @@ export default function CreatePage() {
         <div class="subtitle">${formData.subtitle || formData.productServiceName || 'サブタイトル'}</div>
         <div class="overview-section">${formData.overview || 'プレスリリースの概要文がここに入ります。'}</div>
 
+        <div class="section-title">背景・開発経緯</div>
+        <p>${formData.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
+
         <div class="two-column">
             <div>
-                <div class="section-title">背景・開発経緯</div>
-                <p>${formData.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
-                
                 <div class="section-title">製品・サービス詳細</div>
                 <p>${formData.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
             </div>
