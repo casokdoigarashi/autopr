@@ -541,9 +541,35 @@ export default function CreatePage() {
           `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 30px 0;">製品画像</div>`
         }
 
-        <div class="feature-box">
+        <div class="feature-section">
             <div class="section-title">特徴・強み</div>
-            <p>${formData.features || '主な特徴や競合優位性について詳しく説明します。独自技術や特許技術、ユーザビリティの向上、コスト削減効果など、製品・サービスの価値提案を明確に示します。'}</p>
+            <div style="display: flex; gap: 20px; margin: 20px 0;">
+                <div style="flex: 1;">
+                    <p style="font-size: 12px; line-height: 1.6;">${formData.features || '主な特徴や競合優位性について詳しく説明します。独自技術や特許技術、ユーザビリティの向上、コスト削減効果など、製品・サービスの価値提案を明確に示します。'}</p>
+                </div>
+                <div style="flex: 1;">
+                    ${imageBase64s.length > 3 ? 
+                      `<img src="${imageBase64s[3]}" alt="特徴画像" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 150px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">特徴画像</div>`
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- 3つの特徴項目 -->
+        <div class="three-features" style="margin: 30px 0;">
+            <div style="margin-bottom: 20px; border-left: 3px solid #333; padding-left: 15px;">
+                <h4 style="font-size: 14px; font-weight: bold; margin: 0 0 5px 0;">職人の手で、一本ずつ丁寧に「目立て」</h4>
+                <p style="font-size: 11px; line-height: 1.5; margin: 0;">ヤスリの刃は、「たがね」と呼ばれる鋼を打ち込んで立てて作られます。この工程は「目立て」と呼ばれ、専用の目立て機を用いながら、職人が一本ずつ丁寧に仕上げています。</p>
+            </div>
+            <div style="margin-bottom: 20px; border-left: 3px solid #333; padding-left: 15px;">
+                <h4 style="font-size: 14px; font-weight: bold; margin: 0 0 5px 0;">はじめての爪ヤスリにもおすすめ</h4>
+                <p style="font-size: 11px; line-height: 1.5; margin: 0;">ヤスリ目の幅は従来品より広く、削りやすさにもこだわりました。"押しても、引いても"使えるから、初めて使う方でも簡単にケアできる設計です。</p>
+            </div>
+            <div style="margin-bottom: 20px; border-left: 3px solid #333; padding-left: 15px;">
+                <h4 style="font-size: 14px; font-weight: bold; margin: 0 0 5px 0;">軽くて丈夫、環境にもやさしいアルミニウム製</h4>
+                <p style="font-size: 11px; line-height: 1.5; margin: 0;">素材は、缶などにも使われるリサイクル率90％以上のアルミニウム。とっても軽くて扱いやすく、長さ10cm・厚さ1mm・重さはたったの4g。</p>
+            </div>
         </div>
 
         <div class="product-specs">
