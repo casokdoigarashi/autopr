@@ -353,8 +353,10 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <div class="section-title">製品・サービス詳細</div>
-        <p>${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
+        <div class="feature-box">
+            <div class="section-title">特徴・強み</div>
+            <p>${data.features || '主な特徴や競合優位性について詳しく説明します。独自技術や特許技術、ユーザビリティの向上、コスト削減効果など、製品・サービスの価値提案を明確に示します。'}</p>
+        </div>
 
         <div class="product-specs">
             <div class="specs-title">製品仕様</div>
