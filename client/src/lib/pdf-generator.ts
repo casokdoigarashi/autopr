@@ -304,6 +304,28 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             ${data.overview || 'プレスリリースの概要文がここに入ります。'}
         </div>
 
+        <div class="section-title">製品の特徴</div>
+
+        ${(() => {
+          if (Array.isArray(data.features)) {
+            return data.features.slice(0, 2).map((feature, index) => 
+              `<div class="feature-box">
+                <div class="feature-title">特徴${index + 1}</div>
+                <div>${feature}</div>
+              </div>`
+            ).join('');
+          } else if (data.features && typeof data.features === 'string') {
+            const featuresArray = data.features.split('\n').filter(f => f.trim());
+            return featuresArray.slice(0, 2).map((feature, index) => 
+              `<div class="feature-box">
+                <div class="feature-title">特徴${index + 1}</div>
+                <div>${feature}</div>
+              </div>`
+            ).join('');
+          }
+          return '<div class="feature-box"><div class="feature-title">製品特徴</div><div>製品の主な特徴について説明します。</div></div>';
+        })()}
+
         <div class="two-column">
             <div>
                 <div class="section-title">背景・開発経緯</div>
@@ -346,27 +368,24 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <div class="section-title">製品の特徴</div>
+        <div class="section-title">製品・サービス詳細</div>
+        <p>${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
 
-        ${(() => {
-          if (Array.isArray(data.features)) {
-            return data.features.map((feature, index) => 
-              `<div class="feature-box">
-                <div class="feature-title">特徴${index + 1}</div>
-                <div>${feature}</div>
-              </div>`
-            ).join('');
-          } else if (data.features && typeof data.features === 'string') {
-            const featuresArray = data.features.split('\n').filter(f => f.trim());
-            return featuresArray.slice(0, 3).map((feature, index) => 
-              `<div class="feature-box">
-                <div class="feature-title">特徴${index + 1}</div>
-                <div>${feature}</div>
-              </div>`
-            ).join('');
-          }
-          return '<div class="feature-box"><div class="feature-title">製品特徴</div><div>製品の主な特徴について説明します。</div></div>';
-        })()}
+        <div class="product-specs">
+            <div class="specs-title">製品仕様</div>
+            <div class="specs-grid">
+                <div class="specs-label">製品名:</div>
+                <div>${data.productServiceName || '製品・サービス名'}</div>
+                <div class="specs-label">価格:</div>
+                <div>${data.pricing || '価格設定'}</div>
+                <div class="specs-label">仕様:</div>
+                <div>${data.specifications || '技術仕様・スペック等'}</div>
+                <div class="specs-label">対象ユーザー:</div>
+                <div>${data.targetUser || 'ターゲットユーザー'}</div>
+                <div class="specs-label">販売チャネル:</div>
+                <div>${data.salesChannel || '販売チャネル'}</div>
+            </div>
+        </div>
 
         ${imageBase64s.length > 2 ? 
           `<div style="text-align: center; margin: 20px 0;">
