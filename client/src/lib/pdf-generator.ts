@@ -324,7 +324,8 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <div class="contact-section">
+        <!-- お問い合わせ情報をページ1のフッターに移動 -->
+        <div class="contact-section" style="position: absolute; bottom: 20px; left: 20px; right: 20px;">
             <div class="contact-title">本リリースに関するお問い合わせ▷</div>
             <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
             <div class="contact-details">
@@ -391,33 +392,8 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <div class="product-specs">
-            <div class="specs-title">製品仕様</div>
-            <div class="specs-grid">
-                <div class="specs-label">製品名:</div>
-                <div>${data.productServiceName || '製品・サービス名'}</div>
-                <div class="specs-label">価格:</div>
-                <div>${data.pricing || '価格設定'}</div>
-                <div class="specs-label">仕様:</div>
-                <div>${data.specifications || '技術仕様・スペック等'}</div>
-                <div class="specs-label">対象ユーザー:</div>
-                <div>${data.targetUser || 'ターゲットユーザー'}</div>
-                <div class="specs-label">販売チャネル:</div>
-                <div>${data.salesChannels || '販売チャネル'}</div>
-            </div>
-        </div>
 
-        <div class="contact-section">
-            <div class="contact-title">本リリースに関するお問い合わせ▷</div>
-            <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
-            <div class="contact-details">
-                ${data.contactPerson ? `担当者：${data.contactPerson}<br>` : ''}
-                ${data.contactDepartment ? `部署：${data.contactDepartment}<br>` : ''}
-                ${data.contactPhone ? `TEL：${data.contactPhone}<br>` : ''}
-                ${data.contactEmail ? `E-mail：${data.contactEmail}<br>` : ''}
-                ${data.contactAddress ? `住所：${data.contactAddress}` : ''}
-            </div>
-        </div>
+
     </div>
 
     <!-- Page 3 -->
@@ -436,20 +412,8 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <div class="product-specs">
-            <div class="specs-title">商品概要</div>
-            <div class="specs-grid">
-                <div class="specs-label">□ 製品名</div>
-                <div>${data.productServiceName || data.title || '製品名'}</div>
-                <div class="specs-label">□ 価格</div>
-                <div>${data.pricing || '価格情報'}</div>
-                <div class="specs-label">□ 仕様</div>
-                <div>${data.specifications || '製品仕様'}</div>
-                <div class="specs-label">□ 詳細</div>
-                <div>${data.productDetails || '製品詳細'}</div>
-            </div>
-        </div>
-
+        <!-- 商品概要セクションを削除（製品詳細と重複のため） -->
+        
         <div class="company-section" style="display: flex; gap: 30px;">
             <div style="flex: 1;">
                 <div class="company-title">会社概要</div>
