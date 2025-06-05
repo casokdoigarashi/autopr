@@ -113,7 +113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 タイトル：${title}
 現在の内容：${currentValue || "なし"}
 
-150-200文字程度で、読者の関心を引く魅力的な概要を日本語で作成してください。`;
+350-400文字程度で、製品・サービスの価値提案、ターゲットユーザー、主要機能・特徴を含む詳細で魅力的な概要を日本語で作成してください。読者の関心を引きつつ、具体的な情報を盛り込んでください。`;
             break;
           case "background":
             prompt = `プレスリリースの背景を作成してください。
@@ -129,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 タイトル：${title}
 現在の内容：${currentValue || "なし"}
 
-製品・サービスの具体的な内容や機能について、300-400文字程度で日本語で詳しく説明してください。`;
+製品・サービスの具体的な内容、技術仕様、機能、使用方法、導入効果について、280-300文字程度で日本語で詳しく説明してください。技術的な特徴や独自性も含めて具体的に記述してください。`;
             break;
           case "features":
             prompt = `特徴・強みを作成してください。

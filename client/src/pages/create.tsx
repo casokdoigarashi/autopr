@@ -966,7 +966,7 @@ export default function CreatePage() {
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2">
                     <Label htmlFor="overview">
-                      概要（80文字以内） <span className="text-red-500">*</span>
+                      概要（400文字以内） <span className="text-red-500">*</span>
                     </Label>
                     <Button
                       type="button"
@@ -985,13 +985,13 @@ export default function CreatePage() {
                   </div>
                   <Textarea
                     id="overview"
-                    placeholder="製品・サービスの概要説明"
-                    maxLength={80}
-                    rows={3}
+                    placeholder="製品・サービスの詳細な概要説明（400文字程度で詳しく記載）"
+                    maxLength={400}
+                    rows={6}
                     value={formData.overview}
                     onChange={(e) => handleInputChange('overview', e.target.value)}
                   />
-                  <div className="text-sm text-gray-500 mt-1">{formData.overview.length}/80文字</div>
+                  <div className="text-sm text-gray-500 mt-1">{formData.overview.length}/400文字</div>
                 </div>
               </CardContent>
             </Card>

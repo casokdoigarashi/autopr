@@ -304,36 +304,21 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             ${data.overview || 'プレスリリースの概要文がここに入ります。'}
         </div>
 
-        <div class="section-title">製品の特徴</div>
-
-        ${(() => {
-          if (Array.isArray(data.features)) {
-            return data.features.slice(0, 2).map((feature, index) => 
-              `<div class="feature-box">
-                <div class="feature-title">特徴${index + 1}</div>
-                <div>${feature}</div>
-              </div>`
-            ).join('');
-          } else if (data.features && typeof data.features === 'string') {
-            const featuresArray = data.features.split('\n').filter(f => f.trim());
-            return featuresArray.slice(0, 2).map((feature, index) => 
-              `<div class="feature-box">
-                <div class="feature-title">特徴${index + 1}</div>
-                <div>${feature}</div>
-              </div>`
-            ).join('');
-          }
-          return '<div class="feature-box"><div class="feature-title">製品特徴</div><div>製品の主な特徴について説明します。</div></div>';
-        })()}
-
         <div class="two-column">
             <div>
                 <div class="section-title">背景・開発経緯</div>
-                <p>${data.background || '開発の背景や経緯について説明します。'}</p>
+                <p>${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
+                
+                <div class="section-title">製品・サービス詳細</div>
+                <p>${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
             </div>
             <div>
               ${imageBase64s.length > 1 ? 
-                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd; margin-bottom: 20px;">` :
+                `<div class="image-right" style="margin-bottom: 20px;">画像</div>`
+              }
+              ${imageBase64s.length > 2 ? 
+                `<img src="${imageBase64s[2]}" alt="画像3" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
                 `<div class="image-right">画像</div>`
               }
             </div>
@@ -383,7 +368,7 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
                 <div class="specs-label">対象ユーザー:</div>
                 <div>${data.targetUser || 'ターゲットユーザー'}</div>
                 <div class="specs-label">販売チャネル:</div>
-                <div>${data.salesChannel || '販売チャネル'}</div>
+                <div>${data.salesChannels || '販売チャネル'}</div>
             </div>
         </div>
 
