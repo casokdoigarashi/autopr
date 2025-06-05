@@ -767,7 +767,16 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
     });
   };
 
-  const generateDocumentOutput = () => {
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  };
+
+  const generateDocumentOutput = async () => {
     if (!formData.title || !formData.company) {
       toast({
         title: "入力エラー",
@@ -777,82 +786,581 @@ ${formData.contactAddress ? `住所: ${formData.contactAddress}` : ''}
       return;
     }
 
-    // HTML形式のドキュメントを生成
-    const htmlContent = `
+    try {
+      // 画像をBase64に変換
+      const logoBase64 = formData.logo ? await fileToBase64(formData.logo) : '';
+      const imageBase64s = formData.images ? await Promise.all(
+        formData.images.map(file => fileToBase64(file))
+      ) : [];
+
+      // HTML形式のドキュメントを生成（PDFと同じフォーマット）
+      const htmlContent = `
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${formData.title}</title>
+    <title>${formData.title || 'プレスリリース'}</title>
     <style>
-        body {
-            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            line-height: 1.8;
+        @page {
+            margin: 15mm;
+            size: A4;
+        }
+        body { 
+            font-family: 'MS Gothic', 'Hiragino Sans', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            line-height: 1.4; 
+            background: white; 
+            font-size: 11px;
             max-width: 800px;
             margin: 0 auto;
-            padding: 40px 20px;
-            color: #333;
         }
+        
         .header {
-            text-align: center;
-            border-bottom: 2px solid #2563eb;
-            padding-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
             margin-bottom: 30px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
         }
-        .title {
-            font-size: 24px;
-            font-weight: bold;
-            color: #1f2937;
-            margin-bottom: 10px;
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
-        .subtitle {
+        .press-release-title {
             font-size: 16px;
-            color: #6b7280;
-            margin-bottom: 15px;
+            font-weight: bold;
+            color: #000;
         }
-        .meta-info {
-            font-size: 14px;
-            color: #6b7280;
+        .page-info {
+            font-size: 10px;
+            color: #666;
         }
-        .section {
-            margin: 30px 0;
+        .header-right {
+            text-align: right;
+            font-size: 9px;
+            line-height: 1.3;
         }
-        .section-title {
+        .website-url {
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+        .company-info {
+            font-size: 9px;
+            line-height: 1.2;
+        }
+        
+        .main-title {
             font-size: 18px;
             font-weight: bold;
-            color: #2563eb;
-            border-left: 4px solid #2563eb;
-            padding-left: 10px;
-            margin-bottom: 15px;
+            text-align: center;
+            margin: 30px 0 20px 0;
+            line-height: 1.3;
+            border: 2px solid #000;
+            padding: 15px;
         }
-        .content {
-            margin-bottom: 15px;
-            text-align: justify;
+        
+        .subtitle {
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
         }
-        .contact-info {
-            background-color: #f8fafc;
+        
+        .overview-section {
+            margin: 30px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #000;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #000;
+        }
+        
+        .feature-box {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+        }
+        
+        .feature-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        
+        .product-specs {
+            border: 2px solid #000;
             padding: 20px;
-            border-radius: 8px;
-            margin-top: 40px;
+            margin: 30px 0;
+            background: #f9f9f9;
         }
-        .grid {
+        
+        .specs-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .specs-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin: 15px 0;
+            grid-template-columns: auto 1fr;
+            gap: 10px 20px;
+            font-size: 11px;
         }
-        .grid-item {
-            background-color: #f1f5f9;
-            padding: 10px;
-            border-radius: 4px;
+        
+        .specs-label {
+            font-weight: bold;
+            white-space: nowrap;
         }
-        .grid-item strong {
-            color: #2563eb;
+        
+        .company-box {
+            border: 2px solid #000;
+            padding: 20px;
+            margin: 30px 0;
+            background: #f9f9f9;
+        }
+        
+        .company-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .contact-section {
+            border-top: 2px solid #000;
+            padding-top: 15px;
+            margin-top: 40px;
+            font-size: 10px;
+        }
+        
+        .contact-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .contact-details {
+            line-height: 1.4;
+        }
+        
+        .page-break {
+            page-break-before: always;
+            margin-top: 50px;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            margin: 30px 0;
+            align-items: start;
+        }
+        
+        .image-right {
+            width: 250px;
+            height: 180px;
+            border: 1px solid #ccc;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #666;
         }
     </style>
 </head>
 <body>
+    <div class="header">
+        <div class="header-left">
+            <div class="press-release-title">Press Release</div>
+            <div class="page-info">${formData.releaseDate || '2025.5'} | 1 / 3</div>
+        </div>
+        <div class="header-right">
+            <div class="website-url">${formData.website || 'https://company.com/'}</div>
+            <div class="company-info">
+                ${formData.company || '会社名'}<br>
+                ${formData.companyAddress || '住所'}
+            </div>
+        </div>
+    </div>
+
+    ${imageBase64s.length > 0 ? 
+      `<div style="text-align: center; margin: 20px 0;">
+        <img src="${imageBase64s[0]}" alt="製品画像" style="max-width: 400px; height: auto; border: 1px solid #ddd;">
+      </div>` :
+      `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 15px 0; font-size: 11px; color: #666;">製品画像</div>`
+    }
+
+    <div class="main-title">${formData.title || 'プレスリリースタイトル'}</div>
+    
+    <div class="subtitle">${formData.subtitle || formData.productServiceName || 'サブタイトル'}</div>
+
+    <div class="overview-section">
+        ${formData.overview || 'プレスリリースの概要文がここに入ります。'}
+    </div>
+
+    <div class="two-column">
+        <div>
+            <div class="section-title">背景・開発経緯</div>
+            <p>${formData.background || '開発の背景や経緯について説明します。'}</p>
+        </div>
+        <div>
+          ${imageBase64s.length > 1 ? 
+            `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+            `<div class="image-right">画像</div>`
+          }
+        </div>
+    </div>
+
+    <div class="contact-section">
+        <div class="contact-title">本リリースに関するお問い合わせ▷</div>
+        <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+        <div class="contact-details">
+            ${formData.contactPerson ? `担当者：${formData.contactPerson}<br>` : ''}
+            ${formData.contactDepartment ? `部署：${formData.contactDepartment}<br>` : ''}
+            ${formData.contactPhone ? `TEL：${formData.contactPhone}<br>` : ''}
+            ${formData.contactEmail ? `E-mail：${formData.contactEmail}<br>` : ''}
+            ${formData.contactAddress ? `住所：${formData.contactAddress}` : ''}
+        </div>
+    </div>
+
+    <div class="page-break">
+        <div class="header">
+            <div class="header-left">
+                <div class="press-release-title">Press Release</div>
+                <div class="page-info">${formData.releaseDate || '2025.5'} | 2 / 3</div>
+            </div>
+            <div class="header-right">
+                <div class="website-url">${formData.website || 'https://company.com/'}</div>
+                <div class="company-info">
+                    ${formData.company || '会社名'}<br>
+                    ${formData.companyAddress || '住所'}
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">製品の特徴</div>
+
+        ${(() => {
+          if (Array.isArray(formData.features)) {
+            return formData.features.map((feature, index) => 
+              `<div class="feature-box">
+                <div class="feature-title">特徴${index + 1}</div>
+                <div>${feature}</div>
+              </div>`
+            ).join('');
+          } else if (formData.features && typeof formData.features === 'string') {
+            const featuresArray = formData.features.split('\n').filter(f => f.trim());
+            return featuresArray.slice(0, 3).map((feature, index) => 
+              `<div class="feature-box">
+                <div class="feature-title">特徴${index + 1}</div>
+                <div>${feature}</div>
+              </div>`
+            ).join('');
+          }
+          return '<div class="feature-box"><div class="feature-title">製品特徴</div><div>製品の主な特徴について説明します。</div></div>';
+        })()}
+
+        ${imageBase64s.length > 2 ? 
+          `<div style="text-align: center; margin: 20px 0;">
+            <img src="${imageBase64s[2]}" alt="画像3" style="max-width: 500px; height: auto; border: 1px solid #ddd;">
+          </div>` :
+          `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 15px 0; font-size: 11px; color: #666;">画像3</div>`
+        }
+
+        <div class="contact-section">
+            <div class="contact-title">本リリースに関するお問い合わせ▷</div>
+            <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+            <div class="contact-details">
+                ${formData.contactPerson ? `担当者：${formData.contactPerson}<br>` : ''}
+                ${formData.contactDepartment ? `部署：${formData.contactDepartment}<br>` : ''}
+                ${formData.contactPhone ? `TEL：${formData.contactPhone}<br>` : ''}
+                ${formData.contactEmail ? `E-mail：${formData.contactEmail}<br>` : ''}
+                ${formData.contactAddress ? `住所：${formData.contactAddress}` : ''}
+            </div>
+        </div>
+    </div>
+
+    <div class="page-break">
+        <div class="header">
+            <div class="header-left">
+                <div class="press-release-title">Press Release</div>
+                <div class="page-info">${formData.releaseDate || '2025.5'} | 3 / 3</div>
+            </div>
+            <div class="header-right">
+                <div class="website-url">${formData.website || 'https://company.com/'}</div>
+                <div class="company-info">
+                    ${formData.company || '会社名'}<br>
+                    ${formData.companyAddress || '住所'}
+                </div>
+            </div>
+        </div>
+
+        <div class="product-specs">
+            <div class="specs-title">商品概要</div>
+            <div class="specs-grid">
+                <div class="specs-label">□ 製品名</div>
+                <div>${formData.productServiceName || formData.title || '製品名'}</div>
+                <div class="specs-label">□ 価格</div>
+                <div>${formData.pricing || '価格情報'}</div>
+                <div class="specs-label">□ 仕様</div>
+                <div>${formData.specifications || '製品仕様'}</div>
+                <div class="specs-label">□ 詳細</div>
+                <div>${formData.productDetails || '製品詳細'}</div>
+            </div>
+        </div>
+
+        <div class="company-box">
+            <div class="company-title">会社概要</div>
+            <div style="margin-bottom: 15px;">
+                <strong>${formData.company || '会社名'}</strong>
+            </div>
+            <div class="specs-grid">
+                <div class="specs-label">代表取締役</div>
+                <div>${formData.representative || '代表者名'}</div>
+                <div class="specs-label">所在地</div>
+                <div>${formData.companyAddress || '会社住所'}</div>
+                <div class="specs-label">TEL</div>
+                <div>${formData.contactPhone || '電話番号'}</div>
+                <div class="specs-label">設立</div>
+                <div>${formData.establishedDate || '設立年'}</div>
+                <div class="specs-label">事業内容</div>
+                <div>${formData.businessDescription || '事業内容'}</div>
+                <div class="specs-label">URL</div>
+                <div>${formData.website || 'https://company.com/'}</div>
+            </div>
+            <div style="margin-top: 15px; font-size: 10px; line-height: 1.5;">
+                ${formData.companyOverview || '会社の詳細説明がここに入ります。'}
+            </div>
+        </div>
+
+        <div class="contact-section">
+            <div class="contact-title">本リリースに関するお問い合わせ▷</div>
+            <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+            <div class="contact-details">
+                ${formData.contactPerson ? `担当者：${formData.contactPerson}<br>` : ''}
+                ${formData.contactDepartment ? `部署：${formData.contactDepartment}<br>` : ''}
+                ${formData.contactPhone ? `TEL：${formData.contactPhone}<br>` : ''}
+                ${formData.contactEmail ? `E-mail：${formData.contactEmail}<br>` : ''}
+                ${formData.contactAddress ? `住所：${formData.contactAddress}` : ''}
+            </div>
+        </div>
+    </div>
+</body>
+</html>`;
+
+      const element = document.createElement('a');
+      const file = new Blob([htmlContent], { type: 'text/html' });
+      element.href = URL.createObjectURL(file);
+      element.download = `${formData.title || 'プレスリリース'}.html`;
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+
+      toast({
+        title: "HTML出力完了",
+        description: "プレスリリースのHTMLドキュメントをダウンロードしました。",
+      });
+    } catch (error) {
+      console.error('Document generation error:', error);
+      toast({
+        title: "生成エラー",
+        description: "ドキュメントの生成に失敗しました。",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const generatePreview = async () => {
+    if (!formData.title || !formData.company) {
+      toast({
+        title: "プレビューエラー",
+        description: "必須項目を入力してからプレビューしてください。",
+        variant: "destructive",
+      });
+      return;
+    }
+  };
+
+  const generatePreview = async () => {
+    if (!formData.title || !formData.company) {
+      toast({
+        title: "プレビューエラー",
+        description: "必須項目を入力してからプレビューしてください。",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // 画像をBase64に変換
+      const logoBase64 = formData.logo ? await fileToBase64(formData.logo) : '';
+      const imageBase64s = formData.images ? await Promise.all(
+        formData.images.map(file => fileToBase64(file))
+      ) : [];
+
+      // PDFと同じフォーマットでプレビューHTML生成
+      const previewContent = `
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プレビュー - ${formData.title}</title>
+    <style>
+        body { 
+            font-family: 'MS Gothic', 'Hiragino Sans', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            line-height: 1.4; 
+            background: white; 
+            font-size: 11px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+        .press-release-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #000;
+        }
+        .header-right {
+            text-align: right;
+            font-size: 9px;
+            line-height: 1.3;
+        }
+        
+        .main-title {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin: 30px 0 20px 0;
+            line-height: 1.3;
+            border: 2px solid #000;
+            padding: 15px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .overview-section {
+            margin: 30px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #000;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #000;
+        }
+        
+        .feature-box {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+        }
+        
+        .contact-section {
+            border-top: 2px solid #000;
+            padding-top: 15px;
+            margin-top: 40px;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="press-release-title">Press Release</div>
+        <div class="header-right">
+            <div>${formData.website || 'https://company.com/'}</div>
+            <div>
+                ${formData.company || '会社名'}<br>
+                ${formData.companyAddress || '住所'}
+            </div>
+        </div>
+    </div>
+
+    ${imageBase64s.length > 0 ? 
+      `<div style="text-align: center; margin: 20px 0;">
+        <img src="${imageBase64s[0]}" alt="製品画像" style="max-width: 400px; height: auto; border: 1px solid #ddd;">
+      </div>` :
+      `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 15px 0;">製品画像</div>`
+    }
+
+    <div class="main-title">${formData.title || 'プレスリリースタイトル'}</div>
+    
+    <div class="subtitle">${formData.subtitle || formData.productServiceName || 'サブタイトル'}</div>
+
+    <div class="overview-section">
+        ${formData.overview || 'プレスリリースの概要文がここに入ります。'}
+    </div>
+
+    <div class="section-title">背景・開発経緯</div>
+    <p>${formData.background || '開発の背景や経緯について説明します。'}</p>
+
+    <div class="contact-section">
+        <div><strong>本リリースに関するお問い合わせ▷</strong></div>
+        <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+        <div>
+            ${formData.contactPerson ? `担当者：${formData.contactPerson}<br>` : ''}
+            ${formData.contactDepartment ? `部署：${formData.contactDepartment}<br>` : ''}
+            ${formData.contactPhone ? `TEL：${formData.contactPhone}<br>` : ''}
+            ${formData.contactEmail ? `E-mail：${formData.contactEmail}<br>` : ''}
+            ${formData.contactAddress ? `住所：${formData.contactAddress}` : ''}
+        </div>
+    </div>
+</body>
+</html>`;
+
+      // 新しいウィンドウでプレビューを表示
+      const previewWindow = window.open('', '_blank');
+      if (previewWindow) {
+        previewWindow.document.write(previewContent);
+        previewWindow.document.close();
+      } else {
+        toast({
+          title: "プレビューエラー",
+          description: "ポップアップがブロックされました。ブラウザの設定を確認してください。",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Preview generation error:', error);
+      toast({
+        title: "プレビューエラー",
+        description: "プレビューの生成に失敗しました。",
+        variant: "destructive",
+      });
+    }
+  };
     <div class="header">
         <div class="title">${formData.title}</div>
         ${formData.subtitle ? `<div class="subtitle">${formData.subtitle}</div>` : ''}
