@@ -612,30 +612,43 @@ export default function CreatePage() {
             </div>
         </div>
 
-        <div class="company-box">
-            <div class="company-title">会社概要</div>
-            <div style="margin-bottom: 15px;">
-                <strong>会社名:</strong> ${formData.company || '会社名'}<br>
-                <strong>代表者:</strong> ${formData.representative || '代表者名'}<br>
-                <strong>設立:</strong> ${formData.establishedDate || '設立年'}<br>
-                <strong>所在地:</strong> ${formData.companyAddress || '会社住所'}<br>
-                <strong>Webサイト:</strong> ${formData.website || 'https://company.com/'}
+        <div style="display: flex; gap: 30px;">
+            <div style="flex: 1;">
+                <div class="company-title">会社概要</div>
+                <div style="margin-bottom: 15px;">
+                    <strong>${formData.company || '会社名'}</strong>
+                </div>
+                <div style="font-size: 11px; line-height: 1.8;">
+                    <strong>代表取締役</strong> ${formData.representative || '代表者名'}<br>
+                    <strong>所在地</strong> ${formData.companyAddress || '会社住所'}<br>
+                    <strong>Tel</strong> ${formData.contactPhone || '電話番号'}<br>
+                    <strong>Fax</strong> ${formData.contactPhone ? formData.contactPhone.replace(/(\d{4})-(\d{2})-(\d{4})/, '$1-$2-4151') : 'FAX番号'}<br>
+                    <strong>創業</strong> ${formData.establishedDate || '設立年'}<br>
+                    <strong>事業内容</strong> ${formData.businessDescription || '事業内容'}<br>
+                    <strong>URL</strong> ${formData.website || 'https://company.com/'}
+                </div>
+                <div style="margin-top: 15px; font-size: 11px; line-height: 1.6;">
+                    ${formData.companyOverview || '会社の詳細説明がここに入ります。'}
+                </div>
             </div>
-            <div>
-                <strong>事業内容:</strong><br>
-                ${formData.companyOverview || formData.businessDescription || '会社の事業内容や概要について説明します。主力事業や企業理念、今後の展開についても記載します。'}
+            
+            <div style="flex: 1;">
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    ${imageBase64s.length > 4 ? 
+                      `<img src="${imageBase64s[4]}" alt="会社画像1" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 120px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">会社画像1</div>`
+                    }
+                    ${imageBase64s.length > 5 ? 
+                      `<img src="${imageBase64s[5]}" alt="会社画像2" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 120px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">会社画像2</div>`
+                    }
+                    ${imageBase64s.length > 6 ? 
+                      `<img src="${imageBase64s[6]}" alt="会社画像3" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 120px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">会社画像3</div>`
+                    }
+                </div>
             </div>
         </div>
-
-        ${imageBase64s.length > 4 ? 
-          `<div style="display: flex; gap: 20px; margin: 30px 0; justify-content: center;">
-            ${imageBase64s.slice(4, 6).map((img, i) => `<img src="${img}" alt="画像${i+5}" style="width: 200px; height: auto; border: 1px solid #ddd;">`).join('')}
-          </div>` :
-          `<div style="display: flex; gap: 20px; margin: 30px 0; justify-content: center;">
-            <div style="width: 200px; height: 150px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">画像</div>
-            <div style="width: 200px; height: 150px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">画像</div>
-          </div>`
-        }
 
         <div class="contact-section">
             <div style="font-weight: bold; margin-bottom: 10px;">本リリースに関するお問い合わせ▷</div>

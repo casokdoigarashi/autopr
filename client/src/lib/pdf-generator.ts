@@ -450,27 +450,48 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <div class="company-box">
-            <div class="company-title">会社概要</div>
-            <div style="margin-bottom: 15px;">
-                <strong>${data.company || '会社名'}</strong>
+        <div class="company-section" style="display: flex; gap: 30px;">
+            <div style="flex: 1;">
+                <div class="company-title">会社概要</div>
+                <div style="margin-bottom: 15px;">
+                    <strong>${data.company || '会社名'}</strong>
+                </div>
+                <div class="specs-grid">
+                    <div class="specs-label">代表取締役</div>
+                    <div>${data.representative || '代表者名'}</div>
+                    <div class="specs-label">所在地</div>
+                    <div>${data.companyAddress || '会社住所'}</div>
+                    <div class="specs-label">Tel</div>
+                    <div>${data.contactPhone || '電話番号'}</div>
+                    <div class="specs-label">Fax</div>
+                    <div>${data.contactPhone ? data.contactPhone.replace(/(\d{4})-(\d{2})-(\d{4})/, '$1-$2-4151') : 'FAX番号'}</div>
+                    <div class="specs-label">創業</div>
+                    <div>${data.establishedDate || '設立年'}</div>
+                    <div class="specs-label">事業内容</div>
+                    <div>${data.businessDescription || '事業内容'}</div>
+                    <div class="specs-label">URL</div>
+                    <div>${data.website || 'https://company.com/'}</div>
+                </div>
+                <div style="margin-top: 15px; font-size: 10px; line-height: 1.5;">
+                    ${data.companyOverview || '会社の詳細説明がここに入ります。'}
+                </div>
             </div>
-            <div class="specs-grid">
-                <div class="specs-label">代表取締役</div>
-                <div>${data.representative || '代表者名'}</div>
-                <div class="specs-label">所在地</div>
-                <div>${data.companyAddress || '会社住所'}</div>
-                <div class="specs-label">TEL</div>
-                <div>${data.contactPhone || '電話番号'}</div>
-                <div class="specs-label">設立</div>
-                <div>${data.establishedDate || '設立年'}</div>
-                <div class="specs-label">事業内容</div>
-                <div>${data.businessDescription || '事業内容'}</div>
-                <div class="specs-label">URL</div>
-                <div>${data.website || 'https://company.com/'}</div>
-            </div>
-            <div style="margin-top: 15px; font-size: 10px; line-height: 1.5;">
-                ${data.companyOverview || '会社の詳細説明がここに入ります。'}
+            
+            <div style="flex: 1;">
+                <div class="company-images" style="display: flex; flex-direction: column; gap: 15px;">
+                    ${imageBase64s.length > 4 ? 
+                      `<img src="${imageBase64s[4]}" alt="会社画像1" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 120px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">会社画像1</div>`
+                    }
+                    ${imageBase64s.length > 5 ? 
+                      `<img src="${imageBase64s[5]}" alt="会社画像2" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 120px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">会社画像2</div>`
+                    }
+                    ${imageBase64s.length > 6 ? 
+                      `<img src="${imageBase64s[6]}" alt="会社画像3" style="width: 100%; height: auto; border: 1px solid #ddd;">` :
+                      `<div style="width: 100%; height: 120px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 10px;">会社画像3</div>`
+                    }
+                </div>
             </div>
         </div>
 
