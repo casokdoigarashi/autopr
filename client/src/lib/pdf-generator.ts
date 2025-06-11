@@ -238,7 +238,8 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         .contact-section {
             border-top: 2px solid #000;
             padding-top: 15px;
-            margin-top: 40px;
+            margin-top: 25px;
+            margin-bottom: 15px;
             font-size: 10px;
         }
         
@@ -314,7 +315,23 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         <div class="two-column">
             <div>
                 <div class="section-title">製品・サービス詳細</div>
-                <p>${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
+                <p style="margin-bottom: 15px;">${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
+                
+                <!-- カラーバリエーション - コンパクト表示 -->
+                <div style="margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                    <div style="font-weight: bold; margin-bottom: 8px; font-size: 11px;">カラーバリエーション</div>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 160px; margin-bottom: 5px;">
+                        <div style="width: 30px; height: 18px; background: #ff6b6b; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #4ecdc4; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #45b7d1; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #96ceb4; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #ffeaa7; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #dda0dd; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #98d8c8; border: 1px solid #ddd; border-radius: 3px;"></div>
+                        <div style="width: 30px; height: 18px; background: #f7dc6f; border: 1px solid #ddd; border-radius: 3px;"></div>
+                    </div>
+                    <div style="font-size: 9px; color: #666;">計8色展開でお客様のお好みに合わせてお選びいただけます</div>
+                </div>
             </div>
             <div>
               ${imageBase64s.length > 1 ? 
@@ -324,8 +341,8 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
             </div>
         </div>
 
-        <!-- お問い合わせ情報をページ1のフッターに移動 -->
-        <div class="contact-section" style="position: absolute; bottom: 20px; left: 20px; right: 20px;">
+        <!-- お問い合わせ情報をページ1のフッターに移動 - スペース確保 -->
+        <div class="contact-section" style="position: absolute; bottom: 30px; left: 20px; right: 20px; clear: both;">
             <div class="contact-title">本リリースに関するお問い合わせ▷</div>
             <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
             <div class="contact-details">

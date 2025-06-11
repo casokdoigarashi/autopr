@@ -107,6 +107,11 @@ export default function CreatePage() {
   const [extracting, setExtracting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [generatingField, setGeneratingField] = useState<string | null>(null);
+  const [layoutSettings, setLayoutSettings] = useState({
+    compactColorLayout: true,
+    extraSpacing: true,
+    preventOverlap: true
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const sourceDocumentInputRef = useRef<HTMLInputElement>(null);
@@ -1430,6 +1435,61 @@ export default function CreatePage() {
           </div>
 
           <div className="space-y-4">
+            <Card className="sticky top-4">
+              <CardHeader>
+                <CardTitle className="text-center">レイアウト設定</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="compactColorLayout"
+                      checked={layoutSettings.compactColorLayout}
+                      onChange={(e) => setLayoutSettings(prev => ({
+                        ...prev,
+                        compactColorLayout: e.target.checked
+                      }))}
+                      className="w-4 h-4"
+                    />
+                    <label htmlFor="compactColorLayout" className="text-sm">
+                      カラーバリエーションをコンパクトに配置
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="extraSpacing"
+                      checked={layoutSettings.extraSpacing}
+                      onChange={(e) => setLayoutSettings(prev => ({
+                        ...prev,
+                        extraSpacing: e.target.checked
+                      }))}
+                      className="w-4 h-4"
+                    />
+                    <label htmlFor="extraSpacing" className="text-sm">
+                      セクション間に余分なスペースを追加
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="preventOverlap"
+                      checked={layoutSettings.preventOverlap}
+                      onChange={(e) => setLayoutSettings(prev => ({
+                        ...prev,
+                        preventOverlap: e.target.checked
+                      }))}
+                      className="w-4 h-4"
+                    />
+                    <label htmlFor="preventOverlap" className="text-sm">
+                      黒い線との重複を防ぐ
+                    </label>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="sticky top-4">
               <CardHeader>
                 <CardTitle className="text-center">出力・プレビュー</CardTitle>
