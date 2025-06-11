@@ -304,48 +304,32 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         
         <div class="subtitle">${data.subtitle || data.productServiceName || 'サブタイトル'}</div>
 
-        <div class="overview-section" style="margin-bottom: 12px; font-size: 11px; line-height: 1.4;">
+        <div class="overview-section" style="margin-bottom: 20px; font-size: 12px; line-height: 1.5;">
             ${data.overview || 'プレスリリースの概要文がここに入ります。'}
         </div>
 
         <div class="section-title">背景・開発経緯</div>
-        <p style="margin-bottom: 10px; font-size: 10px; line-height: 1.3;">${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
+        <p style="margin-bottom: 20px; font-size: 11px; line-height: 1.4;">${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
 
-        <div class="two-column" style="margin-bottom: 10px;">
-            <div style="flex: 1.2;">
+        <div class="two-column" style="margin-bottom: 20px;">
+            <div style="flex: 1;">
                 <div class="section-title">製品・サービス詳細</div>
-                <p style="margin-bottom: 8px; font-size: 10px; line-height: 1.3;">${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
-                
-                <!-- カラーバリエーション - コンパクト表示 -->
-                <div style="margin-top: 6px; padding: 4px; background: #f8f9fa; border-radius: 2px;">
-                    <div style="font-weight: bold; margin-bottom: 4px; font-size: 9px;">カラーバリエーション</div>
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; max-width: 120px; margin-bottom: 3px;">
-                        <div style="width: 22px; height: 12px; background: #ff6b6b; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #4ecdc4; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #45b7d1; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #96ceb4; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #ffeaa7; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #dda0dd; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #98d8c8; border: 1px solid #ddd; border-radius: 1px;"></div>
-                        <div style="width: 22px; height: 12px; background: #f7dc6f; border: 1px solid #ddd; border-radius: 1px;"></div>
-                    </div>
-                    <div style="font-size: 7px; color: #666;">計8色展開</div>
-                </div>
+                <p style="margin-bottom: 15px; font-size: 12px; line-height: 1.5;">${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
             </div>
-            <div style="flex: 0.8;">
+            <div style="flex: 1;">
               ${imageBase64s.length > 1 ? 
-                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; max-height: 100px; object-fit: contain; border: 1px solid #ddd;">` :
-                `<div class="image-right" style="height: 100px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #666;">画像</div>`
+                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; max-height: 200px; object-fit: contain; border: 1px solid #ddd;">` :
+                `<div class="image-right" style="height: 200px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666;">画像</div>`
               }
             </div>
         </div>
 
-        <!-- お問い合わせ情報をページ1のフッターに移動 - 1ページ内収まるよう調整 -->
-        <div style="margin-top: 10px;">
+        <!-- お問い合わせ情報をページ1のフッターに移動 - ページ下部に配置 -->
+        <div style="position: absolute; bottom: 20px; left: 20px; right: 20px;">
             <div class="contact-section">
                 <div class="contact-title">本リリースに関するお問い合わせ▷</div>
-                <div style="font-size: 7px; margin-bottom: 3px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
-                <div class="contact-details" style="line-height: 1.2; font-size: 8px;">
+                <div style="font-size: 9px; margin-bottom: 5px;">取材依頼、画像貸し出し、ご不明点などございましたらお気軽にお問い合わせくださいませ。</div>
+                <div class="contact-details" style="line-height: 1.3; font-size: 10px;">
                     ${data.contactPerson ? `担当者：${data.contactPerson}<br>` : ''}
                     ${data.contactDepartment ? `部署：${data.contactDepartment}<br>` : ''}
                     ${data.contactPhone ? `TEL：${data.contactPhone}<br>` : ''}
