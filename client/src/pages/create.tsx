@@ -111,6 +111,70 @@ export default function CreatePage() {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const sourceDocumentInputRef = useRef<HTMLInputElement>(null);
 
+  // カテゴリー別のフィールドテンプレート
+  const getCategoryTemplates = (category: string) => {
+    const templates = {
+      "新製品": {
+        overview: "革新的な新製品の誕生により、業界に新たな価値を提供します。最先端技術を活用した当製品は、従来の課題を解決し、ユーザーの生活をより豊かにします。",
+        productDetails: "高品質な素材と独自の技術により開発された製品は、優れた機能性と使いやすさを両立。厳格な品質管理のもとで製造され、長期間の使用に耐える耐久性を実現しています。",
+        background: "市場調査により明らかになったユーザーニーズに応え、3年間の開発期間を経て完成した革新的な製品です。従来製品の課題を根本的に解決する新技術を搭載しています。",
+        targetUser: "20代から50代の品質志向の高いユーザー層をメインターゲットとし、特に利便性と機能性を重視する方々に最適な製品です。",
+        features: "①革新的な新技術により従来比30%の性能向上を実現 ②直感的な操作性で初心者でも簡単に使用可能 ③環境に配慮した持続可能な素材を使用"
+      },
+      "新サービス": {
+        overview: "お客様のニーズに応える新しいサービスの提供により、より便利で快適な生活をサポートします。デジタル技術を活用した革新的なソリューションで、新たな価値体験をお届けします。",
+        productDetails: "24時間365日利用可能なオンラインプラットフォームを通じて、パーソナライズされたサービスを提供。AIによる最適化機能により、一人ひとりに合わせたカスタマイズが可能です。",
+        background: "変化する社会情勢とライフスタイルの多様化に対応するため、お客様の声を反映した新サービスを開発。より身近で使いやすいサービスの実現を目指しました。",
+        targetUser: "デジタルネイティブ世代を中心に、効率性と利便性を求める幅広い年齢層のお客様に向けたサービスです。",
+        features: "①スマートフォンアプリで簡単アクセス ②AI技術による個別最適化 ③リアルタイムサポート体制"
+      },
+      "業務提携": {
+        overview: "両社の強みを活かした戦略的パートナーシップにより、お客様により良いサービスと価値を提供いたします。相互の技術とノウハウを結集し、新たなビジネス領域での成長を目指します。",
+        productDetails: "提携により実現する新しいソリューションは、両社の専門性を融合した画期的なサービスです。お客様のビジネス課題解決に向けて、より包括的なサポートを提供します。",
+        background: "急速に変化する市場環境において、単独では対応困難な課題に対し、両社が連携することでより強固なソリューション提供体制を構築いたします。",
+        targetUser: "企業のDX推進担当者、経営層、および効率的なビジネスソリューションを求める法人のお客様",
+        features: "①両社の技術・ノウハウの相互活用 ②ワンストップでの包括的サービス提供 ③新市場開拓による事業拡大"
+      },
+      "人事": {
+        overview: "組織の成長と発展を支える重要な人事施策を発表いたします。優秀な人材の確保と社員のキャリア発展を通じて、企業価値の向上と持続的な成長を実現してまいります。",
+        productDetails: "新しい人事制度により、社員一人ひとりの能力を最大限に発揮できる環境を整備。多様な働き方に対応し、ワークライフバランスの向上を図ります。",
+        background: "変化する働き方への対応と優秀な人材の確保・定着を目的とし、従来の人事制度を大幅に見直しました。社員の声を反映した制度設計により、働きがいのある職場環境を構築します。",
+        targetUser: "現在の社員および今後入社予定の方々、求職者の皆様",
+        features: "①柔軟な勤務制度の導入 ②キャリア開発支援の充実 ③評価制度の透明性向上"
+      },
+      "決算": {
+        overview: "当期の業績結果をご報告いたします。着実な事業成長により売上・利益ともに順調に推移し、株主の皆様への還元と将来への投資を両立した経営を実現いたしました。",
+        productDetails: "主力事業の好調な推移に加え、新規事業への投資が奏功し、収益基盤のさらなる強化を実現。効率的な経営により、持続的な成長基盤を構築しています。",
+        background: "市場環境の変化に柔軟に対応しながら、中長期的な成長戦略に基づいた事業運営を継続。ステークホルダーの皆様への価値提供を最優先に取り組んでまいりました。",
+        targetUser: "株主・投資家の皆様、お取引先企業、従業員および関係者の皆様",
+        features: "①前年同期比での増収増益達成 ②新規事業の収益化進展 ③財務基盤の更なる安定化"
+      },
+      "イベント・キャンペーン": {
+        overview: "お客様への感謝の気持ちを込めた特別企画を開催いたします。魅力的な内容と特典をご用意し、多くの皆様にお楽しみいただけるイベントとなっております。",
+        productDetails: "期間限定の特別価格や限定商品の販売、体験型イベントなど、盛りだくさんの内容でお客様をお迎えします。オンライン・オフライン両方でご参加いただけます。",
+        background: "日頃のご愛顧に感謝し、より多くのお客様に当社の製品・サービスを知っていただく機会として企画いたしました。お客様との絆を深める大切な機会と考えております。",
+        targetUser: "既存のお客様および新規のお客様、ブランドに興味をお持ちの幅広い層の皆様",
+        features: "①期間限定の特別オファー ②参加型体験イベントの開催 ③オンライン・オフライン連動企画"
+      },
+      "調査・レポート": {
+        overview: "業界動向に関する独自調査の結果を発表いたします。市場の現状分析と将来予測により、業界関係者の皆様の事業戦略立案に有益な情報を提供いたします。",
+        productDetails: "全国1,000名を対象とした大規模調査により得られたデータを詳細に分析。統計的な裏付けのある信頼性の高い調査結果を、分かりやすいレポート形式でまとめました。",
+        background: "急速に変化する市場環境において、正確な現状把握と将来予測の重要性が高まっていることを受け、当社独自の調査・分析を実施いたしました。",
+        targetUser: "業界関係者、研究機関、メディア関係者、政策立案者など",
+        features: "①大規模サンプルによる信頼性の高いデータ ②専門家による詳細な分析 ③将来トレンドの予測"
+      },
+      "その他": {
+        overview: "重要なお知らせをご報告いたします。ステークホルダーの皆様にとって価値のある情報を、透明性を持ってお伝えし、今後とも信頼関係の構築に努めてまいります。",
+        productDetails: "詳細な情報と背景をわかりやすく説明し、関係者の皆様にご理解いただけるよう配慮いたします。必要に応じて追加の説明や質疑応答の機会も設けさせていただきます。",
+        background: "適切なタイミングでの情報開示により、透明性の高い経営を実践し、ステークホルダーの皆様との信頼関係をより一層深めることを目的としております。",
+        targetUser: "関係者の皆様、お客様、パートナー企業、および一般の皆様",
+        features: "①タイムリーな情報提供 ②透明性の高いコミュニケーション ③継続的なフォローアップ体制"
+      }
+    };
+    
+    return templates[category as keyof typeof templates] || templates["その他"];
+  };
+
   const aiGenerationMutation = useMutation({
     mutationFn: generateAIContent,
     onSuccess: (data) => {
@@ -691,6 +755,25 @@ export default function CreatePage() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  // カテゴリー変更時のフィールド自動更新
+  const handleCategoryChange = (category: string) => {
+    const templates = getCategoryTemplates(category);
+    setFormData(prev => ({
+      ...prev,
+      category,
+      overview: templates.overview,
+      productDetails: templates.productDetails,
+      background: templates.background,
+      targetUser: templates.targetUser,
+      features: templates.features
+    }));
+    
+    toast({
+      title: "カテゴリー変更",
+      description: `${category}に応じて概要・詳細項目を自動更新しました。`,
+    });
+  };
+
   const handleFileUpload = (files: FileList | null) => {
     if (!files) return;
     const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
@@ -875,7 +958,7 @@ export default function CreatePage() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="category">カテゴリ</Label>
-                    <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
+                    <Select value={formData.category} onValueChange={handleCategoryChange}>
                       <SelectTrigger>
                         <SelectValue placeholder="カテゴリを選択" />
                       </SelectTrigger>
@@ -890,6 +973,12 @@ export default function CreatePage() {
                         <SelectItem value="その他">その他</SelectItem>
                       </SelectContent>
                     </Select>
+                    {formData.category && (
+                      <div className="mt-2 text-xs text-blue-600 bg-blue-50 p-2 rounded">
+                        <Sparkles className="w-3 h-3 inline mr-1" />
+                        {formData.category}に応じた内容で概要・詳細項目を自動設定
+                      </div>
+                    )}
                   </div>
                   <div>
                     <Label htmlFor="releaseDate">
