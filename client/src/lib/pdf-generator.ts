@@ -115,19 +115,19 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         
         /* Main content */
         .main-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
             text-align: center;
-            margin: 15px 0 10px 0;
+            margin: 12px 0 8px 0;
             line-height: 1.3;
             border: 2px solid #000;
-            padding: 10px;
+            padding: 8px;
         }
         
         .subtitle {
-            font-size: 13px;
+            font-size: 12px;
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             font-weight: bold;
         }
         
@@ -294,32 +294,32 @@ export function generatePDF(data: PressReleaseData): Promise<void> {
         </div>
 
         ${imageBase64s.length > 0 ? 
-          `<div style="text-align: center; margin: 12px 0;">
-            <img src="${imageBase64s[0]}" alt="製品画像" style="max-width: 320px; max-height: 160px; object-fit: contain; border: 1px solid #ddd;">
+          `<div style="text-align: center; margin: 20px 0;">
+            <img src="${imageBase64s[0]}" alt="製品画像" style="max-width: 450px; max-height: 240px; object-fit: contain; border: 1px solid #ddd;">
           </div>` :
-          `<div style="width: 100%; height: 120px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 12px 0; font-size: 11px; color: #666;">製品画像</div>`
+          `<div style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f0f0f0; margin: 20px 0; font-size: 12px; color: #666;">製品画像</div>`
         }
 
         <div class="main-title">${data.title || 'プレスリリースタイトル'}</div>
         
         <div class="subtitle">${data.subtitle || data.productServiceName || 'サブタイトル'}</div>
 
-        <div class="overview-section" style="margin-bottom: 20px; font-size: 12px; line-height: 1.5;">
+        <div class="overview-section" style="margin-bottom: 15px; font-size: 11px; line-height: 1.4;">
             ${data.overview || 'プレスリリースの概要文がここに入ります。'}
         </div>
 
         <div class="section-title">背景・開発経緯</div>
-        <p style="margin-bottom: 20px; font-size: 11px; line-height: 1.4;">${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
+        <p style="margin-bottom: 15px; font-size: 10px; line-height: 1.3;">${data.background || '開発の背景や経緯について説明します。市場ニーズや技術革新の背景を詳しく記載し、なぜこの製品・サービスが必要とされているかを明確に説明します。'}</p>
 
-        <div class="two-column" style="margin-bottom: 20px;">
+        <div class="two-column" style="margin-bottom: 15px;">
             <div style="flex: 1;">
                 <div class="section-title">製品・サービス詳細</div>
-                <p style="margin-bottom: 15px; font-size: 12px; line-height: 1.5;">${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
+                <p style="margin-bottom: 10px; font-size: 11px; line-height: 1.4;">${data.productDetails || '製品・サービスの詳細な機能や特徴について説明します。技術的な革新性や独自性、ユーザーにとってのメリットを具体的に記載します。'}</p>
             </div>
             <div style="flex: 1;">
               ${imageBase64s.length > 1 ? 
-                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; max-height: 200px; object-fit: contain; border: 1px solid #ddd;">` :
-                `<div class="image-right" style="height: 200px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666;">画像</div>`
+                `<img src="${imageBase64s[1]}" alt="画像2" style="width: 100%; max-height: 150px; object-fit: contain; border: 1px solid #ddd;">` :
+                `<div class="image-right" style="height: 150px; border: 1px solid #ccc; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #666;">画像</div>`
               }
             </div>
         </div>
