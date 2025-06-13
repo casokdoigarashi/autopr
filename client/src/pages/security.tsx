@@ -39,8 +39,8 @@ export default function SecurityPage() {
               <div className="flex items-start gap-3">
                 <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold">メモリ内処理</h4>
-                  <p className="text-sm text-gray-600">ファイル内容はメモリ内でのみ処理され、永続化されません</p>
+                  <h4 className="font-semibold">安全なファイル処理</h4>
+                  <p className="text-sm text-gray-600">ファイルは一時的にサーバーに保存され、処理完了後に自動削除されます</p>
                 </div>
               </div>
             </CardContent>
@@ -57,8 +57,8 @@ export default function SecurityPage() {
               <div className="flex items-start gap-3">
                 <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold">データ非保存</h4>
-                  <p className="text-sm text-gray-600">ユーザーデータはサーバーに保存されません</p>
+                  <h4 className="font-semibold">メモリ内データ管理</h4>
+                  <p className="text-sm text-gray-600">プレスリリースデータはメモリ内で管理され、永続化されません</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -91,13 +91,13 @@ export default function SecurityPage() {
               <div>
                 <h4 className="font-semibold mb-3 flex items-center gap-2">
                   <Key className="h-4 w-4" />
-                  OpenAI API連携
+                  Gemini AI API連携
                 </h4>
                 <ul className="space-y-2 text-sm text-gray-600">
-                  <li>• エンタープライズグレードのセキュリティ</li>
-                  <li>• データの学習利用なし（Zero Data Retention）</li>
-                  <li>• 30日後の自動データ削除</li>
-                  <li>• SOC 2 Type 2準拠</li>
+                  <li>• Gemini AI APIを使用したセキュアな処理</li>
+                  <li>• 入力データの最小限の送信</li>
+                  <li>• 処理完了後の即座のデータクリア</li>
+                  <li>• Google Cloudセキュリティ基準準拠</li>
                 </ul>
               </div>
               <div>
@@ -106,10 +106,10 @@ export default function SecurityPage() {
                   処理フロー
                 </h4>
                 <ul className="space-y-2 text-sm text-gray-600">
-                  <li>• ファイルアップロード → 一時メモリ保存</li>
+                  <li>• ファイルアップロード → 一時的なサーバー保存</li>
                   <li>• テキスト抽出 → 即座にファイル削除</li>
                   <li>• AI処理 → 結果返却後データ破棄</li>
-                  <li>• セッション終了時の完全クリア</li>
+                  <li>• プレスリリースデータの非永続化</li>
                 </ul>
               </div>
             </div>
@@ -197,15 +197,15 @@ export default function SecurityPage() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2 mb-4">
-              <Badge variant="secondary">SOC 2 Type 2</Badge>
-              <Badge variant="secondary">ISO 27001</Badge>
-              <Badge variant="secondary">GDPR準拠</Badge>
+              <Badge variant="secondary">HTTPS暗号化</Badge>
+              <Badge variant="secondary">ファイル自動削除</Badge>
+              <Badge variant="secondary">メモリ内データ管理</Badge>
               <Badge variant="secondary">個人情報保護法対応</Badge>
-              <Badge variant="secondary">TLS 1.3</Badge>
+              <Badge variant="secondary">Google Cloud準拠</Badge>
             </div>
             <p className="text-sm text-gray-600 mb-4">
-              当サービスは業界標準のセキュリティ認証を取得し、関連法規制に準拠しています。
-              定期的なセキュリティ監査とペネトレーションテストを実施し、最高水準のセキュリティを維持しています。
+              当サービスは一時的なファイル処理とメモリ内データ管理により、ユーザーデータの安全性を確保しています。
+              アップロードされたファイルは処理完了後に自動削除され、プレスリリースデータは永続化されません。
             </p>
             <div className="text-center">
               <p className="text-sm text-gray-500">
