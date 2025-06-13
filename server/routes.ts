@@ -6,34 +6,107 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import cors from "cors";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-// Configure multer for file uploads
+// Security middleware configuration
+const createRateLimit = (windowMs: number, max: number) => rateLimit({
+  windowMs,
+  max,
+  message: { error: 'Too many requests, please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Data sanitization function
+function sanitizeText(text: string): string {
+  if (!text || typeof text !== 'string') return '';
+  
+  // Remove potential XSS vectors
+  return text
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/javascript:/gi, '')
+    .replace(/on\w+\s*=/gi, '')
+    .trim()
+    .substring(0, 10000); // Limit length
+}
+
+// File cleanup function
+function cleanupFile(filePath: string) {
+  try {
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch (error) {
+    console.error('Error cleaning up file:', error);
+  }
+}
+
+// Enhanced security configuration for file uploads
 const upload = multer({
-  dest: 'uploads/',
+  storage: multer.memoryStorage(), // Store in memory only, never on disk
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit
+    files: 5, // Maximum 5 files per request
   },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
-    if (allowedTypes.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Invalid file type. Only JPEG, PNG, and PDF files are allowed.'));
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
+    
+    // Check MIME type
+    if (!allowedTypes.includes(file.mimetype)) {
+      return cb(new Error('Invalid file type. Only JPEG, PNG, and PDF files are allowed.'));
     }
+    
+    // Check file extension
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedExtensions.includes(ext)) {
+      return cb(new Error('Invalid file extension.'));
+    }
+    
+    // Sanitize filename to prevent path traversal
+    file.originalname = path.basename(file.originalname);
+    
+    cb(null, true);
   }
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Apply security middleware
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", "data:", "https:"],
+      },
+    },
+  }));
+  
+  app.use(cors({
+    origin: process.env.NODE_ENV === 'production' ? ['https://your-domain.com'] : true,
+    credentials: true,
+  }));
+
+  // Rate limiting for different endpoints
+  const generalRateLimit = createRateLimit(15 * 60 * 1000, 100); // 100 requests per 15 minutes
+  const uploadRateLimit = createRateLimit(15 * 60 * 1000, 10); // 10 uploads per 15 minutes
+  const aiRateLimit = createRateLimit(15 * 60 * 1000, 20); // 20 AI requests per 15 minutes
+
+  app.use('/api', generalRateLimit);
+
   // Press release routes
   app.get("/api/press-releases", async (req, res) => {
     try {
-      // For demo purposes, we'll return all press releases
-      // In production, this should be filtered by user
-      const pressReleases = await storage.getPressReleasesByUser(1); // Mock user ID
+      const pressReleases = await storage.getPressReleasesByUser(1);
       res.json(pressReleases);
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error fetching press releases:', errorMessage);
       res.status(500).json({ message: "Failed to fetch press releases" });
     }
   });
