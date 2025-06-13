@@ -6,98 +6,26 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import rateLimit from "express-rate-limit";
-import helmet from "helmet";
-import cors from "cors";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-// Security middleware configuration
-const createRateLimit = (windowMs: number, max: number) => rateLimit({
-  windowMs,
-  max,
-  message: { error: 'Too many requests, please try again later.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-// Data sanitization function
-function sanitizeText(text: string): string {
-  if (!text || typeof text !== 'string') return '';
-  
-  // Remove potential XSS vectors
-  return text
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/javascript:/gi, '')
-    .replace(/on\w+\s*=/gi, '')
-    .trim()
-    .substring(0, 10000); // Limit length
-}
-
-// File cleanup function
-function cleanupFile(filePath: string) {
-  try {
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
-  } catch (error) {
-    console.error('Error cleaning up file:', error);
-  }
-}
-
-// Enhanced security configuration for file uploads
+// Configure multer for file uploads
 const upload = multer({
-  storage: multer.memoryStorage(), // Store in memory only, never on disk
+  dest: 'uploads/',
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit
-    files: 5, // Maximum 5 files per request
   },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
-    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
-    
-    // Check MIME type
-    if (!allowedTypes.includes(file.mimetype)) {
-      return cb(new Error('Invalid file type. Only JPEG, PNG, and PDF files are allowed.'));
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only JPEG, PNG, and PDF files are allowed.'));
     }
-    
-    // Check file extension
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (!allowedExtensions.includes(ext)) {
-      return cb(new Error('Invalid file extension.'));
-    }
-    
-    // Sanitize filename to prevent path traversal
-    file.originalname = path.basename(file.originalname);
-    
-    cb(null, true);
   }
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Apply security middleware
-  app.use(helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        scriptSrc: ["'self'"],
-        imgSrc: ["'self'", "data:", "https:"],
-      },
-    },
-  }));
-  
-  app.use(cors({
-    origin: process.env.NODE_ENV === 'production' ? ['https://your-domain.com'] : true,
-    credentials: true,
-  }));
-
-  // Rate limiting for different endpoints
-  const generalRateLimit = createRateLimit(15 * 60 * 1000, 100); // 100 requests per 15 minutes
-  const uploadRateLimit = createRateLimit(15 * 60 * 1000, 10); // 10 uploads per 15 minutes
-  const aiRateLimit = createRateLimit(15 * 60 * 1000, 20); // 20 AI requests per 15 minutes
-
-  app.use('/api', generalRateLimit);
 
   // Press release routes
   app.get("/api/press-releases", async (req, res) => {
@@ -168,18 +96,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI content generation with security
-  app.post("/api/ai/generate-content", aiRateLimit, async (req, res) => {
+  // AI content generation
+  app.post("/api/ai/generate-content", async (req, res) => {
     try {
       const { title, company, field, currentValue } = req.body;
       
-      // Sanitize input data
-      const sanitizedTitle = sanitizeText(title);
-      const sanitizedCompany = sanitizeText(company);
-      const sanitizedField = sanitizeText(field);
-      const sanitizedCurrentValue = sanitizeText(currentValue);
-      
-      if (!sanitizedTitle || !sanitizedCompany) {
+      if (!title || !company) {
         return res.status(400).json({ message: "Title and company are required" });
       }
 
@@ -187,47 +109,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let prompt = "";
       
-      if (sanitizedField) {
+      if (field) {
         // 特定のフィールドの内容を生成
-        switch (sanitizedField) {
+        switch (field) {
           case "overview":
             prompt = `プレスリリースの概要を作成してください。
-会社名：${sanitizedCompany}
-タイトル：${sanitizedTitle}
-現在の内容：${sanitizedCurrentValue || "なし"}
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
 
 350-400文字程度で、製品・サービスの価値提案、ターゲットユーザー、主要機能・特徴を含む詳細で魅力的な概要を日本語で作成してください。読者の関心を引きつつ、具体的な情報を盛り込んでください。`;
             break;
           case "background":
             prompt = `プレスリリースの背景を作成してください。
-会社名：${sanitizedCompany}
-タイトル：${sanitizedTitle}
-現在の内容：${sanitizedCurrentValue || "なし"}
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
 
 この製品・サービスが開発された背景や市場の状況について、200-300文字程度で日本語で説明してください。`;
             break;
           case "productDetails":
             prompt = `製品・サービス詳細を作成してください。
-会社名：${sanitizedCompany}
-タイトル：${sanitizedTitle}
-現在の内容：${sanitizedCurrentValue || "なし"}
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
 
 製品・サービスの具体的な内容、技術仕様、機能、使用方法、導入効果について、280-300文字程度で日本語で詳しく説明してください。技術的な特徴や独自性も含めて具体的に記述してください。`;
             break;
           case "features":
             prompt = `特徴・強みを作成してください。
-会社名：${sanitizedCompany}
-タイトル：${sanitizedTitle}
-現在の内容：${sanitizedCurrentValue || "なし"}
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
 
 製品・サービスの主要な特徴や競合優位性について、箇条書きまたは段落形式で日本語で説明してください。`;
             break;
           default:
             prompt = `以下の項目について適切な内容を生成してください：
-項目：${sanitizedField}
-会社名：${sanitizedCompany}
-タイトル：${sanitizedTitle}
-現在の内容：${sanitizedCurrentValue || "なし"}
+項目：${field}
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue || "なし"}
 
 適切で具体的な内容を日本語で作成してください。`;
         }
@@ -235,7 +157,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // 全体のプレスリリース生成
         prompt = `あなたは日本のビジネス文書作成の専門家です。プロフェッショナルなプレスリリースを日本語で作成してください。適切な敬語と業界標準のフォーマットを使用してください。
 
-会社名「${sanitizedCompany}」のプレスリリース「${sanitizedTitle}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
+会社名「${company}」のプレスリリース「${title}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
 
 1. 見出し
 2. 概要
@@ -369,21 +291,19 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
     }
   });
 
-  // Secure PDF text extraction endpoint
-  app.post('/api/extract-pdf', uploadRateLimit, upload.single('file'), async (req, res) => {
+  // PDF text extraction endpoint
+  app.post('/api/extract-pdf', upload.single('file'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: 'No file uploaded' });
       }
 
-      // Security: Process file from memory buffer only
-      const fileBuffer = req.file.buffer;
-      const sanitizedFilename = sanitizeText(req.file.originalname);
-      
-      console.log('Processing PDF file:', sanitizedFilename);
+      const filePath = req.file.path;
+      console.log('Processing PDF file:', req.file.originalname);
 
-      // Convert buffer to base64 for AI processing
-      const base64Data = fileBuffer.toString('base64');
+      // Use Gemini Vision API to extract text from PDF
+      const fileData = fs.readFileSync(filePath);
+      const base64Data = fileData.toString('base64');
 
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
@@ -394,24 +314,23 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
             mimeType: req.file.mimetype
           }
         },
-        "このPDFファイルからテキストを抽出してください。元のテキスト内容をそのまま返してください。フォーマットや構造は保持せず、純粋なテキストのみを返してください。"
+        "このPDFファイルからテキストを抽出してください。元のテキスト内容をそのまま返してください。"
       ]);
 
       const extractedText = result.response.text();
       
-      // Security: Clear sensitive data from memory
-      req.file.buffer = Buffer.alloc(0);
+      // Clean up uploaded file
+      fs.unlinkSync(filePath);
 
       console.log('PDF text extraction completed');
-      res.json({ text: sanitizeText(extractedText) });
+      res.json({ text: extractedText });
 
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error('PDF extraction error:', errorMessage);
+      console.error('PDF extraction error:', error);
       
-      // Security: Clear any remaining data from memory
-      if (req.file && req.file.buffer) {
-        req.file.buffer = Buffer.alloc(0);
+      // Clean up file if it exists
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
       }
       
       res.status(500).json({ error: 'Failed to extract text from PDF' });
