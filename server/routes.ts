@@ -120,7 +120,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       res.status(201).json(pressRelease);
     } catch (error) {
-      res.status(400).json({ message: "Invalid press release data", error: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error creating press release:', errorMessage);
+      res.status(400).json({ message: "Invalid press release data", error: errorMessage });
     }
   });
 
@@ -147,7 +149,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json(pressRelease);
     } catch (error) {
-      res.status(400).json({ message: "Invalid press release data", error: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error updating press release:', errorMessage);
+      res.status(400).json({ message: "Invalid press release data", error: errorMessage });
     }
   });
 
@@ -164,12 +168,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI content generation
-  app.post("/api/ai/generate-content", async (req, res) => {
+  // AI content generation with security
+  app.post("/api/ai/generate-content", aiRateLimit, async (req, res) => {
     try {
       const { title, company, field, currentValue } = req.body;
       
-      if (!title || !company) {
+      // Sanitize input data
+      const sanitizedTitle = sanitizeText(title);
+      const sanitizedCompany = sanitizeText(company);
+      const sanitizedField = sanitizeText(field);
+      const sanitizedCurrentValue = sanitizeText(currentValue);
+      
+      if (!sanitizedTitle || !sanitizedCompany) {
         return res.status(400).json({ message: "Title and company are required" });
       }
 
@@ -177,47 +187,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let prompt = "";
       
-      if (field) {
+      if (sanitizedField) {
         // 特定のフィールドの内容を生成
-        switch (field) {
+        switch (sanitizedField) {
           case "overview":
             prompt = `プレスリリースの概要を作成してください。
-会社名：${company}
-タイトル：${title}
-現在の内容：${currentValue || "なし"}
+会社名：${sanitizedCompany}
+タイトル：${sanitizedTitle}
+現在の内容：${sanitizedCurrentValue || "なし"}
 
 350-400文字程度で、製品・サービスの価値提案、ターゲットユーザー、主要機能・特徴を含む詳細で魅力的な概要を日本語で作成してください。読者の関心を引きつつ、具体的な情報を盛り込んでください。`;
             break;
           case "background":
             prompt = `プレスリリースの背景を作成してください。
-会社名：${company}
-タイトル：${title}
-現在の内容：${currentValue || "なし"}
+会社名：${sanitizedCompany}
+タイトル：${sanitizedTitle}
+現在の内容：${sanitizedCurrentValue || "なし"}
 
 この製品・サービスが開発された背景や市場の状況について、200-300文字程度で日本語で説明してください。`;
             break;
           case "productDetails":
             prompt = `製品・サービス詳細を作成してください。
-会社名：${company}
-タイトル：${title}
-現在の内容：${currentValue || "なし"}
+会社名：${sanitizedCompany}
+タイトル：${sanitizedTitle}
+現在の内容：${sanitizedCurrentValue || "なし"}
 
 製品・サービスの具体的な内容、技術仕様、機能、使用方法、導入効果について、280-300文字程度で日本語で詳しく説明してください。技術的な特徴や独自性も含めて具体的に記述してください。`;
             break;
           case "features":
             prompt = `特徴・強みを作成してください。
-会社名：${company}
-タイトル：${title}
-現在の内容：${currentValue || "なし"}
+会社名：${sanitizedCompany}
+タイトル：${sanitizedTitle}
+現在の内容：${sanitizedCurrentValue || "なし"}
 
 製品・サービスの主要な特徴や競合優位性について、箇条書きまたは段落形式で日本語で説明してください。`;
             break;
           default:
             prompt = `以下の項目について適切な内容を生成してください：
-項目：${field}
-会社名：${company}
-タイトル：${title}
-現在の内容：${currentValue || "なし"}
+項目：${sanitizedField}
+会社名：${sanitizedCompany}
+タイトル：${sanitizedTitle}
+現在の内容：${sanitizedCurrentValue || "なし"}
 
 適切で具体的な内容を日本語で作成してください。`;
         }
@@ -225,7 +235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // 全体のプレスリリース生成
         prompt = `あなたは日本のビジネス文書作成の専門家です。プロフェッショナルなプレスリリースを日本語で作成してください。適切な敬語と業界標準のフォーマットを使用してください。
 
-会社名「${company}」のプレスリリース「${title}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
+会社名「${sanitizedCompany}」のプレスリリース「${sanitizedTitle}」について、詳細で魅力的な内容を生成してください。以下の構成で作成してください：
 
 1. 見出し
 2. 概要
