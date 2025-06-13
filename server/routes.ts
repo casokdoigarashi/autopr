@@ -350,7 +350,9 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
 
       res.json({ files: fileData });
     } catch (error) {
-      res.status(500).json({ message: "File upload failed", error: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('File upload failed:', errorMessage);
+      res.status(500).json({ message: "File upload failed", error: errorMessage });
     }
   });
 
@@ -361,23 +363,27 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
       const message = await storage.createContactMessage(validatedData);
       res.status(201).json({ message: "お問い合わせを受け付けました。ありがとうございます。" });
     } catch (error) {
-      res.status(400).json({ message: "Invalid contact data", error: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Contact form error:', errorMessage);
+      res.status(400).json({ message: "Invalid contact data", error: errorMessage });
     }
   });
 
-  // PDF text extraction endpoint
-  app.post('/api/extract-pdf', upload.single('file'), async (req, res) => {
+  // Secure PDF text extraction endpoint
+  app.post('/api/extract-pdf', uploadRateLimit, upload.single('file'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: 'No file uploaded' });
       }
 
-      const filePath = req.file.path;
-      console.log('Processing PDF file:', req.file.originalname);
+      // Security: Process file from memory buffer only
+      const fileBuffer = req.file.buffer;
+      const sanitizedFilename = sanitizeText(req.file.originalname);
+      
+      console.log('Processing PDF file:', sanitizedFilename);
 
-      // Use Gemini Vision API to extract text from PDF
-      const fileData = fs.readFileSync(filePath);
-      const base64Data = fileData.toString('base64');
+      // Convert buffer to base64 for AI processing
+      const base64Data = fileBuffer.toString('base64');
 
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
@@ -388,23 +394,24 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
             mimeType: req.file.mimetype
           }
         },
-        "このPDFファイルからテキストを抽出してください。元のテキスト内容をそのまま返してください。"
+        "このPDFファイルからテキストを抽出してください。元のテキスト内容をそのまま返してください。フォーマットや構造は保持せず、純粋なテキストのみを返してください。"
       ]);
 
       const extractedText = result.response.text();
       
-      // Clean up uploaded file
-      fs.unlinkSync(filePath);
+      // Security: Clear sensitive data from memory
+      req.file.buffer = Buffer.alloc(0);
 
       console.log('PDF text extraction completed');
-      res.json({ text: extractedText });
+      res.json({ text: sanitizeText(extractedText) });
 
     } catch (error) {
-      console.error('PDF extraction error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('PDF extraction error:', errorMessage);
       
-      // Clean up file if it exists
-      if (req.file && fs.existsSync(req.file.path)) {
-        fs.unlinkSync(req.file.path);
+      // Security: Clear any remaining data from memory
+      if (req.file && req.file.buffer) {
+        req.file.buffer = Buffer.alloc(0);
       }
       
       res.status(500).json({ error: 'Failed to extract text from PDF' });
