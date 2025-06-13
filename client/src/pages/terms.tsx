@@ -5,18 +5,38 @@ export default function TermsPage() {
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-4xl mx-auto px-4">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">利用規約</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">利用規約・免責事項</h1>
           <p className="text-lg text-gray-600">
-            ジドリリサービスご利用に関する利用規約
+            ジドリリサービスご利用に関する利用規約と免責事項
           </p>
         </div>
 
         <Card>
           <CardContent className="p-8 space-y-8">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">第1条（適用）</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">第1条（サービス概要）</h2>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                当サービスは、ユーザーの入力情報をもとに、AIを用いてプレスリリース文書を自動生成するツールです。本規約は、本サービスをご利用いただくすべての方に適用されます。
+              </p>
               <p className="text-gray-700 leading-relaxed">
                 この利用規約（以下「本規約」といいます。）は、株式会社カソクド（以下「当社」といいます。）が提供するプレスリリース作成支援サービス「ジドリリ」（以下「本サービス」といいます。）の利用条件を定めるものです。登録ユーザーの皆さま（以下「ユーザー」といいます。）には、本規約に従って、本サービスをご利用いただきます。
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">第1条の2（AI生成コンテンツについて）</h2>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                本サービスで生成される文章は、OpenAI社のAPIを使用した人工知能によって自動生成されています。そのため、事実に基づかない情報や不適切な表現が含まれる可能性があります。
+              </p>
+              <p className="text-gray-700 leading-relaxed">
+                本サービスを通じて生成された内容の使用については、すべて利用者の責任において行ってください。生成された情報の正確性や合法性について、当社は一切保証いたしません。
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">第1条の3（入力データの取り扱い）</h2>
+              <p className="text-gray-700 leading-relaxed">
+                ユーザーが本サービスに入力した内容は、AI生成処理のために外部のAI API（OpenAI）に送信される場合があります。機密情報の入力はお控えください。当社は、入力されたデータの機密性について保証するものではありません。
               </p>
             </div>
 
@@ -109,8 +129,14 @@ export default function TermsPage() {
               <p className="text-gray-700 leading-relaxed mb-4">
                 1. 当社は、本サービスに事実上または法律上の瑕疵（安全性、信頼性、正確性、完全性、有効性、特定の目的への適合性、セキュリティなどに関する欠陥、エラーやバグ、権利侵害などを含みます。）がないことを明示的にも黙示的にも保証しておりません。
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-gray-700 leading-relaxed mb-4">
                 2. 当社は、本サービスに起因してユーザーに生じたあらゆる損害について一切の責任を負いません。ただし、本サービスに関する当社とユーザーとの間の契約（本規約を含みます。）が消費者契約法に定める消費者契約となる場合、この免責規定は適用されません。
+              </p>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                3. 本サービスの利用によって生じた直接的・間接的な損害に対し、当社は一切の責任を負いません。サービスの内容は予告なく変更・終了する場合があります。
+              </p>
+              <p className="text-gray-700 leading-relaxed">
+                4. AI生成コンテンツの精度、適切性、法的妥当性について、当社は一切の保証を行わず、これらに起因する損害について責任を負いません。
               </p>
             </div>
 
@@ -132,6 +158,13 @@ export default function TermsPage() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">第11条（準拠法・裁判管轄）</h2>
               <p className="text-gray-700 leading-relaxed">
                 本規約の解釈にあたっては、日本法を準拠法とします。本サービスに関して紛争が生じた場合には、東京地方裁判所を専属的合意管轄とします。
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">第12条（お問い合わせ）</h2>
+              <p className="text-gray-700 leading-relaxed">
+                本サービスに関するお問い合わせは、info@a-ms2.com までお願いいたします。
               </p>
             </div>
 
