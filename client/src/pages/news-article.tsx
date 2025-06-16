@@ -81,13 +81,14 @@ export default function NewsArticlePage() {
           </header>
 
           <div className="prose prose-lg max-w-none">
-            {article.content ? article.content.split('\n').map((paragraph, index) => (
-              <p key={index} className="mb-4 text-gray-700 leading-relaxed">
-                {paragraph}
-              </p>
-            )) : (
-              <p className="text-gray-700">記事の内容が見つかりません。</p>
-            )}
+            {article.content && typeof article.content === 'string' ? 
+              article.content.split('\n').map((paragraph, index) => (
+                <p key={index} className="mb-4 text-gray-700 leading-relaxed">
+                  {paragraph}
+                </p>
+              )) : (
+                <p className="text-gray-700">記事の内容が見つかりません。</p>
+              )}
           </div>
         </article>
       </div>

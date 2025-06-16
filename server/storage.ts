@@ -77,8 +77,29 @@ export class MemStorage implements IStorage {
     const id = this.currentPressReleaseId++;
     const now = new Date();
     const pressRelease: PressRelease = {
-      ...insertPressRelease,
       id,
+      userId: insertPressRelease.userId ?? null,
+      title: insertPressRelease.title,
+      subtitle: insertPressRelease.subtitle ?? null,
+      company: insertPressRelease.company,
+      companyAddress: insertPressRelease.companyAddress ?? null,
+      website: insertPressRelease.website ?? null,
+      releaseDate: insertPressRelease.releaseDate ?? null,
+      summary: insertPressRelease.summary ?? null,
+      overview: insertPressRelease.overview ?? null,
+      targetMarket: insertPressRelease.targetMarket ?? null,
+      feature1: insertPressRelease.feature1 ?? null,
+      feature2: insertPressRelease.feature2 ?? null,
+      feature3: insertPressRelease.feature3 ?? null,
+      productOverview: insertPressRelease.productOverview ?? null,
+      brandDescription: insertPressRelease.brandDescription ?? null,
+      companyDescription: insertPressRelease.companyDescription ?? null,
+      contactPerson: insertPressRelease.contactPerson ?? null,
+      contactAddress: insertPressRelease.contactAddress ?? null,
+      contactPhone: insertPressRelease.contactPhone ?? null,
+      contactEmail: insertPressRelease.contactEmail ?? null,
+      logo: insertPressRelease.logo ?? null,
+      images: insertPressRelease.images ?? null,
       createdAt: now,
       updatedAt: now,
     };
@@ -106,8 +127,14 @@ export class MemStorage implements IStorage {
   async createContactMessage(insertMessage: InsertContactMessage): Promise<ContactMessage> {
     const id = this.currentContactMessageId++;
     const message: ContactMessage = {
-      ...insertMessage,
       id,
+      name: insertMessage.name,
+      email: insertMessage.email,
+      company: insertMessage.company ?? null,
+      phone: insertMessage.phone ?? null,
+      subject: insertMessage.subject,
+      message: insertMessage.message,
+      inquiryType: insertMessage.inquiryType ?? null,
       createdAt: new Date(),
     };
     this.contactMessages.set(id, message);

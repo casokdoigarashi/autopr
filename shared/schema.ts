@@ -44,8 +44,11 @@ export const contactMessages = pgTable("contact_messages", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull(),
+  company: text("company"),
+  phone: text("phone"),
   subject: text("subject").notNull(),
   message: text("message").notNull(),
+  inquiryType: text("inquiry_type"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
