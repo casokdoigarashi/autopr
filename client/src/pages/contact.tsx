@@ -96,7 +96,7 @@ export default function ContactPage() {
             <Card className="arigato-card border-none">
               <CardHeader>
                 <CardTitle className="flex items-center text-stone-800">
-                  <Mail className="w-5 h-5 mr-2 text-red-500" />
+                  <Mail className="w-5 h-5 mr-2 text-blue-700" />
                   株式会社カソクド
                 </CardTitle>
                 <CardDescription className="text-stone-600">
@@ -105,7 +105,7 @@ export default function ContactPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-start space-x-3">
-                  <MapPin className="w-5 h-5 text-red-500 mt-1" />
+                  <MapPin className="w-5 h-5 text-blue-700 mt-1" />
                   <div>
                     <p className="font-medium text-stone-800">所在地</p>
                     <p className="text-sm text-stone-600">
@@ -117,7 +117,7 @@ export default function ContactPage() {
                 </div>
                 
                 <div className="flex items-center space-x-3">
-                  <Phone className="w-5 h-5 text-red-500" />
+                  <Phone className="w-5 h-5 text-blue-700" />
                   <div>
                     <p className="font-medium text-stone-800">電話番号</p>
                     <p className="text-sm text-stone-600">03-3528-9716</p>
@@ -125,7 +125,7 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  <Mail className="w-5 h-5 text-red-500" />
+                  <Mail className="w-5 h-5 text-blue-700" />
                   <div>
                     <p className="font-medium text-stone-800">メールアドレス</p>
                     <p className="text-sm text-stone-600">info@a-ms2.com</p>
@@ -268,7 +268,7 @@ export default function ContactPage() {
                     </Button>
                   </div>
 
-                  <div className="text-sm text-stone-600 bg-stone-50 p-4 rounded-xl border border-stone-200">
+                  <div className="text-sm text-stone-600 bg-blue-50 p-4 rounded-xl border border-blue-200">
                     <p className="font-medium mb-2 text-stone-800">個人情報の取り扱いについて</p>
                     <p>
                       ご入力いただいた個人情報は、お問い合わせの回答のみに使用し、

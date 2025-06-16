@@ -110,24 +110,24 @@
   }
   
   .upload-zone:hover, .upload-zone.dragover {
-    @apply border-red-300;
-    background-color: rgba(229, 62, 62, 0.03);
+    @apply border-blue-300;
+    background-color: rgba(59, 130, 246, 0.03);
   }
 
   .arigato-gradient {
-    background: linear-gradient(135deg, #fefcf8 0%, #f7f3ed 100%);
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   }
 
   .arigato-card {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(240, 237, 230, 0.8);
+    border: 1px solid rgba(219, 234, 254, 0.8);
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
   }
 
   .arigato-button {
-    background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+    background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
     border-radius: 12px;
     font-weight: 500;
     letter-spacing: 0.025em;
@@ -136,7 +136,7 @@
 
   .arigato-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(229, 62, 62, 0.3);
+    box-shadow: 0 10px 25px rgba(30, 64, 175, 0.3);
   }
 }
 

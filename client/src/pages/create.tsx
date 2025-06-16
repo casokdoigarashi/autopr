@@ -1085,7 +1085,7 @@ export default function CreatePage() {
             <Card className="arigato-card border-none">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-stone-800">
-                  <Type className="w-5 h-5 text-red-500" />
+                  <Type className="w-5 h-5 text-blue-700" />
                   1. カテゴリ選択
                 </CardTitle>
               </CardHeader>
@@ -1111,12 +1111,12 @@ export default function CreatePage() {
                       </SelectContent>
                     </Select>
                     {formData.category && (
-                      <div className="mt-3 p-4 bg-red-50 border border-red-200 rounded-xl">
-                        <div className="text-sm text-red-800 font-medium mb-2">
+                      <div className="mt-3 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                        <div className="text-sm text-blue-800 font-medium mb-2">
                           <Sparkles className="w-4 h-4 inline mr-1" />
                           {formData.category}用のフィールドが表示されます
                         </div>
-                        <div className="text-xs text-red-600">
+                        <div className="text-xs text-blue-600">
                           選択したカテゴリに応じて、必要な入力項目が自動的に調整されます。
                         </div>
                       </div>
@@ -1131,7 +1131,7 @@ export default function CreatePage() {
                 <Card className="arigato-card border-none">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-stone-800">
-                      <FileUp className="w-5 h-5 text-red-500" />
+                      <FileUp className="w-5 h-5 text-blue-700" />
                       2. 資料アップロード（自動入力）
                     </CardTitle>
                   </CardHeader>

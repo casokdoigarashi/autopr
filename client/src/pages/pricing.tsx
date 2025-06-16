@@ -65,7 +65,7 @@ export default function PricingPage() {
           {plans.map((plan, index) => (
             <Card 
               key={index} 
-              className={`relative arigato-card border-none ${plan.popular ? 'ring-2 ring-red-400 shadow-lg scale-105' : ''}`}
+              className={`relative arigato-card border-none ${plan.popular ? 'ring-2 ring-blue-400 shadow-lg scale-105' : ''}`}
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
