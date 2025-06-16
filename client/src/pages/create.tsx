@@ -1194,7 +1194,7 @@ export default function CreatePage() {
                             <div className="space-y-2">
                               <Textarea
                                 id={fieldName}
-                                placeholder={`${fieldLabels[fieldName]}を入力してください`}
+                                placeholder={`${getFieldLabel(fieldName, formData.category)}を入力してください`}
                                 value={formData[fieldName as keyof FormData] as string}
                                 onChange={(e) => handleInputChange(fieldName as keyof FormData, e.target.value)}
                                 rows={3}
@@ -1223,7 +1223,7 @@ export default function CreatePage() {
                           ) : (
                             <Input
                               id={fieldName}
-                              placeholder={`${fieldLabels[fieldName]}を入力してください`}
+                              placeholder={`${getFieldLabel(fieldName, formData.category)}を入力してください`}
                               value={formData[fieldName as keyof FormData] as string}
                               onChange={(e) => handleInputChange(fieldName as keyof FormData, e.target.value)}
                             />
