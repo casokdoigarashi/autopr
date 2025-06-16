@@ -1096,36 +1096,82 @@ export default function CreatePage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>基本情報</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="category">カテゴリ</Label>
-                    <Select value={formData.category} onValueChange={handleCategoryChange}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="カテゴリを選択" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="新製品">新製品</SelectItem>
-                        <SelectItem value="新サービス">新サービス</SelectItem>
-                        <SelectItem value="業務提携">業務提携</SelectItem>
-                        <SelectItem value="人事">人事</SelectItem>
-                        <SelectItem value="決算">決算</SelectItem>
-                        <SelectItem value="イベント・キャンペーン">イベント・キャンペーン</SelectItem>
-                        <SelectItem value="調査・レポート">調査・レポート</SelectItem>
-                        <SelectItem value="その他">その他</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {formData.category && (
-                      <div className="mt-2 text-xs text-blue-600 bg-blue-50 p-2 rounded">
-                        <Sparkles className="w-3 h-3 inline mr-1" />
-                        {formData.category}に応じた内容で概要・詳細項目を自動設定
-                      </div>
-                    )}
-                  </div>
+                {/* カテゴリ別動的フィールド表示 */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Type className="w-5 h-5" />
+                      3. {formData.category}向け入力項目
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {getCurrentCategoryFields().map((fieldName) => (
+                        <div key={fieldName} className="col-span-1">
+                          <Label htmlFor={fieldName}>
+                            {fieldLabels[fieldName]}
+                            {fieldName === 'overview' || fieldName === 'productDetails' ? (
+                              <span className="text-red-500"> *</span>
+                            ) : null}
+                          </Label>
+                          {fieldName.includes('Date') ? (
+                            <Input
+                              id={fieldName}
+                              type="date"
+                              value={formData[fieldName as keyof FormData] as string}
+                              onChange={(e) => handleInputChange(fieldName as keyof FormData, e.target.value)}
+                            />
+                          ) : fieldName === 'overview' || fieldName === 'productDetails' || fieldName === 'background' || fieldName === 'features' ? (
+                            <div className="space-y-2">
+                              <Textarea
+                                id={fieldName}
+                                placeholder={`${fieldLabels[fieldName]}を入力してください`}
+                                value={formData[fieldName as keyof FormData] as string}
+                                onChange={(e) => handleInputChange(fieldName as keyof FormData, e.target.value)}
+                                rows={3}
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => generateFieldContent(fieldName)}
+                                disabled={!formData.title || !formData.company || generatingField === fieldName}
+                                className="w-full"
+                              >
+                                {generatingField === fieldName ? (
+                                  <>
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    AI生成中...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Sparkles className="w-4 h-4 mr-2" />
+                                    AIで自動生成
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          ) : (
+                            <Input
+                              id={fieldName}
+                              placeholder={`${fieldLabels[fieldName]}を入力してください`}
+                              value={formData[fieldName as keyof FormData] as string}
+                              onChange={(e) => handleInputChange(fieldName as keyof FormData, e.target.value)}
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* 基本情報 */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>4. 基本情報</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="releaseDate">
                       発表日 <span className="text-red-500">*</span>
