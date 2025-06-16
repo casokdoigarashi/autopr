@@ -191,19 +191,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
-      const prompt = `あなたは世界一の編集・ライターです。情緒的でわかりやすくキャッチーで、ウェブやSNSで拡散されやすいタイトルや文章を書いてください。文字数の上限があるので、その上限以内、なるべく多くの文字数でまとめてください。
+      const prompt = `あなたは世界一の編集・ライターです。情緒的でわかりやすくキャッチーで、ウェブやSNSで拡散されやすいタイトルや文章を書いてください。
 
 以下の文書を分析し、プレスリリース作成に必要な情報を抽出してください。
-参考フォーマットに従った構造で情報を整理し、JSONフォーマットで回答してください。
 
 文書内容：
 ${content}
 
 以下のフィールドに該当する情報を抽出してください：
 {
-  "category": "製品・サービスの種別（新製品・新サービス、業務提携・協業など）",
-  "title": "見出し（60文字程度のメインタイトル、感情的でキャッチー）",
-  "subtitle": "サブタイトル（100文字程度の補足説明、感情的でキャッチー）",
+  "category": "製品・サービスの種別",
+  "title": "見出し（60文字程度のメインタイトル）",
+  "subtitle": "サブタイトル（100文字程度の補足説明）",
   "company": "会社名",
   "department": "部署名",
   "representative": "代表者名",
@@ -211,16 +210,16 @@ ${content}
   "website": "ウェブサイトURL",
   "releaseDate": "リリース日（YYYY-MM-DD形式）",
   "productServiceName": "製品・サービス名",
-  "overview": "summary（350-400文字程度の詳細な要約、情緒的でキャッチーな表現）",
-  "background": "全体概要（200-300文字程度の詳細説明、情緒的でキャッチーな表現）",
-  "targetUser": "ターゲット・市場について（150文字程度、情緒的でキャッチーな表現）",
-  "features": "特徴について3つ（それぞれ100文字程度、配列形式、情緒的でキャッチーな表現）",
-  "productDetails": "製品概要（280-300文字程度の詳細な説明、情緒的でキャッチーな表現）",
+  "overview": "summary（350-400文字程度の詳細な要約）",
+  "background": "全体概要（200-300文字程度の詳細説明）",
+  "targetUser": "ターゲット・市場について（150文字程度）",
+  "features": "特徴について3つ（配列形式）",
+  "productDetails": "製品概要（280-300文字程度の詳細な説明）",
   "specifications": "仕様・スペック",
   "pricing": "価格設定",
   "salesChannel": "販売チャネル",
-  "companyOverview": "会社概要（200文字程度、情緒的でキャッチーな表現）",
-  "businessDescription": "ブランド説明（200文字程度、情緒的でキャッチーな表現）",
+  "companyOverview": "会社概要（200文字程度）",
+  "businessDescription": "ブランド説明（200文字程度）",
   "contactPerson": "お問い合わせ担当者",
   "contactDepartment": "お問い合わせ部署",
   "contactPhone": "お問い合わせ電話番号",
@@ -229,23 +228,71 @@ ${content}
 }
 
 該当する情報がない場合は空文字""にしてください。
-特徴については配列形式で3つの要素を含めてください：["特徴1", "特徴2", "特徴3"]
-文章は情緒的で、読者の感情に訴える表現を使い、SNSで拡散されやすいキャッチーな内容にしてください。
-JSONフォーマットのみで回答し、他の文章は含めないでください。`;
+特徴については必ず配列形式で3つの要素を含めてください。
+有効なJSONフォーマットでのみ回答してください。`;
 
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const extractedData = response.text();
       
+      let cleanedData = "";
       try {
         // JSONパースを試行
-        const cleanedData = extractedData.replace(/```json|```/g, '').trim();
+        cleanedData = extractedData.replace(/```json|```/g, '').trim();
+        
+        // 末尾のカンマを削除
+        cleanedData = cleanedData.replace(/,(\s*[}\]])/g, '$1');
+        
+        // 配列内の末尾カンマを削除
+        cleanedData = cleanedData.replace(/,(\s*\])/g, '$1');
+        
+        // オブジェクト内の末尾カンマを削除
+        cleanedData = cleanedData.replace(/,(\s*\})/g, '$1');
+        
+        console.log("Cleaned JSON data:", cleanedData);
+        
         const parsedData = JSON.parse(cleanedData);
         res.json({ extractedData: parsedData });
       } catch (parseError) {
-        // JSONパースに失敗した場合はエラーを返す
+        // JSONパースに失敗した場合は詳細なエラーログを出力
         console.error("JSON parse error:", parseError);
-        res.status(500).json({ message: "Failed to parse extracted data" });
+        console.error("Original data:", extractedData);
+        console.error("Cleaned data attempt:", cleanedData);
+        
+        // 基本的なフォールバック構造を返す
+        const fallbackData = {
+          category: "",
+          title: "",
+          subtitle: "", 
+          company: "",
+          department: "",
+          representative: "",
+          companyAddress: "",
+          website: "",
+          releaseDate: "",
+          productServiceName: "",
+          overview: "",
+          background: "",
+          targetUser: "",
+          features: ["", "", ""],
+          productDetails: "",
+          specifications: "",
+          pricing: "",
+          salesChannel: "",
+          companyOverview: "",
+          businessDescription: "",
+          contactPerson: "",
+          contactDepartment: "",
+          contactPhone: "",
+          contactEmail: "",
+          contactAddress: ""
+        };
+        
+        res.json({ 
+          extractedData: fallbackData,
+          warning: "JSON parsing failed, returning empty template. Please fill manually.",
+          originalError: (parseError as Error).message
+        });
       }
     } catch (error) {
       console.error("Document analysis error:", error);
