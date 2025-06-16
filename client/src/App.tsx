@@ -14,6 +14,9 @@ import ContactPage from "@/pages/contact";
 import TermsPage from "@/pages/terms";
 import PrivacyPage from "@/pages/privacy";
 import SecurityPage from "@/pages/security";
+import NewsPage from "@/pages/news";
+import NewsArticlePage from "@/pages/news-article";
+import AdminNewsPage from "@/pages/admin-news";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,6 +31,9 @@ function Router() {
       <Route path="/terms" component={TermsPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/security" component={SecurityPage} />
+      <Route path="/news" component={NewsPage} />
+      <Route path="/news/:slug" component={NewsArticlePage} />
+      <Route path="/admin/news" component={AdminNewsPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPressReleaseSchema, insertContactMessageSchema } from "@shared/schema";
+import { insertPressReleaseSchema, insertContactMessageSchema, insertNewsArticleSchema } from "@shared/schema";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import multer from "multer";
 import path from "path";
@@ -288,6 +288,94 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('Contact form error:', errorMessage);
       res.status(400).json({ message: "Invalid contact data", error: errorMessage });
+    }
+  });
+
+  // News article routes
+  app.get("/api/news", async (req, res) => {
+    try {
+      const articles = await storage.getPublishedNewsArticles();
+      res.json(articles);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error fetching news articles:', errorMessage);
+      res.status(500).json({ message: "Failed to fetch news articles" });
+    }
+  });
+
+  app.get("/api/news/:slug", async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const article = await storage.getNewsArticleBySlug(slug);
+      
+      if (!article || article.status !== 'published') {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      res.json(article);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error fetching news article:', errorMessage);
+      res.status(500).json({ message: "Failed to fetch news article" });
+    }
+  });
+
+  // Admin news routes
+  app.get("/api/admin/news", async (req, res) => {
+    try {
+      const articles = await storage.getNewsArticles();
+      res.json(articles);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error fetching admin news articles:', errorMessage);
+      res.status(500).json({ message: "Failed to fetch news articles" });
+    }
+  });
+
+  app.post("/api/admin/news", async (req, res) => {
+    try {
+      const validatedData = insertNewsArticleSchema.parse(req.body);
+      const article = await storage.createNewsArticle(validatedData);
+      res.status(201).json(article);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error creating news article:', errorMessage);
+      res.status(400).json({ message: "Invalid news article data", error: errorMessage });
+    }
+  });
+
+  app.put("/api/admin/news/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertNewsArticleSchema.partial().parse(req.body);
+      const article = await storage.updateNewsArticle(id, validatedData);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      res.json(article);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error updating news article:', errorMessage);
+      res.status(400).json({ message: "Invalid news article data", error: errorMessage });
+    }
+  });
+
+  app.delete("/api/admin/news/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteNewsArticle(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      res.json({ message: "Article deleted successfully" });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error deleting news article:', errorMessage);
+      res.status(500).json({ message: "Failed to delete news article" });
     }
   });
 
