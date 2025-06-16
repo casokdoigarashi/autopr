@@ -45,27 +45,27 @@ const stats = [
 
 export default function HomePage() {
   return (
-    <div className="fade-in">
+    <div className="fade-in arigato-gradient min-h-screen">
       {/* Hero Section */}
-      <section className="py-20 px-4">
+      <section className="py-24 px-4">
         <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-4xl md:text-6xl font-black text-gray-900 mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold text-stone-800 mb-6 leading-tight">
             プレスリリースを
-            <span className="text-blue-600">簡単に作成</span>
+            <span className="text-red-500 block mt-2">簡単に作成</span>
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl text-stone-600 mb-12 max-w-3xl mx-auto leading-relaxed">
             AIを活用した次世代のプレスリリース作成プラットフォーム。
             わずか数分で魅力的なプレスリリースが完成します。
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-6 justify-center">
             <Link href="/create">
-              <Button size="lg" className="px-8 py-4 text-lg">
-                <Rocket className="w-5 h-5 mr-2" />
+              <Button className="arigato-button px-12 py-4 text-lg text-white shadow-lg">
+                <Rocket className="w-5 h-5 mr-3" />
                 無料で始める
               </Button>
             </Link>
-            <Button variant="outline" size="lg" className="px-8 py-4 text-lg">
-              <Play className="w-5 h-5 mr-2" />
+            <Button variant="outline" size="lg" className="px-12 py-4 text-lg border-2 border-stone-300 text-stone-700 hover:bg-stone-50 rounded-xl">
+              <Play className="w-5 h-5 mr-3" />
               デモを見る
             </Button>
           </div>
@@ -73,22 +73,22 @@ export default function HomePage() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-4 bg-white">
+      <section className="py-24 px-4 bg-white/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-16">
+          <h2 className="text-3xl font-bold text-center text-stone-800 mb-16">
             なぜジドリリが選ばれるのか
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
             {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
-                <Card key={index} className="hover:shadow-lg transition-shadow">
+                <Card key={index} className="arigato-card hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
                   <CardContent className="p-8">
-                    <div className="text-3xl text-blue-600 mb-4">
-                      <Icon className="w-8 h-8" />
+                    <div className="text-3xl text-red-500 mb-6">
+                      <Icon className="w-10 h-10" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
-                    <p className="text-gray-600">{feature.description}</p>
+                    <h3 className="text-xl font-bold text-stone-800 mb-4">{feature.title}</h3>
+                    <p className="text-stone-600 leading-relaxed">{feature.description}</p>
                   </CardContent>
                 </Card>
               );
@@ -98,14 +98,14 @@ export default function HomePage() {
       </section>
 
       {/* Statistics Section */}
-      <section className="py-20 px-4">
+      <section className="py-24 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-4 gap-8 text-center">
             {stats.map((stat, index) => (
-              <Card key={index}>
+              <Card key={index} className="arigato-card border-none">
                 <CardContent className="p-8">
-                  <div className="text-4xl font-black text-blue-600 mb-2">{stat.number}</div>
-                  <div className="text-gray-600">{stat.label}</div>
+                  <div className="text-4xl font-bold text-red-500 mb-3">{stat.number}</div>
+                  <div className="text-stone-600 font-medium">{stat.label}</div>
                 </CardContent>
               </Card>
             ))}

@@ -19,26 +19,26 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="bg-white border-b border-gray-200 fixed w-full top-0 z-50 card-shadow">
+    <nav className="bg-white/95 backdrop-blur-md border-b border-stone-200 fixed w-full top-0 z-50 arigato-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
+        <div className="flex justify-between h-18">
           <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center">
               <Link href="/">
-                <h1 className="text-2xl font-black text-blue-600 cursor-pointer">ジドリリ</h1>
+                <h1 className="text-2xl font-bold text-red-500 cursor-pointer tracking-wide">ジドリリ</h1>
               </Link>
             </div>
-            <div className="hidden md:ml-8 md:flex md:space-x-8">
+            <div className="hidden md:ml-12 md:flex md:space-x-6">
               {NAV_LINKS.map((link) => {
                 const Icon = link.icon;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                    className={`inline-flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                       location === link.href
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                        ? 'text-red-500 bg-red-50 border border-red-100'
+                        : 'text-stone-700 hover:text-red-500 hover:bg-stone-50'
                     }`}
                   >
                     <Icon className="w-4 h-4 mr-2" />
@@ -49,8 +49,8 @@ export default function Navigation() {
             </div>
           </div>
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="outline">ログイン</Button>
-            <Button>無料で始める</Button>
+            <Button variant="outline" className="rounded-xl border-stone-300 text-stone-700 hover:bg-stone-50">ログイン</Button>
+            <Button className="arigato-button text-white">無料で始める</Button>
           </div>
           <div className="md:hidden flex items-center">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -68,10 +68,10 @@ export default function Navigation() {
                         key={link.href}
                         href={link.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center px-3 py-2 text-base font-medium rounded-md ${
+                        className={`flex items-center px-4 py-3 text-base font-medium rounded-xl ${
                           location === link.href
-                            ? 'text-blue-600 bg-blue-50'
-                            : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                            ? 'text-red-500 bg-red-50 border border-red-100'
+                            : 'text-stone-700 hover:text-red-500 hover:bg-stone-50'
                         }`}
                       >
                         <Icon className="w-5 h-5 mr-3" />

@@ -6,30 +6,33 @@
 
 :root {
   --background: 0 0% 100%;
-  --foreground: 220 14% 12%; /* #1f2937 */
-  --muted: 210 7% 96%; /* #f4f4f0 warm gray */
-  --muted-foreground: 215 14% 34%; /* #6b7280 */
+  --foreground: 210 12% 15%; /* #2d3748 */
+  --muted: 45 25% 97%; /* #fefcf8 warm cream */
+  --muted-foreground: 210 8% 45%; /* #718096 */
   --popover: 0 0% 100%;
-  --popover-foreground: 220 14% 12%;
+  --popover-foreground: 210 12% 15%;
   --card: 0 0% 100%;
-  --card-foreground: 220 14% 12%;
-  --border: 220 5% 82%; /* #d1d5db */
-  --input: 220 5% 82%;
-  --primary: 217 91% 60%; /* #2563eb accent blue */
-  --primary-foreground: 217 100% 97%;
-  --secondary: 220 5% 91%; /* #e5e7eb */
-  --secondary-foreground: 220 14% 12%;
-  --accent: 220 5% 91%;
-  --accent-foreground: 220 14% 12%;
+  --card-foreground: 210 12% 15%;
+  --border: 45 20% 90%; /* #f0ede6 */
+  --input: 45 20% 90%;
+  --primary: 15 86% 55%; /* #e53e3e warm red */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 45 25% 95%; /* #faf8f3 */
+  --secondary-foreground: 210 12% 15%;
+  --accent: 45 25% 95%;
+  --accent-foreground: 210 12% 15%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 60 9% 98%;
-  --ring: 217 91% 60%;
-  --radius: 0.5rem;
+  --ring: 15 86% 55%;
+  --radius: 0.75rem;
   
-  /* Custom colors for the application */
-  --warm-gray: 43 7% 96%; /* #f4f4f0 */
-  --accent-blue: 217 91% 60%; /* #2563eb */
-  --accent-blue-hover: 217 91% 53%; /* #1d4ed8 */
+  /* Custom colors matching Arigato Giving */
+  --warm-cream: 45 25% 97%; /* #fefcf8 */
+  --warm-beige: 45 20% 90%; /* #f0ede6 */
+  --accent-red: 15 86% 55%; /* #e53e3e */
+  --accent-red-hover: 15 86% 48%; /* #c53030 */
+  --soft-gray: 210 8% 45%; /* #718096 */
+  --deep-gray: 210 12% 15%; /* #2d3748 */
 }
 
 .dark {
@@ -62,47 +65,78 @@
   body {
     @apply font-sans antialiased;
     font-family: 'Noto Sans JP', 'system-ui', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-    background-color: #f4f4f0;
-    color: #1f2937;
+    background-color: #fefcf8;
+    color: #2d3748;
     line-height: 1.7;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-all duration-300 ease-in-out;
-    background-color: #2563eb;
+    @apply bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-all duration-300 ease-in-out;
+    background-color: #e53e3e;
+    box-shadow: 0 2px 8px rgba(229, 62, 62, 0.2);
   }
   
   .btn-primary:hover {
-    background-color: #1d4ed8;
+    background-color: #c53030;
     transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
   }
   
   .btn-secondary {
-    @apply bg-gray-200 hover:bg-gray-300 text-gray-800 border border-gray-300 hover:border-gray-400 rounded-lg transition-all duration-300 ease-in-out;
+    @apply bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 hover:border-stone-300 rounded-xl transition-all duration-300 ease-in-out;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   }
 
   .form-input, .form-textarea, .form-select {
-    @apply bg-white border border-gray-300 text-gray-800 rounded-lg transition-all duration-300 ease-in-out;
+    @apply bg-white border border-stone-200 text-stone-800 rounded-xl transition-all duration-300 ease-in-out;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   }
   
   .form-input:focus, .form-textarea:focus, .form-select:focus {
-    @apply border-blue-600 outline-none;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    @apply border-red-400 outline-none;
+    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
   }
 
   .card-shadow {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f0ede6;
   }
 
   .upload-zone {
-    @apply border-2 border-dashed border-gray-300 transition-all duration-300 ease-in-out;
+    @apply border-2 border-dashed border-stone-200 transition-all duration-300 ease-in-out rounded-xl;
+    background-color: #fefcf8;
   }
   
   .upload-zone:hover, .upload-zone.dragover {
-    @apply border-blue-600;
-    background-color: rgba(37, 99, 235, 0.05);
+    @apply border-red-300;
+    background-color: rgba(229, 62, 62, 0.03);
+  }
+
+  .arigato-gradient {
+    background: linear-gradient(135deg, #fefcf8 0%, #f7f3ed 100%);
+  }
+
+  .arigato-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(240, 237, 230, 0.8);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  }
+
+  .arigato-button {
+    background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+    border-radius: 12px;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .arigato-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(229, 62, 62, 0.3);
   }
 }
 
