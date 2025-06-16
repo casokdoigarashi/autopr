@@ -1072,20 +1072,20 @@ export default function CreatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen arigato-gradient p-4">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">ジドリリ</h1>
-          <p className="text-lg text-gray-600">プレスリリース自動生成ツール</p>
+        <div className="text-center mb-12 pt-8">
+          <h1 className="text-4xl font-bold text-stone-800 mb-3">ジドリリ</h1>
+          <p className="text-lg text-stone-600">プレスリリース自動生成ツール</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3 space-y-6">
             {/* カテゴリ選択を最初に配置 */}
-            <Card>
+            <Card className="arigato-card border-none">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Type className="w-5 h-5" />
+                <CardTitle className="flex items-center gap-2 text-stone-800">
+                  <Type className="w-5 h-5 text-red-500" />
                   1. カテゴリ選択
                 </CardTitle>
               </CardHeader>
@@ -1111,12 +1111,12 @@ export default function CreatePage() {
                       </SelectContent>
                     </Select>
                     {formData.category && (
-                      <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                        <div className="text-sm text-blue-800 font-medium mb-2">
+                      <div className="mt-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+                        <div className="text-sm text-red-800 font-medium mb-2">
                           <Sparkles className="w-4 h-4 inline mr-1" />
                           {formData.category}用のフィールドが表示されます
                         </div>
-                        <div className="text-xs text-blue-600">
+                        <div className="text-xs text-red-600">
                           選択したカテゴリに応じて、必要な入力項目が自動的に調整されます。
                         </div>
                       </div>
@@ -1128,10 +1128,10 @@ export default function CreatePage() {
 
             {formData.category && (
               <>
-                <Card>
+                <Card className="arigato-card border-none">
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileUp className="w-5 h-5" />
+                    <CardTitle className="flex items-center gap-2 text-stone-800">
+                      <FileUp className="w-5 h-5 text-red-500" />
                       2. 資料アップロード（自動入力）
                     </CardTitle>
                   </CardHeader>

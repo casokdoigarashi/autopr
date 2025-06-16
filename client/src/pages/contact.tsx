@@ -81,11 +81,11 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
+    <div className="min-h-screen arigato-gradient py-12">
       <div className="max-w-4xl mx-auto px-4">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">お問い合わせ</h1>
-          <p className="text-lg text-gray-600">
+          <h1 className="text-4xl font-bold text-stone-800 mb-4">お問い合わせ</h1>
+          <p className="text-lg text-stone-600">
             プレスリリース作成や弊社サービスに関するご質問・ご相談をお気軽にお寄せください。
           </p>
         </div>

@@ -80,8 +80,8 @@ export default function Navigation() {
                     );
                   })}
                   <div className="pt-4 space-y-2">
-                    <Button variant="outline" className="w-full">ログイン</Button>
-                    <Button className="w-full">無料で始める</Button>
+                    <Button variant="outline" className="w-full rounded-xl border-stone-300 text-stone-700">ログイン</Button>
+                    <Button className="w-full arigato-button text-white">無料で始める</Button>
                   </div>
                 </div>
               </SheetContent>
