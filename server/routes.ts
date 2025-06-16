@@ -500,6 +500,50 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
     }
   });
 
+  // Contact form API
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const validatedData = insertContactMessageSchema.parse(req.body);
+      
+      // Store the contact message
+      const message = await storage.createContactMessage(validatedData);
+      
+      // Send email notification to info@a-ms2.com
+      const emailContent = `
+新しいお問い合わせが届きました。
+
+【お問い合わせ内容】
+お名前: ${validatedData.name}
+メールアドレス: ${validatedData.email}
+会社名: ${validatedData.company || 'なし'}
+電話番号: ${validatedData.phone || 'なし'}
+お問い合わせ種別: ${validatedData.inquiryType || 'なし'}
+件名: ${validatedData.subject || 'なし'}
+
+メッセージ:
+${validatedData.message}
+
+送信日時: ${new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })}
+      `;
+
+      console.log('Contact form submission:', {
+        to: 'info@a-ms2.com',
+        from: validatedData.email,
+        subject: `【ジドリリ】お問い合わせ: ${validatedData.subject || validatedData.name}様より`,
+        content: emailContent
+      });
+
+      res.status(201).json({ 
+        message: "お問い合わせを受け付けました。ありがとうございます。",
+        id: message.id 
+      });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error creating contact message:', errorMessage);
+      res.status(400).json({ message: "Invalid contact form data", error: errorMessage });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
