@@ -842,38 +842,107 @@ export default function CreatePage() {
     return categoryFields[formData.category as keyof typeof categoryFields] || [];
   };
 
-  // フィールドのラベルマッピング
-  const fieldLabels: Record<string, string> = {
-    productServiceName: "製品・サービス名",
-    overview: "概要（350-400文字）",
-    targetUser: "ターゲットユーザー",
-    background: "背景・開発経緯",
-    productDetails: "製品・サービス詳細（280-300文字）",
-    features: "特徴・強み",
-    specifications: "仕様・スペック",
-    pricing: "価格",
-    salesChannel: "販売チャネル",
-    releaseSchedule: "リリーススケジュール",
-    serviceType: "サービス種別",
-    serviceScope: "サービス範囲",
-    availabilityArea: "提供エリア",
-    eventLocation: "開催場所",
-    eventStartDate: "開始日",
-    eventEndDate: "終了日",
-    eventTime: "開催時間",
-    eventCapacity: "定員",
-    eventRegistration: "申込方法",
-    eventFormat: "開催形式（オンライン/オフライン）",
-    announcementType: "発表種別",
-    effectiveDate: "実施日",
-    stakeholderImpact: "ステークホルダーへの影響",
-    futureExpansion: "今後の展開",
-    competitiveAdvantage: "競合優位性",
-    modelNumber: "型番",
-    dimensions: "サイズ・寸法",
-    weight: "重量",
-    warranty: "保証期間",
-    companyOverview: "会社概要"
+  // カテゴリ別のフィールドラベルを取得
+  const getFieldLabel = (fieldName: string, category: string) => {
+    const categorySpecificLabels = {
+      "新製品": {
+        overview: "製品概要（350-400文字）",
+        productDetails: "製品詳細（280-300文字）",
+        background: "開発背景・経緯",
+        targetUser: "ターゲット市場",
+        features: "製品特徴・強み"
+      },
+      "新サービス": {
+        overview: "サービス概要（350-400文字）",
+        productDetails: "サービス詳細（280-300文字）", 
+        background: "サービス開発背景",
+        targetUser: "対象ユーザー層",
+        features: "サービス特徴・強み"
+      },
+      "業務提携": {
+        overview: "提携概要（350-400文字）",
+        productDetails: "提携詳細（280-300文字）",
+        background: "提携背景・目的",
+        targetUser: "対象顧客・市場",
+        features: "提携メリット・効果"
+      },
+      "人事": {
+        overview: "人事施策概要（350-400文字）",
+        productDetails: "制度詳細（280-300文字）",
+        background: "導入背景・目的",
+        targetUser: "対象社員・求職者",
+        features: "制度特徴・メリット"
+      },
+      "決算": {
+        overview: "業績概要（350-400文字）",
+        productDetails: "業績詳細（280-300文字）",
+        background: "業績達成背景",
+        targetUser: "株主・投資家",
+        features: "業績ハイライト"
+      },
+      "イベント・キャンペーン": {
+        overview: "イベント概要（350-400文字）",
+        productDetails: "イベント詳細（280-300文字）",
+        background: "開催背景・目的",
+        targetUser: "参加対象者",
+        features: "イベント特徴・魅力"
+      },
+      "調査・レポート": {
+        overview: "調査概要（350-400文字）",
+        productDetails: "調査詳細（280-300文字）",
+        background: "調査実施背景",
+        targetUser: "対象読者・利用者",
+        features: "調査特徴・価値"
+      },
+      "その他": {
+        overview: "概要（350-400文字）",
+        productDetails: "詳細（280-300文字）",
+        background: "背景・経緯",
+        targetUser: "ターゲット・対象者",
+        features: "特徴・強み"
+      }
+    };
+
+    const categoryLabels = categorySpecificLabels[category as keyof typeof categorySpecificLabels];
+    if (categoryLabels && categoryLabels[fieldName as keyof typeof categoryLabels]) {
+      return categoryLabels[fieldName as keyof typeof categoryLabels];
+    }
+
+    // デフォルトのフィールドラベル
+    const defaultLabels: Record<string, string> = {
+      productServiceName: "製品・サービス名",
+      overview: "概要（350-400文字）",
+      targetUser: "ターゲットユーザー",
+      background: "背景・開発経緯",
+      productDetails: "詳細（280-300文字）",
+      features: "特徴・強み",
+      specifications: "仕様・スペック",
+      pricing: "価格",
+      salesChannel: "販売チャネル",
+      releaseSchedule: "リリーススケジュール",
+      serviceType: "サービス種別",
+      serviceScope: "サービス範囲",
+      availabilityArea: "提供エリア",
+      eventLocation: "開催場所",
+      eventStartDate: "開始日",
+      eventEndDate: "終了日",
+      eventTime: "開催時間",
+      eventCapacity: "定員",
+      eventRegistration: "申込方法",
+      eventFormat: "開催形式（オンライン/オフライン）",
+      announcementType: "発表種別",
+      effectiveDate: "実施日",
+      stakeholderImpact: "ステークホルダーへの影響",
+      futureExpansion: "今後の展開",
+      competitiveAdvantage: "競合優位性",
+      modelNumber: "型番",
+      dimensions: "サイズ・寸法",
+      weight: "重量",
+      warranty: "保証期間",
+      companyOverview: "会社概要"
+    };
+
+    return defaultLabels[fieldName] || fieldName;
   };
 
   const handleFileUpload = (files: FileList | null) => {
@@ -1109,7 +1178,7 @@ export default function CreatePage() {
                       {getCurrentCategoryFields().map((fieldName) => (
                         <div key={fieldName} className="col-span-1">
                           <Label htmlFor={fieldName}>
-                            {fieldLabels[fieldName]}
+                            {getFieldLabel(fieldName, formData.category)}
                             {fieldName === 'overview' || fieldName === 'productDetails' ? (
                               <span className="text-red-500"> *</span>
                             ) : null}
