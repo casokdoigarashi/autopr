@@ -1771,7 +1771,7 @@ export default function CreatePage() {
                   <Eye className="w-4 h-4 mr-2" />
                   プレビュー
                 </Button>
-                <Button onClick={generatePDFOutput} className="w-full">
+                <Button onClick={generatePDFOutput} className="w-full arigato-button">
                   <FileText className="w-4 h-4 mr-2" />
                   PDF出力
                 </Button>

@@ -124,12 +124,12 @@ export default function SecurityPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="bg-orange-50 border-l-4 border-orange-400 p-4 mb-4">
+            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
               <div className="flex">
-                <AlertTriangle className="h-5 w-5 text-orange-400 mt-0.5 mr-3" />
+                <AlertTriangle className="h-5 w-5 text-blue-400 mt-0.5 mr-3" />
                 <div>
-                  <h4 className="font-semibold text-orange-800">機密情報の取り扱いについて</h4>
-                  <p className="text-orange-700 text-sm mt-1">
+                  <h4 className="font-semibold text-blue-800">機密情報の取り扱いについて</h4>
+                  <p className="text-blue-700 text-sm mt-1">
                     極秘情報、個人情報、機密データを含むファイルのアップロードは推奨されません。
                     万全のセキュリティ対策を講じていますが、重要な情報は事前に除去することをお勧めします。
                   </p>
