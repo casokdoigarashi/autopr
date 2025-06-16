@@ -51,7 +51,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-4xl md:text-6xl font-bold text-stone-800 mb-6 leading-tight">
             プレスリリースを
-            <span className="text-red-500 block mt-2">簡単に作成</span>
+            <span className="text-blue-700 block mt-2">簡単に作成</span>
           </h1>
           <p className="text-xl text-stone-600 mb-12 max-w-3xl mx-auto leading-relaxed">
             AIを活用した次世代のプレスリリース作成プラットフォーム。
@@ -84,7 +84,7 @@ export default function HomePage() {
               return (
                 <Card key={index} className="arigato-card hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
                   <CardContent className="p-8">
-                    <div className="text-3xl text-red-500 mb-6">
+                    <div className="text-3xl text-blue-700 mb-6">
                       <Icon className="w-10 h-10" />
                     </div>
                     <h3 className="text-xl font-bold text-stone-800 mb-4">{feature.title}</h3>
@@ -104,7 +104,7 @@ export default function HomePage() {
             {stats.map((stat, index) => (
               <Card key={index} className="arigato-card border-none">
                 <CardContent className="p-8">
-                  <div className="text-4xl font-bold text-red-500 mb-3">{stat.number}</div>
+                  <div className="text-4xl font-bold text-blue-700 mb-3">{stat.number}</div>
                   <div className="text-stone-600 font-medium">{stat.label}</div>
                 </CardContent>
               </Card>

@@ -1093,7 +1093,7 @@ export default function CreatePage() {
                 <div className="space-y-4">
                   <div>
                     <Label htmlFor="category">
-                      プレスリリースのカテゴリを選択してください <span className="text-red-500">*</span>
+                      プレスリリースのカテゴリを選択してください <span className="text-blue-600">*</span>
                     </Label>
                     <Select value={formData.category} onValueChange={handleCategoryChange}>
                       <SelectTrigger className="mt-2">
@@ -1194,7 +1194,7 @@ export default function CreatePage() {
                           <Label htmlFor={fieldName}>
                             {getFieldLabel(fieldName, formData.category)}
                             {fieldName === 'overview' || fieldName === 'productDetails' ? (
-                              <span className="text-red-500"> *</span>
+                              <span className="text-blue-600"> *</span>
                             ) : null}
                           </Label>
                           {fieldName.includes('Date') ? (
@@ -1257,7 +1257,7 @@ export default function CreatePage() {
                     <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="releaseDate">
-                      発表日 <span className="text-red-500">*</span>
+                      発表日 <span className="text-blue-600">*</span>
                     </Label>
                     <Input
                       id="releaseDate"
@@ -1268,7 +1268,7 @@ export default function CreatePage() {
                   </div>
                   <div>
                     <Label htmlFor="title">
-                      タイトル（30文字以内） <span className="text-red-500">*</span>
+                      タイトル（30文字以内） <span className="text-blue-600">*</span>
                     </Label>
                     <Input
                       id="title"
@@ -1292,7 +1292,7 @@ export default function CreatePage() {
                   </div>
                   <div>
                     <Label htmlFor="company">
-                      会社名 <span className="text-red-500">*</span>
+                      会社名 <span className="text-blue-600">*</span>
                     </Label>
                     <Input
                       id="company"
@@ -1312,7 +1312,7 @@ export default function CreatePage() {
                   </div>
                   <div>
                     <Label htmlFor="website">
-                      Webサイト <span className="text-red-500">*</span>
+                      Webサイト <span className="text-blue-600">*</span>
                     </Label>
                     <Input
                       id="website"
@@ -1324,7 +1324,7 @@ export default function CreatePage() {
                 </div>
                 <div className="mt-4">
                   <Label htmlFor="companyAddress">
-                    会社住所 <span className="text-red-500">*</span>
+                    会社住所 <span className="text-blue-600">*</span>
                   </Label>
                   <Input
                     id="companyAddress"
@@ -1344,7 +1344,7 @@ export default function CreatePage() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="productServiceName">
-                      製品・サービス名 <span className="text-red-500">*</span>
+                      製品・サービス名 <span className="text-blue-600">*</span>
                     </Label>
                     <Input
                       id="productServiceName"
@@ -1355,7 +1355,7 @@ export default function CreatePage() {
                   </div>
                   <div>
                     <Label htmlFor="pricing">
-                      価格 <span className="text-red-500">*</span>
+                      価格 <span className="text-blue-600">*</span>
                     </Label>
                     <Input
                       id="pricing"
@@ -1368,7 +1368,7 @@ export default function CreatePage() {
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2">
                     <Label htmlFor="overview">
-                      概要（400文字以内） <span className="text-red-500">*</span>
+                      概要（400文字以内） <span className="text-blue-600">*</span>
                     </Label>
                     <Button
                       type="button"
@@ -1407,7 +1407,7 @@ export default function CreatePage() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <Label htmlFor="background">
-                        背景（200文字以内） <span className="text-red-500">*</span>
+                        背景（200文字以内） <span className="text-blue-600">*</span>
                       </Label>
                       <Button
                         type="button"
@@ -1438,7 +1438,7 @@ export default function CreatePage() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <Label htmlFor="productDetails">
-                        製品・サービス詳細（300文字以内） <span className="text-red-500">*</span>
+                        製品・サービス詳細（300文字以内） <span className="text-blue-600">*</span>
                       </Label>
                       <Button
                         type="button"
@@ -1469,7 +1469,7 @@ export default function CreatePage() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <Label htmlFor="features">
-                        特徴・強み（300文字以内） <span className="text-red-500">*</span>
+                        特徴・強み（300文字以内） <span className="text-blue-600">*</span>
                       </Label>
                       <Button
                         type="button"

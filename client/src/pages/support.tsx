@@ -94,7 +94,7 @@ function ContactForm() {
       <div className="grid md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="name">
-            お名前 <span className="text-red-500">*</span>
+            お名前 <span className="text-blue-600">*</span>
           </Label>
           <Input
             id="name"
@@ -105,7 +105,7 @@ function ContactForm() {
         </div>
         <div>
           <Label htmlFor="email">
-            メールアドレス <span className="text-red-500">*</span>
+            メールアドレス <span className="text-blue-600">*</span>
           </Label>
           <Input
             id="email"
@@ -118,7 +118,7 @@ function ContactForm() {
       </div>
       <div>
         <Label htmlFor="subject">
-          件名 <span className="text-red-500">*</span>
+          件名 <span className="text-blue-600">*</span>
         </Label>
         <Input
           id="subject"
@@ -129,7 +129,7 @@ function ContactForm() {
       </div>
       <div>
         <Label htmlFor="message">
-          お問い合わせ内容 <span className="text-red-500">*</span>
+          お問い合わせ内容 <span className="text-blue-600">*</span>
         </Label>
         <Textarea
           id="message"

@@ -25,7 +25,7 @@ export default function Navigation() {
           <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center">
               <Link href="/">
-                <h1 className="text-2xl font-bold text-red-500 cursor-pointer tracking-wide">ジドリリ</h1>
+                <h1 className="text-2xl font-bold text-blue-700 cursor-pointer tracking-wide">ジドリリ</h1>
               </Link>
             </div>
             <div className="hidden md:ml-12 md:flex md:space-x-6">
@@ -37,8 +37,8 @@ export default function Navigation() {
                     href={link.href}
                     className={`inline-flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                       location === link.href
-                        ? 'text-red-500 bg-red-50 border border-red-100'
-                        : 'text-stone-700 hover:text-red-500 hover:bg-stone-50'
+                        ? 'text-blue-700 bg-blue-50 border border-blue-100'
+                        : 'text-stone-700 hover:text-blue-700 hover:bg-stone-50'
                     }`}
                   >
                     <Icon className="w-4 h-4 mr-2" />
@@ -70,8 +70,8 @@ export default function Navigation() {
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex items-center px-4 py-3 text-base font-medium rounded-xl ${
                           location === link.href
-                            ? 'text-red-500 bg-red-50 border border-red-100'
-                            : 'text-stone-700 hover:text-red-500 hover:bg-stone-50'
+                            ? 'text-blue-700 bg-blue-50 border border-blue-100'
+                            : 'text-stone-700 hover:text-blue-700 hover:bg-stone-50'
                         }`}
                       >
                         <Icon className="w-5 h-5 mr-3" />
