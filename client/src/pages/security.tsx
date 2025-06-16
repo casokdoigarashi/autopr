@@ -160,7 +160,7 @@ export default function SecurityPage() {
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Lock className="h-6 w-6 text-red-600" />
+              <Lock className="h-6 w-6 text-blue-700" />
               技術的セキュリティ対策
             </CardTitle>
           </CardHeader>

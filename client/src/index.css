@@ -73,15 +73,15 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-all duration-300 ease-in-out;
-    background-color: #e53e3e;
-    box-shadow: 0 2px 8px rgba(229, 62, 62, 0.2);
+    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-all duration-300 ease-in-out;
+    background-color: #1d4ed8;
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.2);
   }
   
   .btn-primary:hover {
-    background-color: #c53030;
+    background-color: #1e40af;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
   }
   
   .btn-secondary {
@@ -95,8 +95,8 @@
   }
   
   .form-input:focus, .form-textarea:focus, .form-select:focus {
-    @apply border-red-400 outline-none;
-    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+    @apply border-blue-400 outline-none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
   }
 
   .card-shadow {
