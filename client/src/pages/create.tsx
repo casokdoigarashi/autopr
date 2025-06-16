@@ -55,7 +55,53 @@ interface FormData {
   logo: File | null;
   images: File[];
   sourceDocument: File | null;
+  // イベント用フィールド
+  eventLocation: string;
+  eventStartDate: string;
+  eventEndDate: string;
+  eventTime: string;
+  eventCapacity: string;
+  eventRegistration: string;
+  eventFormat: string;
+  // サービス用フィールド
+  serviceType: string;
+  serviceScope: string;
+  availabilityArea: string;
+  // プロダクト用フィールド
+  modelNumber: string;
+  dimensions: string;
+  weight: string;
+  warranty: string;
+  // 企業発表用フィールド
+  announcementType: string;
+  effectiveDate: string;
+  stakeholderImpact: string;
 }
+
+// カテゴリごとのフィールド定義
+const categoryFields = {
+  "新商品・サービス": [
+    "productServiceName", "overview", "targetUser", "background", "productDetails", 
+    "features", "specifications", "pricing", "salesChannel", "releaseSchedule",
+    "serviceType", "serviceScope", "availabilityArea"
+  ],
+  "イベント・セミナー": [
+    "overview", "eventLocation", "eventStartDate", "eventEndDate", "eventTime",
+    "eventCapacity", "eventRegistration", "eventFormat", "targetUser", "background",
+    "productDetails", "features"
+  ],
+  "企業発表": [
+    "announcementType", "overview", "background", "effectiveDate", "stakeholderImpact",
+    "futureExpansion", "companyOverview"
+  ],
+  "プレスリリース": [
+    "overview", "background", "productDetails", "features", "targetUser",
+    "competitiveAdvantage", "futureExpansion", "modelNumber", "dimensions", "weight", "warranty"
+  ],
+  "その他": [
+    "overview", "background", "productDetails", "targetUser", "features"
+  ]
+};
 
 export default function CreatePage() {
   const { toast } = useToast();
@@ -101,7 +147,28 @@ export default function CreatePage() {
     contactAddress: "",
     logo: null,
     images: [],
-    sourceDocument: null
+    sourceDocument: null,
+    // イベント用フィールド
+    eventLocation: "",
+    eventStartDate: "",
+    eventEndDate: "",
+    eventTime: "",
+    eventCapacity: "",
+    eventRegistration: "",
+    eventFormat: "",
+    // サービス用フィールド
+    serviceType: "",
+    serviceScope: "",
+    availabilityArea: "",
+    // プロダクト用フィールド
+    modelNumber: "",
+    dimensions: "",
+    weight: "",
+    warranty: "",
+    // 企業発表用フィールド
+    announcementType: "",
+    effectiveDate: "",
+    stakeholderImpact: "",
   });
 
   const [extracting, setExtracting] = useState(false);
@@ -762,21 +829,51 @@ export default function CreatePage() {
 
   // カテゴリー変更時のフィールド自動更新
   const handleCategoryChange = (category: string) => {
-    const templates = getCategoryTemplates(category);
-    setFormData(prev => ({
-      ...prev,
-      category,
-      overview: templates.overview,
-      productDetails: templates.productDetails,
-      background: templates.background,
-      targetUser: templates.targetUser,
-      features: templates.features
-    }));
+    setFormData(prev => ({ ...prev, category }));
     
     toast({
       title: "カテゴリー変更",
-      description: `${category}に応じて概要・詳細項目を自動更新しました。`,
+      description: `${category}を選択しました。対応するフィールドが表示されます。`,
     });
+  };
+
+  // カテゴリごとの動的フィールドを取得
+  const getCurrentCategoryFields = () => {
+    return categoryFields[formData.category as keyof typeof categoryFields] || [];
+  };
+
+  // フィールドのラベルマッピング
+  const fieldLabels: Record<string, string> = {
+    productServiceName: "製品・サービス名",
+    overview: "概要（350-400文字）",
+    targetUser: "ターゲットユーザー",
+    background: "背景・開発経緯",
+    productDetails: "製品・サービス詳細（280-300文字）",
+    features: "特徴・強み",
+    specifications: "仕様・スペック",
+    pricing: "価格",
+    salesChannel: "販売チャネル",
+    releaseSchedule: "リリーススケジュール",
+    serviceType: "サービス種別",
+    serviceScope: "サービス範囲",
+    availabilityArea: "提供エリア",
+    eventLocation: "開催場所",
+    eventStartDate: "開始日",
+    eventEndDate: "終了日",
+    eventTime: "開催時間",
+    eventCapacity: "定員",
+    eventRegistration: "申込方法",
+    eventFormat: "開催形式（オンライン/オフライン）",
+    announcementType: "発表種別",
+    effectiveDate: "実施日",
+    stakeholderImpact: "ステークホルダーへの影響",
+    futureExpansion: "今後の展開",
+    competitiveAdvantage: "競合優位性",
+    modelNumber: "型番",
+    dimensions: "サイズ・寸法",
+    weight: "重量",
+    warranty: "保証期間",
+    companyOverview: "会社概要"
   };
 
   const handleFileUpload = (files: FileList | null) => {
@@ -904,14 +1001,58 @@ export default function CreatePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3 space-y-6">
+            {/* カテゴリ選択を最初に配置 */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <FileUp className="w-5 h-5" />
-                  資料アップロード（自動入力）
+                  <Type className="w-5 h-5" />
+                  1. カテゴリ選択
                 </CardTitle>
               </CardHeader>
               <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="category">
+                      プレスリリースのカテゴリを選択してください <span className="text-red-500">*</span>
+                    </Label>
+                    <Select value={formData.category} onValueChange={handleCategoryChange}>
+                      <SelectTrigger className="mt-2">
+                        <SelectValue placeholder="カテゴリを選択してください" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="新商品・サービス">新商品・サービス</SelectItem>
+                        <SelectItem value="イベント・セミナー">イベント・セミナー</SelectItem>
+                        <SelectItem value="企業発表">企業発表</SelectItem>
+                        <SelectItem value="プレスリリース">プレスリリース</SelectItem>
+                        <SelectItem value="その他">その他</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {formData.category && (
+                      <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="text-sm text-blue-800 font-medium mb-2">
+                          <Sparkles className="w-4 h-4 inline mr-1" />
+                          {formData.category}用のフィールドが表示されます
+                        </div>
+                        <div className="text-xs text-blue-600">
+                          選択したカテゴリに応じて、必要な入力項目が自動的に調整されます。
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {formData.category && (
+              <>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <FileUp className="w-5 h-5" />
+                      2. 資料アップロード（自動入力）
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
                 <div className="space-y-4">
                   <div>
                     <Label>プレスリリース用資料（PDF・テキスト）</Label>
@@ -1432,6 +1573,8 @@ export default function CreatePage() {
                 </div>
               </CardContent>
             </Card>
+              </>
+            )}
           </div>
 
           <div className="space-y-4">
