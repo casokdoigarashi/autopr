@@ -7,6 +7,7 @@ interface AIGenerationRequest {
 
 interface AIGenerationResponse {
   content: string;
+  [key: string]: any;
 }
 
 export async function generateAIContent(request: AIGenerationRequest): Promise<AIGenerationResponse> {

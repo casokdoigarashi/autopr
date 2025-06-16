@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertPressReleaseSchema, insertContactMessageSchema, insertNewsArticleSchema } from "@shared/schema";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { z } from "zod";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
