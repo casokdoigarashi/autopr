@@ -379,6 +379,81 @@ JSONフォーマットのみで回答し、他の文章は含めないでくだ�
     }
   });
 
+  // Seed sample news articles (development only)
+  app.post("/api/admin/seed-news", async (req, res) => {
+    try {
+      const sampleArticles = [
+        {
+          title: "ジドリリ v2.0 リリース - AI機能が大幅強化",
+          slug: "jidoriri-v2-release",
+          excerpt: "新しいGemini AI統合により、プレスリリース生成の精度が向上し、より自然で魅力的な文章を作成できるようになりました。",
+          content: `本日、プレスリリース自動生成ツール「ジドリリ」のメジャーアップデート版であるv2.0をリリースいたします。
+
+主な新機能：
+- Gemini AI統合による高精度な文章生成
+- PDF文書からの自動データ抽出機能
+- カテゴリ別動的フィールド生成
+- セキュリティ機能の強化
+- レスポンシブデザインの改善
+
+このアップデートにより、ユーザーは従来の3倍の速度でプレスリリースを作成できるようになり、AI技術を活用してより魅力的で効果的な広報資料を生成することが可能になります。
+
+今後も継続的な機能改善を行い、お客様のビジネス成長をサポートしてまいります。`,
+          category: "release",
+          status: "published"
+        },
+        {
+          title: "メンテナンス完了のお知らせ",
+          slug: "maintenance-complete",
+          excerpt: "システムメンテナンスが正常に完了し、サービスが通常運用に戻りました。",
+          content: `2025年6月16日 AM 6:00 - AM 7:00に実施いたしましたシステムメンテナンスが正常に完了いたしました。
+
+メンテナンス内容：
+- データベースの最適化
+- セキュリティパッチの適用
+- パフォーマンスの向上
+
+現在、すべてのサービスが通常通りご利用いただけます。メンテナンス中はご不便をおかけいたしましたことを深くお詫び申し上げます。
+
+今後ともジドリリをよろしくお願いいたします。`,
+          category: "maintenance",
+          status: "published"
+        },
+        {
+          title: "新機能プレビュー：ニュース管理システム",
+          slug: "news-management-preview",
+          excerpt: "管理者向けニュース投稿機能のプレビューを開始いたします。",
+          content: `ジドリリに新しく追加されるニュース管理システムのプレビューを開始いたします。
+
+この機能により：
+- リアルタイムでのニュース投稿
+- カテゴリ別記事管理
+- 下書き・公開ステータス管理
+- SEO最適化されたURL構造
+
+現在ベータ版として限定公開中です。正式リリースは来月を予定しております。`,
+          category: "update",
+          status: "draft"
+        }
+      ];
+
+      const createdArticles = [];
+      for (const article of sampleArticles) {
+        const created = await storage.createNewsArticle(article);
+        createdArticles.push(created);
+      }
+
+      res.json({ 
+        message: `${createdArticles.length} sample articles created successfully`,
+        articles: createdArticles 
+      });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error seeding news articles:', errorMessage);
+      res.status(500).json({ message: "Failed to seed news articles" });
+    }
+  });
+
   // PDF text extraction endpoint
   app.post('/api/extract-pdf', upload.single('file'), async (req, res) => {
     try {

@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, Edit, Tags, Building, LifeBuoy, Mail } from "lucide-react";
+import { Menu, Home, Edit, Tags, Building, LifeBuoy, Mail, Newspaper } from "lucide-react";
 
 const NAV_LINKS = [
   { name: 'ホーム', href: '/', icon: Home },
   { name: 'プレスリリース作成', href: '/create', icon: Edit },
   { name: '料金プラン', href: '/pricing', icon: Tags },
+  { name: 'ニュース', href: '/news', icon: Newspaper },
   { name: '会社概要', href: '/company', icon: Building },
   { name: 'サポート', href: '/support', icon: LifeBuoy },
   { name: 'お問い合わせ', href: '/contact', icon: Mail },

@@ -1,4 +1,6 @@
 import { users, pressReleases, contactMessages, newsArticles, type User, type InsertUser, type PressRelease, type InsertPressRelease, type ContactMessage, type InsertContactMessage, type NewsArticle, type InsertNewsArticle } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -117,60 +119,56 @@ export class MemStorage implements IStorage {
   }
 
   async getNewsArticles(): Promise<NewsArticle[]> {
-    return Array.from(this.newsArticles.values()).sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    return await db.select().from(newsArticles).orderBy(desc(newsArticles.createdAt));
   }
 
   async getPublishedNewsArticles(): Promise<NewsArticle[]> {
-    return Array.from(this.newsArticles.values())
-      .filter(article => article.status === 'published')
-      .sort((a, b) => new Date(b.publishedAt || b.createdAt).getTime() - new Date(a.publishedAt || a.createdAt).getTime());
+    return await db.select().from(newsArticles)
+      .where(eq(newsArticles.status, 'published'))
+      .orderBy(desc(newsArticles.publishedAt));
   }
 
   async getNewsArticleBySlug(slug: string): Promise<NewsArticle | undefined> {
-    return Array.from(this.newsArticles.values()).find(article => article.slug === slug);
+    const [article] = await db.select().from(newsArticles).where(eq(newsArticles.slug, slug));
+    return article;
   }
 
   async getNewsArticle(id: number): Promise<NewsArticle | undefined> {
-    return this.newsArticles.get(id);
+    const [article] = await db.select().from(newsArticles).where(eq(newsArticles.id, id));
+    return article;
   }
 
   async createNewsArticle(insertArticle: InsertNewsArticle): Promise<NewsArticle> {
-    const id = this.currentNewsArticleId++;
-    const now = new Date();
-    const article: NewsArticle = {
+    const [article] = await db.insert(newsArticles).values({
       ...insertArticle,
-      id,
-      createdAt: now,
-      updatedAt: now,
-      publishedAt: insertArticle.status === 'published' ? now : null,
-    };
-    this.newsArticles.set(id, article);
+      publishedAt: insertArticle.status === 'published' ? new Date() : null,
+    }).returning();
     return article;
   }
 
   async updateNewsArticle(id: number, updateData: Partial<InsertNewsArticle>): Promise<NewsArticle | undefined> {
-    const existing = this.newsArticles.get(id);
+    const existing = await this.getNewsArticle(id);
     if (!existing) {
       return undefined;
     }
 
-    const updated: NewsArticle = {
-      ...existing,
-      ...updateData,
-      updatedAt: new Date(),
-      publishedAt: updateData.status === 'published' && existing.status !== 'published' 
-        ? new Date() 
-        : existing.publishedAt,
-    };
+    const [updated] = await db.update(newsArticles)
+      .set({
+        ...updateData,
+        updatedAt: new Date(),
+        publishedAt: updateData.status === 'published' && existing.status !== 'published' 
+          ? new Date() 
+          : existing.publishedAt,
+      })
+      .where(eq(newsArticles.id, id))
+      .returning();
     
-    this.newsArticles.set(id, updated);
     return updated;
   }
 
   async deleteNewsArticle(id: number): Promise<boolean> {
-    return this.newsArticles.delete(id);
+    const result = await db.delete(newsArticles).where(eq(newsArticles.id, id));
+    return (result.rowCount || 0) > 0;
   }
 }
 

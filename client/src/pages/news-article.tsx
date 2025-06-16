@@ -68,7 +68,7 @@ export default function NewsArticlePage() {
             <div className="flex items-center gap-4 text-sm text-gray-600">
               <div className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                {new Date(article.publishedAt || article.createdAt).toLocaleDateString('ja-JP', {
+                {new Date(article.publishedAt || article.createdAt || new Date()).toLocaleDateString('ja-JP', {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric'
