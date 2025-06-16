@@ -69,7 +69,7 @@ export default function PricingPage() {
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-red-500 text-white px-4 py-1">
+                  <Badge className="bg-blue-600 text-white px-4 py-1">
                     人気No.1
                   </Badge>
                 </div>
@@ -79,7 +79,7 @@ export default function PricingPage() {
                   {plan.name}
                 </CardTitle>
                 <div className="flex items-end justify-center">
-                  <span className="text-4xl font-black text-red-600">{plan.price}</span>
+                  <span className="text-4xl font-black text-blue-700">{plan.price}</span>
                   <span className="text-stone-600 ml-1">{plan.period}</span>
                 </div>
               </CardHeader>

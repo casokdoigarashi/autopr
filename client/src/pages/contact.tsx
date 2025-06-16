@@ -149,7 +149,7 @@ export default function ContactPage() {
                 <CardTitle className="text-stone-800">お問い合わせフォーム</CardTitle>
                 <CardDescription className="text-stone-600">
                   下記フォームにご記入いただき、送信ボタンを押してください。
-                  <span className="text-red-500">*</span> は必須項目です。
+                  <span className="text-blue-600">*</span> は必須項目です。
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -157,7 +157,7 @@ export default function ContactPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="name">
-                        お名前 <span className="text-red-500">*</span>
+                        お名前 <span className="text-blue-600">*</span>
                       </Label>
                       <Input
                         id="name"
@@ -171,7 +171,7 @@ export default function ContactPage() {
                     
                     <div>
                       <Label htmlFor="email">
-                        メールアドレス <span className="text-red-500">*</span>
+                        メールアドレス <span className="text-blue-600">*</span>
                       </Label>
                       <Input
                         id="email"
@@ -239,7 +239,7 @@ export default function ContactPage() {
 
                   <div>
                     <Label htmlFor="message">
-                      お問い合わせ内容 <span className="text-red-500">*</span>
+                      お問い合わせ内容 <span className="text-blue-600">*</span>
                     </Label>
                     <Textarea
                       id="message"
