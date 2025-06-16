@@ -99,7 +99,7 @@ export class MemStorage implements IStorage {
       contactPhone: insertPressRelease.contactPhone ?? null,
       contactEmail: insertPressRelease.contactEmail ?? null,
       logo: insertPressRelease.logo ?? null,
-      images: insertPressRelease.images ?? null,
+      images: insertPressRelease.images ? [...insertPressRelease.images] : null,
       createdAt: now,
       updatedAt: now,
     };
@@ -114,6 +114,7 @@ export class MemStorage implements IStorage {
     const updated: PressRelease = {
       ...existing,
       ...updateData,
+      images: updateData.images ? [...updateData.images] : existing.images,
       updatedAt: new Date(),
     };
     this.pressReleases.set(id, updated);
