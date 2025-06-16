@@ -80,23 +80,34 @@ interface FormData {
 
 // カテゴリごとのフィールド定義
 const categoryFields = {
-  "新商品・サービス": [
+  "新製品": [
     "productServiceName", "overview", "targetUser", "background", "productDetails", 
-    "features", "specifications", "pricing", "salesChannel", "releaseSchedule",
-    "serviceType", "serviceScope", "availabilityArea"
+    "features", "specifications", "pricing", "salesChannel", "releaseSchedule"
   ],
-  "イベント・セミナー": [
+  "新サービス": [
+    "productServiceName", "overview", "targetUser", "background", "productDetails", 
+    "features", "serviceType", "serviceScope", "availabilityArea", "pricing"
+  ],
+  "業務提携": [
+    "overview", "background", "targetUser", "productDetails", "features", 
+    "effectiveDate", "stakeholderImpact", "futureExpansion"
+  ],
+  "人事": [
+    "overview", "background", "targetUser", "productDetails", "features",
+    "effectiveDate", "stakeholderImpact"
+  ],
+  "決算": [
+    "overview", "background", "targetUser", "productDetails", "features",
+    "effectiveDate", "stakeholderImpact"
+  ],
+  "イベント・キャンペーン": [
     "overview", "eventLocation", "eventStartDate", "eventEndDate", "eventTime",
     "eventCapacity", "eventRegistration", "eventFormat", "targetUser", "background",
     "productDetails", "features"
   ],
-  "企業発表": [
-    "announcementType", "overview", "background", "effectiveDate", "stakeholderImpact",
-    "futureExpansion", "companyOverview"
-  ],
-  "プレスリリース": [
-    "overview", "background", "productDetails", "features", "targetUser",
-    "competitiveAdvantage", "futureExpansion", "modelNumber", "dimensions", "weight", "warranty"
+  "調査・レポート": [
+    "overview", "background", "targetUser", "productDetails", "features",
+    "specifications", "futureExpansion"
   ],
   "その他": [
     "overview", "background", "productDetails", "targetUser", "features"
@@ -1089,10 +1100,13 @@ export default function CreatePage() {
                         <SelectValue placeholder="カテゴリを選択してください" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="新商品・サービス">新商品・サービス</SelectItem>
-                        <SelectItem value="イベント・セミナー">イベント・セミナー</SelectItem>
-                        <SelectItem value="企業発表">企業発表</SelectItem>
-                        <SelectItem value="プレスリリース">プレスリリース</SelectItem>
+                        <SelectItem value="新製品">新製品</SelectItem>
+                        <SelectItem value="新サービス">新サービス</SelectItem>
+                        <SelectItem value="業務提携">業務提携</SelectItem>
+                        <SelectItem value="人事">人事</SelectItem>
+                        <SelectItem value="決算">決算</SelectItem>
+                        <SelectItem value="イベント・キャンペーン">イベント・キャンペーン</SelectItem>
+                        <SelectItem value="調査・レポート">調査・レポート</SelectItem>
                         <SelectItem value="その他">その他</SelectItem>
                       </SelectContent>
                     </Select>
