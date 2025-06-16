@@ -93,22 +93,22 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* 会社情報 */}
           <div className="lg:col-span-1">
-            <Card>
+            <Card className="arigato-card border-none">
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Mail className="w-5 h-5 mr-2" />
+                <CardTitle className="flex items-center text-stone-800">
+                  <Mail className="w-5 h-5 mr-2 text-red-500" />
                   株式会社カソクド
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-stone-600">
                   PR・プロモーション事業
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-start space-x-3">
-                  <MapPin className="w-5 h-5 text-blue-600 mt-1" />
+                  <MapPin className="w-5 h-5 text-red-500 mt-1" />
                   <div>
-                    <p className="font-medium">所在地</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="font-medium text-stone-800">所在地</p>
+                    <p className="text-sm text-stone-600">
                       〒162-0807<br />
                       東京都新宿区東榎町4-2<br />
                       神楽坂グリーンランドビル6F
@@ -117,23 +117,23 @@ export default function ContactPage() {
                 </div>
                 
                 <div className="flex items-center space-x-3">
-                  <Phone className="w-5 h-5 text-blue-600" />
+                  <Phone className="w-5 h-5 text-red-500" />
                   <div>
-                    <p className="font-medium">電話番号</p>
-                    <p className="text-sm text-gray-600">03-3528-9716</p>
+                    <p className="font-medium text-stone-800">電話番号</p>
+                    <p className="text-sm text-stone-600">03-3528-9716</p>
                   </div>
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  <Mail className="w-5 h-5 text-blue-600" />
+                  <Mail className="w-5 h-5 text-red-500" />
                   <div>
-                    <p className="font-medium">メールアドレス</p>
-                    <p className="text-sm text-gray-600">info@a-ms2.com</p>
+                    <p className="font-medium text-stone-800">メールアドレス</p>
+                    <p className="text-sm text-stone-600">info@a-ms2.com</p>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t">
-                  <p className="text-sm text-gray-600">
+                <div className="pt-4 border-t border-stone-200">
+                  <p className="text-sm text-stone-600">
                     営業時間: 平日 9:00-18:00<br />
                     （土日祝日はお休みをいただいております）
                   </p>
@@ -144,10 +144,10 @@ export default function ContactPage() {
 
           {/* お問い合わせフォーム */}
           <div className="lg:col-span-2">
-            <Card>
+            <Card className="arigato-card border-none">
               <CardHeader>
-                <CardTitle>お問い合わせフォーム</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-stone-800">お問い合わせフォーム</CardTitle>
+                <CardDescription className="text-stone-600">
                   下記フォームにご記入いただき、送信ボタンを押してください。
                   <span className="text-red-500">*</span> は必須項目です。
                 </CardDescription>
@@ -255,7 +255,7 @@ export default function ContactPage() {
                     <Button 
                       type="submit" 
                       disabled={contactMutation.isPending}
-                      className="w-full md:w-auto"
+                      className="w-full md:w-auto arigato-button"
                     >
                       {contactMutation.isPending ? (
                         <>処理中...</>
@@ -268,8 +268,8 @@ export default function ContactPage() {
                     </Button>
                   </div>
 
-                  <div className="text-sm text-gray-600 bg-gray-50 p-4 rounded-lg">
-                    <p className="font-medium mb-2">個人情報の取り扱いについて</p>
+                  <div className="text-sm text-stone-600 bg-stone-50 p-4 rounded-xl border border-stone-200">
+                    <p className="font-medium mb-2 text-stone-800">個人情報の取り扱いについて</p>
                     <p>
                       ご入力いただいた個人情報は、お問い合わせの回答のみに使用し、
                       第三者に提供することはございません。
