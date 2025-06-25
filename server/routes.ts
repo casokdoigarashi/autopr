@@ -332,27 +332,50 @@ ${content}
             
           case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
           case 'application/msword':
-            // Extract text from Word documents using mammoth
-            const wordResult = await mammoth.extractRawText({ path: file.path });
-            extractedText = wordResult.value;
+            try {
+              // Extract text from Word documents using mammoth
+              const wordResult = await mammoth.extractRawText({ path: file.path });
+              extractedText = wordResult.value || '';
+              if (extractedText.trim().length === 0) {
+                extractedText = `Wordファイル「${file.originalname}」を読み込みました。内容を手動で入力してください。`;
+              }
+            } catch (wordError) {
+              console.error('Word extraction error:', wordError);
+              extractedText = `Wordファイル「${file.originalname}」の処理でエラーが発生しました。手動で入力してください。`;
+            }
             break;
             
           case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
           case 'application/vnd.ms-excel':
-            // Extract text from Excel files using xlsx
-            const workbook = XLSX.readFile(file.path);
-            let excelText = "";
-            workbook.SheetNames.forEach(sheetName => {
-              const sheet = workbook.Sheets[sheetName];
-              const sheetData = XLSX.utils.sheet_to_txt(sheet);
-              excelText += `シート: ${sheetName}\n${sheetData}\n\n`;
-            });
-            extractedText = excelText;
+            try {
+              // Extract text from Excel files using xlsx
+              const workbook = XLSX.readFile(file.path);
+              let excelText = "";
+              workbook.SheetNames.forEach(sheetName => {
+                const sheet = workbook.Sheets[sheetName];
+                const sheetData = XLSX.utils.sheet_to_txt(sheet);
+                if (sheetData && sheetData.trim().length > 0) {
+                  excelText += `シート: ${sheetName}\n${sheetData}\n\n`;
+                }
+              });
+              extractedText = excelText || `Excelファイル「${file.originalname}」を読み込みました。内容を手動で入力してください。`;
+            } catch (excelError) {
+              console.error('Excel extraction error:', excelError);
+              extractedText = `Excelファイル「${file.originalname}」の処理でエラーが発生しました。手動で入力してください。`;
+            }
             break;
             
           case 'text/plain':
-            // Read plain text files
-            extractedText = fs.readFileSync(file.path, 'utf-8');
+            try {
+              // Read plain text files
+              extractedText = fs.readFileSync(file.path, 'utf-8');
+              if (!extractedText || extractedText.trim().length === 0) {
+                extractedText = `テキストファイル「${file.originalname}」を読み込みました。内容を手動で入力してください。`;
+              }
+            } catch (textError) {
+              console.error('Text file read error:', textError);
+              extractedText = `テキストファイル「${file.originalname}」の読み込みでエラーが発生しました。手動で入力してください。`;
+            }
             break;
             
           default:
@@ -378,7 +401,7 @@ ${content}
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error('Document extraction failed:', errorMessage);
+      console.error('Document extraction failed:', errorMessage, error);
       res.status(500).json({ message: "Document extraction failed", error: errorMessage });
     }
   });

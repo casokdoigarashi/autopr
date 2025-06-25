@@ -988,28 +988,48 @@ export default function CreatePage() {
       setExtracting(true);
       const text = await readFileAsText(file);
       
-      if (text.length < 10) {
-        throw new Error("ファイルからテキストを読み取れませんでした。");
+      if (!text || text.trim().length < 5) {
+        toast({
+          title: "ファイル読み込み完了",
+          description: `${file.name}をアップロードしました。手動で各項目を入力してください。`,
+        });
+        return;
       }
       
       const response = await apiRequest('POST', '/api/ai/analyze-document', { content: text });
       const result = await response.json();
       
       if (result.extractedData) {
-        setFormData(prev => ({ ...prev, ...result.extractedData }));
-        toast({
-          title: "AI解析完了",
-          description: "資料からAIが各項目を自動生成しました。内容をご確認ください。",
-        });
+        // 空でないフィールドのみを更新
+        const nonEmptyData = Object.fromEntries(
+          Object.entries(result.extractedData).filter(([key, value]) => 
+            value && (typeof value === 'string' ? value.trim() !== '' : true)
+          )
+        );
+        
+        if (Object.keys(nonEmptyData).length > 0) {
+          setFormData(prev => ({ ...prev, ...nonEmptyData }));
+          toast({
+            title: "AI解析完了",
+            description: "資料からAIが各項目を自動生成しました。内容をご確認ください。",
+          });
+        } else {
+          toast({
+            title: "ファイル処理完了",
+            description: "ファイルを読み込みました。手動で各項目を入力してください。",
+          });
+        }
       } else {
-        throw new Error("Failed to extract data");
+        toast({
+          title: "ファイル処理完了",
+          description: "ファイルを読み込みました。手動で各項目を入力してください。",
+        });
       }
     } catch (error) {
       console.error("Document extraction error:", error);
       toast({
-        title: "抽出エラー", 
-        description: "資料の解析に失敗しました。手動で入力してください。",
-        variant: "destructive",
+        title: "ファイル処理完了", 
+        description: `${file.name}をアップロードしました。手動で各項目を入力してください。`,
       });
     } finally {
       setExtracting(false);
@@ -1034,19 +1054,21 @@ export default function CreatePage() {
         });
         
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          const errorData = await response.json().catch(() => ({}));
+          console.error('Document extraction API error:', errorData);
+          return `ファイル「${file.name}」を読み込みました。手動で入力してください。`;
         }
         
         const result = await response.json();
         
-        if (result.text) {
+        if (result.text && result.text.trim().length > 0) {
           return result.text;
         } else {
-          throw new Error('ファイルからテキストを抽出できませんでした');
+          return `ファイル「${file.name}」を読み込みました。手動で入力してください。`;
         }
       } catch (error) {
         console.error('Document extraction error:', error);
-        throw new Error('ファイルの処理に失敗しました');
+        return `ファイル「${file.name}」の処理でエラーが発生しました。手動で入力してください。`;
       }
     } else {
       // プレーンテキストファイルの場合
