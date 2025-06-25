@@ -312,6 +312,77 @@ ${content}
     }
   });
 
+  // Document extraction API - handles PDF, Word, Excel files
+  app.post("/api/extract-document", upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const file = req.file;
+      let extractedText = "";
+
+      try {
+        switch (file.mimetype) {
+          case 'application/pdf':
+            // For PDF files, we'll use a simpler approach for now
+            // In production, you would use a proper PDF parsing library
+            extractedText = `PDFファイル「${file.originalname}」がアップロードされました。手動でフィールドを入力してください。`;
+            break;
+            
+          case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+          case 'application/msword':
+            // Extract text from Word documents using mammoth
+            const wordResult = await mammoth.extractRawText({ path: file.path });
+            extractedText = wordResult.value;
+            break;
+            
+          case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+          case 'application/vnd.ms-excel':
+            // Extract text from Excel files using xlsx
+            const workbook = XLSX.readFile(file.path);
+            let excelText = "";
+            workbook.SheetNames.forEach(sheetName => {
+              const sheet = workbook.Sheets[sheetName];
+              const sheetData = XLSX.utils.sheet_to_txt(sheet);
+              excelText += `シート: ${sheetName}\n${sheetData}\n\n`;
+            });
+            extractedText = excelText;
+            break;
+            
+          case 'text/plain':
+            // Read plain text files
+            extractedText = fs.readFileSync(file.path, 'utf-8');
+            break;
+            
+          default:
+            throw new Error(`Unsupported file type: ${file.mimetype}`);
+        }
+
+        // Clean up uploaded file
+        fs.unlinkSync(file.path);
+
+        if (!extractedText || extractedText.trim().length === 0) {
+          throw new Error("No text could be extracted from the file");
+        }
+
+        res.json({ text: extractedText });
+
+      } catch (extractionError) {
+        // Clean up file on error
+        if (fs.existsSync(file.path)) {
+          fs.unlinkSync(file.path);
+        }
+        throw extractionError;
+      }
+
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Document extraction failed:', errorMessage);
+      res.status(500).json({ message: "Document extraction failed", error: errorMessage });
+    }
+  });
+
   // File upload
   app.post("/api/upload", upload.array("files", 10), async (req, res) => {
     try {
