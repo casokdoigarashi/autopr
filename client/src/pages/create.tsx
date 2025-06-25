@@ -1017,12 +1017,18 @@ export default function CreatePage() {
   };
 
   const readFileAsText = async (file: File): Promise<string> => {
-    if (file.type === 'application/pdf') {
-      const formData = new FormData();
-      formData.append('file', file);
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // PDF, Word, Excelファイルは専用のAPIで処理
+    if (file.type === 'application/pdf' || 
+        file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+        file.type === 'application/msword' ||
+        file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+        file.type === 'application/vnd.ms-excel') {
       
       try {
-        const response = await fetch('/api/extract-pdf', {
+        const response = await fetch('/api/extract-document', {
           method: 'POST',
           body: formData,
         });
@@ -1036,13 +1042,14 @@ export default function CreatePage() {
         if (result.text) {
           return result.text;
         } else {
-          throw new Error('PDFからテキストを抽出できませんでした');
+          throw new Error('ファイルからテキストを抽出できませんでした');
         }
       } catch (error) {
-        console.error('PDF extraction error:', error);
-        throw new Error('PDFファイルの処理に失敗しました');
+        console.error('Document extraction error:', error);
+        throw new Error('ファイルの処理に失敗しました');
       }
     } else {
+      // プレーンテキストファイルの場合
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -1138,13 +1145,13 @@ export default function CreatePage() {
                   <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <Label>プレスリリース用資料（PDF・テキスト）</Label>
+                    <Label>プレスリリース用資料（PDF・Word・Excel・テキスト）</Label>
                     <div className="mt-2">
                       <input
                         type="file"
                         ref={sourceDocumentInputRef}
                         onChange={(e) => handleSourceDocumentUpload(e.target.files)}
-                        accept=".pdf,.txt,.doc,.docx"
+                        accept=".pdf,.txt,.doc,.docx,.xlsx,.xls"
                         className="hidden"
                       />
                       <Button
