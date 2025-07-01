@@ -1401,32 +1401,174 @@ export default function CreatePage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>概要</CardTitle>
+                <CardTitle>5. 概要</CardTitle>
               </CardHeader>
               <CardContent>
+                {/* カテゴリー別の概要関連項目 */}
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="productServiceName">
-                      製品・サービス名 <span className="text-blue-600">*</span>
-                    </Label>
-                    <Input
-                      id="productServiceName"
-                      placeholder="製品・サービスの名称"
-                      value={formData.productServiceName}
-                      onChange={(e) => handleInputChange('productServiceName', e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="pricing">
-                      価格 <span className="text-blue-600">*</span>
-                    </Label>
-                    <Input
-                      id="pricing"
-                      placeholder="価格設定"
-                      value={formData.pricing}
-                      onChange={(e) => handleInputChange('pricing', e.target.value)}
-                    />
-                  </div>
+                  {formData.category === "新製品" || formData.category === "新サービス" ? (
+                    <>
+                      <div>
+                        <Label htmlFor="productServiceName">
+                          製品・サービス名 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="productServiceName"
+                          placeholder="製品・サービスの名称"
+                          value={formData.productServiceName}
+                          onChange={(e) => handleInputChange('productServiceName', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="pricing">
+                          価格 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="pricing"
+                          placeholder="価格設定"
+                          value={formData.pricing}
+                          onChange={(e) => handleInputChange('pricing', e.target.value)}
+                        />
+                      </div>
+                    </>
+                  ) : formData.category === "イベント・キャンペーン" ? (
+                    <>
+                      <div>
+                        <Label htmlFor="eventLocation">
+                          開催場所 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="eventLocation"
+                          placeholder="開催場所・会場"
+                          value={formData.eventLocation}
+                          onChange={(e) => handleInputChange('eventLocation', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="eventCost">
+                          参加費用
+                        </Label>
+                        <Input
+                          id="eventCost"
+                          placeholder="参加費・入場料"
+                          value={formData.eventCost}
+                          onChange={(e) => handleInputChange('eventCost', e.target.value)}
+                        />
+                      </div>
+                    </>
+                  ) : formData.category === "業務提携" ? (
+                    <>
+                      <div>
+                        <Label htmlFor="effectiveDate">
+                          提携開始日 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="effectiveDate"
+                          type="date"
+                          value={formData.effectiveDate}
+                          onChange={(e) => handleInputChange('effectiveDate', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="stakeholderImpact">
+                          提携相手企業
+                        </Label>
+                        <Input
+                          id="stakeholderImpact"
+                          placeholder="提携相手企業名"
+                          value={formData.stakeholderImpact}
+                          onChange={(e) => handleInputChange('stakeholderImpact', e.target.value)}
+                        />
+                      </div>
+                    </>
+                  ) : formData.category === "人事" ? (
+                    <>
+                      <div>
+                        <Label htmlFor="effectiveDate">
+                          実施日 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="effectiveDate"
+                          type="date"
+                          value={formData.effectiveDate}
+                          onChange={(e) => handleInputChange('effectiveDate', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="targetUser">
+                          対象者
+                        </Label>
+                        <Input
+                          id="targetUser"
+                          placeholder="対象社員・求職者"
+                          value={formData.targetUser}
+                          onChange={(e) => handleInputChange('targetUser', e.target.value)}
+                        />
+                      </div>
+                    </>
+                  ) : formData.category === "決算" ? (
+                    <>
+                      <div>
+                        <Label htmlFor="effectiveDate">
+                          決算期間 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="effectiveDate"
+                          type="date"
+                          value={formData.effectiveDate}
+                          onChange={(e) => handleInputChange('effectiveDate', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="targetUser">
+                          対象者
+                        </Label>
+                        <Input
+                          id="targetUser"
+                          placeholder="株主・投資家"
+                          value={formData.targetUser}
+                          onChange={(e) => handleInputChange('targetUser', e.target.value)}
+                        />
+                      </div>
+                    </>
+                  ) : formData.category === "調査・レポート" ? (
+                    <>
+                      <div>
+                        <Label htmlFor="targetUser">
+                          調査対象 <span className="text-blue-600">*</span>
+                        </Label>
+                        <Input
+                          id="targetUser"
+                          placeholder="調査対象・範囲"
+                          value={formData.targetUser}
+                          onChange={(e) => handleInputChange('targetUser', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="effectiveDate">
+                          調査実施期間
+                        </Label>
+                        <Input
+                          id="effectiveDate"
+                          type="date"
+                          value={formData.effectiveDate}
+                          onChange={(e) => handleInputChange('effectiveDate', e.target.value)}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      <Label htmlFor="targetUser">
+                        対象・関係者
+                      </Label>
+                      <Input
+                        id="targetUser"
+                        placeholder="対象者・関係者"
+                        value={formData.targetUser}
+                        onChange={(e) => handleInputChange('targetUser', e.target.value)}
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2">
@@ -1457,119 +1599,6 @@ export default function CreatePage() {
                     onChange={(e) => handleInputChange('overview', e.target.value)}
                   />
                   <div className="text-sm text-gray-500 mt-1">{formData.overview.length}/400文字</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>詳細</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <Label htmlFor="background">
-                        背景（200文字以内） <span className="text-blue-600">*</span>
-                      </Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => generateFieldContent('background')}
-                        disabled={generatingField === 'background'}
-                      >
-                        {generatingField === 'background' ? (
-                          <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                        ) : (
-                          <Sparkles className="w-4 h-4 mr-1" />
-                        )}
-                        AI生成
-                      </Button>
-                    </div>
-                    <Textarea
-                      id="background"
-                      placeholder="製品・サービス開発の背景"
-                      maxLength={200}
-                      rows={4}
-                      value={formData.background}
-                      onChange={(e) => handleInputChange('background', e.target.value)}
-                    />
-                    <div className="text-sm text-gray-500 mt-1">{formData.background.length}/200文字</div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <Label htmlFor="productDetails">
-                        製品・サービス詳細（300文字以内） <span className="text-blue-600">*</span>
-                      </Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => generateFieldContent('productDetails')}
-                        disabled={generatingField === 'productDetails'}
-                      >
-                        {generatingField === 'productDetails' ? (
-                          <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                        ) : (
-                          <Sparkles className="w-4 h-4 mr-1" />
-                        )}
-                        AI生成
-                      </Button>
-                    </div>
-                    <Textarea
-                      id="productDetails"
-                      placeholder="製品・サービスの詳細説明"
-                      maxLength={300}
-                      rows={5}
-                      value={formData.productDetails}
-                      onChange={(e) => handleInputChange('productDetails', e.target.value)}
-                    />
-                    <div className="text-sm text-gray-500 mt-1">{formData.productDetails.length}/300文字</div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <Label htmlFor="features">
-                        特徴・強み（300文字以内） <span className="text-blue-600">*</span>
-                      </Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => generateFieldContent('features')}
-                        disabled={generatingField === 'features'}
-                      >
-                        {generatingField === 'features' ? (
-                          <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                        ) : (
-                          <Sparkles className="w-4 h-4 mr-1" />
-                        )}
-                        AI生成
-                      </Button>
-                    </div>
-                    <Textarea
-                      id="features"
-                      placeholder="主な特徴や競合優位性"
-                      maxLength={300}
-                      rows={5}
-                      value={formData.features}
-                      onChange={(e) => handleInputChange('features', e.target.value)}
-                    />
-                    <div className="text-sm text-gray-500 mt-1">{formData.features.length}/300文字</div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="specifications">仕様</Label>
-                    <Textarea
-                      id="specifications"
-                      placeholder="技術仕様・スペック等"
-                      rows={3}
-                      value={formData.specifications}
-                      onChange={(e) => handleInputChange('specifications', e.target.value)}
-                    />
-                  </div>
                 </div>
               </CardContent>
             </Card>
