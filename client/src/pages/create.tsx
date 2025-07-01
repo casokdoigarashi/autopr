@@ -76,34 +76,44 @@ interface FormData {
   announcementType: string;
   effectiveDate: string;
   stakeholderImpact: string;
+  // イベント・キャンペーン用追加フィールド
+  eventHighlights: string;
+  eventBenefits: string;
+  eventOrganizers: string;
+  eventSponsors: string;
+  eventParticipationMethod: string;
+  eventCost: string;
 }
 
 // カテゴリごとのフィールド定義
 const categoryFields = {
   "新製品": [
     "productServiceName", "overview", "targetUser", "background", "productDetails", 
-    "features", "specifications", "pricing", "salesChannel", "releaseSchedule"
+    "features", "specifications", "pricing", "salesChannel", "releaseSchedule",
+    "competitiveAdvantage", "useCases"
   ],
   "新サービス": [
     "productServiceName", "overview", "targetUser", "background", "productDetails", 
-    "features", "serviceType", "serviceScope", "availabilityArea", "pricing"
+    "features", "serviceType", "serviceScope", "availabilityArea", "pricing",
+    "competitiveAdvantage", "useCases"
   ],
   "業務提携": [
     "overview", "background", "targetUser", "productDetails", "features", 
     "effectiveDate", "stakeholderImpact", "futureExpansion"
   ],
   "人事": [
-    "overview", "background", "targetUser", "productDetails", "features",
-    "effectiveDate", "stakeholderImpact"
+    "overview", "background", "productDetails", "effectiveDate", 
+    "stakeholderImpact", "targetUser"
   ],
   "決算": [
-    "overview", "background", "targetUser", "productDetails", "features",
-    "effectiveDate", "stakeholderImpact"
+    "overview", "background", "productDetails", "effectiveDate", 
+    "stakeholderImpact", "targetUser", "features"
   ],
   "イベント・キャンペーン": [
-    "overview", "eventLocation", "eventStartDate", "eventEndDate", "eventTime",
-    "eventCapacity", "eventRegistration", "eventFormat", "targetUser", "background",
-    "productDetails", "features"
+    "overview", "eventHighlights", "eventBenefits", "eventOrganizers", "eventSponsors",
+    "eventLocation", "eventStartDate", "eventEndDate", "eventTime", "eventCapacity", 
+    "eventRegistration", "eventFormat", "eventParticipationMethod", "eventCost", 
+    "targetUser", "background"
   ],
   "調査・レポート": [
     "overview", "background", "targetUser", "productDetails", "features",
@@ -180,6 +190,13 @@ export default function CreatePage() {
     announcementType: "",
     effectiveDate: "",
     stakeholderImpact: "",
+    // イベント・キャンペーン用追加フィールド
+    eventHighlights: "",
+    eventBenefits: "",
+    eventOrganizers: "",
+    eventSponsors: "",
+    eventParticipationMethod: "",
+    eventCost: "",
   });
 
   const [extracting, setExtracting] = useState(false);
@@ -893,10 +910,21 @@ export default function CreatePage() {
       },
       "イベント・キャンペーン": {
         overview: "イベント概要（350-400文字）",
-        productDetails: "イベント詳細（280-300文字）",
+        eventHighlights: "見どころ・ハイライト",
+        eventBenefits: "特典・メリット",
+        eventOrganizers: "主催者・運営",
+        eventSponsors: "協力・スポンサー",
         background: "開催背景・目的",
         targetUser: "参加対象者",
-        features: "イベント特徴・魅力"
+        eventLocation: "開催場所",
+        eventStartDate: "開始日",
+        eventEndDate: "終了日",
+        eventTime: "開催時間",
+        eventCapacity: "定員",
+        eventRegistration: "申込方法",
+        eventFormat: "開催形式（オンライン/オフライン）",
+        eventParticipationMethod: "参加方法",
+        eventCost: "参加費用"
       },
       "調査・レポート": {
         overview: "調査概要（350-400文字）",
@@ -941,6 +969,12 @@ export default function CreatePage() {
       eventCapacity: "定員",
       eventRegistration: "申込方法",
       eventFormat: "開催形式（オンライン/オフライン）",
+      eventHighlights: "見どころ・ハイライト",
+      eventBenefits: "特典・メリット",
+      eventOrganizers: "主催者・運営",
+      eventSponsors: "協力・スポンサー",
+      eventParticipationMethod: "参加方法",
+      eventCost: "参加費用",
       announcementType: "発表種別",
       effectiveDate: "実施日",
       stakeholderImpact: "ステークホルダーへの影響",
