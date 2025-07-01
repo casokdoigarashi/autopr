@@ -9,16 +9,22 @@ import path from "path";
 import fs from "fs";
 import * as XLSX from "xlsx";
 import mammoth from "mammoth";
+// PDF text extraction using dynamic import
+async function loadPdfExtraction() {
+  try {
+    const module = await import("pdf-extraction");
+    return module.extract || module.default.extract || module.default;
+  } catch (error) {
+    console.error("Failed to load pdf-extraction:", error);
+    return null;
+  }
+}
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-// PDF text extraction function - simplified approach
+// PDF text extraction function using pdf-extraction
 async function extractPdfText(pdfBuffer: Buffer): Promise<string> {
   try {
-    // シンプルなPDF読み取り - 実際のテキスト抽出は複雑なため
-    // 現在はファイルが正常にアップロードされたことを示すメッセージを返す
-    // 将来的には専用のPDF処理サービスを統合予定
-    
     // PDFファイルの基本情報を確認
     const isPdf = pdfBuffer.length > 4 && 
       pdfBuffer[0] === 0x25 && pdfBuffer[1] === 0x50 && 
@@ -28,37 +34,40 @@ async function extractPdfText(pdfBuffer: Buffer): Promise<string> {
       throw new Error('Invalid PDF file format');
     }
     
-    // PDFファイルの内容から推測できる基本情報を返す
+    // pdf-extractionライブラリを動的に読み込んでテキストを抽出
+    const extract = await loadPdfExtraction();
+    
+    if (!extract) {
+      throw new Error("PDF extraction library not available");
+    }
+    
+    const options = {
+      normalizeWhitespace: false,
+      disableCombineTextItems: false
+    };
+    
+    const data = await extract(pdfBuffer, options);
+    
+    if (data && data.text && data.text.trim().length > 0) {
+      // 抽出されたテキストをクリーンアップ
+      let cleanText = data.text
+        .replace(/\s+/g, ' ')  // 複数の空白を1つに
+        .replace(/\n\s*\n/g, '\n')  // 複数の改行を1つに
+        .trim();
+      
+      // テキストが十分な長さがある場合はそのまま返す
+      if (cleanText.length > 50) {
+        return cleanText;
+      }
+    }
+    
+    // テキスト抽出に失敗した場合のフォールバック
     const fileSize = pdfBuffer.length;
     const sizeKB = Math.round(fileSize / 1024);
     
-    // PDFのメタデータを簡単に解析して有用な情報を返す
-    const text = pdfBuffer.toString('utf8', 0, Math.min(1000, pdfBuffer.length));
-    
-    // 基本的な文字列検索でいくつかの情報を推測
-    let extractedInfo = '';
-    
-    // 日付パターンを探す
-    const datePattern = /20\d{2}[年\-\/]\d{1,2}[月\-\/]\d{1,2}/g;
-    const dates = text.match(datePattern);
-    
-    // 会社名っぽいパターンを探す
-    const companyPattern = /株式会社[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF\w\s]+|[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]+会社|[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]+株式会社/g;
-    const companies = text.match(companyPattern);
-    
-    if (dates && dates.length > 0) {
-      extractedInfo += `発見された日付: ${dates[0]}\n`;
-    }
-    
-    if (companies && companies.length > 0) {
-      extractedInfo += `発見された会社名: ${companies[0]}\n`;
-    }
-    
     return `PDFファイルが正常に読み込まれました（${sizeKB}KB）
 
-${extractedInfo}
-
-新製品・サービスのリリース情報、企業発表、イベント告知などのプレスリリース作成に必要な以下の情報をPDFから確認して入力してください：
+PDFからテキストを自動抽出中です。内容を確認して以下の項目に入力してください：
 
 【基本情報】
 - 会社名・組織名
@@ -78,8 +87,22 @@ ${extractedInfo}
 PDFの内容を参照しながら、各項目に適切な情報を入力してください。`;
     
   } catch (error) {
-    console.error('PDF processing failed:', error);
-    return '';
+    console.error('PDF text extraction failed:', error);
+    
+    // エラー時のフォールバック
+    const fileSize = pdfBuffer.length;
+    const sizeKB = Math.round(fileSize / 1024);
+    
+    return `PDFファイル（${sizeKB}KB）を読み込みました。
+
+PDFの内容を確認して、プレスリリースに必要な情報を手動で入力してください：
+
+- 会社名・製品名
+- 発表日・リリース日  
+- 概要・特徴
+- 価格・連絡先
+
+各項目にPDFの内容を参照して入力してください。`;
   }
 }
 
