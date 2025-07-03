@@ -1242,17 +1242,18 @@ export default function CreatePage() {
               </CardContent>
             </Card>
 
-                {/* カテゴリ別動的フィールド表示 */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Type className="w-5 h-5" />
-                      3. {formData.category}向け入力項目
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {getCurrentCategoryFields().map((fieldName) => (
+            {/* カテゴリ別動的フィールド表示 */}
+            {formData.category && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Type className="w-5 h-5" />
+                    3. {formData.category}向け入力項目
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {getCurrentCategoryFields().map((fieldName) => (
                         <div key={fieldName} className="col-span-1">
                           <Label htmlFor={fieldName}>
                             {getFieldLabel(fieldName, formData.category)}
@@ -1310,8 +1311,9 @@ export default function CreatePage() {
                     </div>
                   </CardContent>
                 </Card>
+            )}
 
-                {/* 基本情報 */}
+            {/* 基本情報 */}
                 <Card>
                   <CardHeader>
                     <CardTitle>4. 基本情報</CardTitle>
