@@ -320,6 +320,218 @@ ${mediaStyleInstruction}
     }
   });
 
+  // Genre conversion API
+  app.post("/api/ai/convert-to-genre", async (req, res) => {
+    try {
+      const { originalContent, targetGenre, company, category, mediaType } = req.body;
+      
+      if (!originalContent || !targetGenre || !company) {
+        return res.status(400).json({ message: "Original content, target genre, and company are required" });
+      }
+
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      
+      // ジャンル別最適化プロンプト
+      const genrePrompts = {
+        "ニュース・報道": `
+速報性と信頼性を重視し、以下の要素を強調してください：
+- ニュース価値と社会的影響度
+- 客観的な事実と数値データ
+- タイムリー性と緊急性
+- 5W1Hの明確化
+- 記者が取り上げたくなる角度`,
+        
+        "ビジネス・経済": `
+ビジネス観点から以下を重視してください：
+- 市場への影響とビジネスインパクト
+- 収益性と投資価値
+- 業界動向と競合分析
+- 経済効果と雇用創出
+- 株主・投資家にとっての価値`,
+        
+        "テクノロジー・IT": `
+技術革新の観点から以下を強調してください：
+- 技術的な革新性と先進性
+- デジタル化・DXへの貢献
+- AI・IoT・クラウド活用
+- 未来性と可能性
+- 開発者・エンジニアにとっての興味`,
+        
+        "ライフスタイル": `
+日常生活の向上という観点から以下を重視してください：
+- 生活の質（QOL）向上
+- 利便性と快適性
+- トレンド性とおしゃれ感
+- 時短・効率化効果
+- SNS映えと話題性`,
+        
+        "ファッション・美容": `
+ファッション・美容の観点から以下を強調してください：
+- デザイン性とスタイリッシュさ
+- トレンド感と流行性
+- 美的価値と見た目の魅力
+- 個性とself-expression
+- インフルエンサーが注目する要素`,
+        
+        "グルメ・食品": `
+食の観点から以下を重視してください：
+- 味覚と食体験の魅力
+- 健康性と栄養価値
+- 話題性とSNS映え
+- 食文化と地域性
+- 食べたくなる・試したくなる要素`,
+        
+        "健康・医療": `
+健康・医療の観点から以下を強調してください：
+- 健康効果と医学的根拠
+- 安全性と副作用の少なさ
+- 予防・改善効果
+- 科学的データと研究結果
+- 医療従事者が推奨する理由`,
+        
+        "教育・学習": `
+教育・学習の観点から以下を重視してください：
+- 学習効果と教育価値
+- スキル向上と能力開発
+- 知識習得と理解促進
+- 教育者・学習者にとってのメリット
+- 人材育成への貢献`,
+        
+        "エンターテイメント": `
+エンターテイメントの観点から以下を強調してください：
+- 楽しさと面白さ
+- 体験価値とワクワク感
+- 話題性とバズる要素
+- 非日常感と特別感
+- ファンが喜ぶポイント`,
+        
+        "スポーツ・フィットネス": `
+スポーツ・フィットネスの観点から以下を重視してください：
+- パフォーマンス向上効果
+- 運動効果と体力向上
+- 競技性とスポーツへの応用
+- アスリート・愛好者にとっての価値
+- 健康促進と体づくり`,
+        
+        "旅行・観光": `
+旅行・観光の観点から以下を強調してください：
+- 体験価値と思い出作り
+- 非日常性と特別感
+- 発見と冒険の要素
+- 写真映えと記録性
+- 旅行者が興味を持つポイント`,
+        
+        "アート・文化": `
+アート・文化の観点から以下を重視してください：
+- 芸術性と美的価値
+- 文化的意義と歴史性
+- 創造性と表現力
+- アート愛好者が注目する要素
+- 文化発信と社会への影響`,
+        
+        "家庭・育児": `
+家庭・育児の観点から以下を強調してください：
+- 家族の絆と幸せ
+- 子育て支援と成長サポート
+- 安心・安全性
+- 親子関係の向上
+- 家庭生活の充実`,
+        
+        "インテリア・住まい": `
+インテリア・住まいの観点から以下を重視してください：
+- 快適性と居住性
+- デザイン性と美観
+- 機能性と利便性
+- 空間演出と雰囲気作り
+- 住環境の向上`,
+        
+        "自動車・乗り物": `
+自動車・乗り物の観点から以下を強調してください：
+- 性能と機能性
+- 安全性と信頼性
+- 先進技術と革新性
+- 運転体験と乗り心地
+- カーライフの向上`,
+        
+        "ペット・動物": `
+ペット・動物の観点から以下を重視してください：
+- 動物愛護と福祉
+- ペットとの絆と愛情
+- 健康管理とケア
+- 愛らしさと癒し効果
+- ペット愛好者が喜ぶポイント`,
+        
+        "環境・サステナビリティ": `
+環境・サステナビリティの観点から以下を強調してください：
+- 環境配慮と地球への優しさ
+- 持続可能性とSDGs貢献
+- エコロジーと省エネ効果
+- 社会責任と未来への責任
+- 環境意識の高い人が支持する理由`,
+        
+        "金融・投資": `
+金融・投資の観点から以下を重視してください：
+- 資産価値と投資価値
+- リターンと収益性
+- リスク管理と安全性
+- 将来性と成長可能性
+- 投資家が注目する要素`
+      };
+
+      const genreInstruction = genrePrompts[targetGenre] || "ジャンルの特性に合わせて内容を最適化してください。";
+      
+      const prompt = `あなたは${targetGenre}分野の専門編集者です。既存のプレスリリース内容を${targetGenre}の読者・視聴者に最も響く形に変換してください。
+
+元の内容：
+タイトル: ${originalContent.title}
+概要: ${originalContent.overview}
+背景: ${originalContent.background}
+詳細: ${originalContent.productDetails}
+特徴: ${originalContent.features}
+対象者: ${originalContent.targetUser}
+
+会社名: ${company}
+カテゴリ: ${category || "一般"}
+媒体: ${mediaType || "一般"}
+
+${genreInstruction}
+
+以下の形式でJSONで回答してください：
+{
+  "title": "${targetGenre}向けに最適化されたタイトル（30文字以内、${targetGenre}で取り上げられやすい角度）",
+  "overview": "${targetGenre}読者に響く概要（350-400文字、${targetGenre}の価値観に合わせた表現）",
+  "background": "${targetGenre}の文脈で重要な背景説明（200-300文字）",
+  "productDetails": "${targetGenre}読者が知りたい詳細情報（280-300文字）",
+  "features": "${targetGenre}で評価される特徴・強み",
+  "targetUser": "${targetGenre}の観点での対象ユーザー"
+}
+
+重要：既存の事実は保持しつつ、${targetGenre}で最も注目され、取り上げられやすい角度で内容を再構成してください。`;
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const generatedContent = response.text();
+      
+      try {
+        // JSONレスポンスを解析
+        const jsonMatch = generatedContent.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const convertedContent = JSON.parse(jsonMatch[0]);
+          res.json({ convertedContent });
+        } else {
+          throw new Error("No JSON found in response");
+        }
+      } catch (parseError) {
+        console.error("JSON parse error:", parseError);
+        res.status(500).json({ message: "Failed to parse AI response" });
+      }
+      
+    } catch (error) {
+      console.error("Genre conversion error:", error);
+      res.status(500).json({ message: "Failed to convert to genre", error: (error as Error).message });
+    }
+  });
+
   // Document analysis API
   app.post("/api/ai/analyze-document", async (req, res) => {
     try {

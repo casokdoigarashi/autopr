@@ -85,6 +85,8 @@ interface FormData {
   eventCost: string;
   // 媒体別文章スタイル
   mediaType: string;
+  // ジャンル変換機能
+  targetGenre: string;
 }
 
 // カテゴリごとのフィールド定義
@@ -200,6 +202,7 @@ export default function CreatePage() {
     eventParticipationMethod: "",
     eventCost: "",
     mediaType: "",
+    targetGenre: "",
   });
 
   const [extracting, setExtracting] = useState(false);
@@ -897,6 +900,81 @@ export default function CreatePage() {
     return descriptions[mediaType] || "標準的な文章スタイルで生成されます";
   };
 
+  const getGenreDescription = (genre: string): string => {
+    const descriptions = {
+      "ニュース・報道": "速報性と信頼性を重視、社会的影響度やニュース価値を強調",
+      "ビジネス・経済": "市場インパクト、収益性、業界動向、投資価値を中心とした内容",
+      "テクノロジー・IT": "技術革新性、デジタル化、AI活用、未来性を前面に押し出し",
+      "ライフスタイル": "日常生活での利便性、生活の質向上、トレンド性を重視",
+      "ファッション・美容": "デザイン性、トレンド感、スタイリッシュさ、美的価値を強調",
+      "グルメ・食品": "味覚、食体験、健康性、話題性、SNS映えを重視",
+      "健康・医療": "健康効果、安全性、科学的根拠、予防・改善効果を中心に",
+      "教育・学習": "学習効果、教育価値、スキル向上、知識習得の観点から",
+      "エンターテイメント": "楽しさ、話題性、エンタメ価値、体験の魅力を前面に",
+      "スポーツ・フィットネス": "パフォーマンス向上、運動効果、競技性、体力向上を強調",
+      "旅行・観光": "体験価値、非日常性、発見、冒険、思い出作りを重視",
+      "アート・文化": "芸術性、文化的価値、創造性、表現力、美学を中心に",
+      "家庭・育児": "家族の絆、子育て支援、安心・安全、成長サポートを重視",
+      "インテリア・住まい": "快適性、デザイン性、機能性、空間演出を強調",
+      "自動車・乗り物": "性能、安全性、先進技術、運転体験を中心とした内容",
+      "ペット・動物": "動物愛護、ペットとの絆、健康管理、愛らしさを重視",
+      "環境・サステナビリティ": "環境配慮、持続可能性、エコロジー、社会責任を強調",
+      "金融・投資": "資産価値、投資効果、リスク管理、将来性を中心に"
+    };
+    return descriptions[genre] || "ジャンルに特化した観点で内容を最適化します";
+  };
+
+  const convertToGenre = async () => {
+    if (!formData.targetGenre || !formData.title || !formData.company) {
+      toast({
+        title: "変換エラー",
+        description: "ジャンル、タイトル、会社名を選択・入力してください。",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setGeneratingField('genre-conversion');
+    try {
+      const response = await apiRequest('POST', '/api/ai/convert-to-genre', {
+        originalContent: {
+          title: formData.title,
+          overview: formData.overview,
+          background: formData.background,
+          productDetails: formData.productDetails,
+          features: formData.features,
+          targetUser: formData.targetUser
+        },
+        targetGenre: formData.targetGenre,
+        company: formData.company,
+        category: formData.category,
+        mediaType: formData.mediaType
+      });
+      
+      const result = await response.json();
+      if (result.convertedContent) {
+        setFormData(prev => ({ 
+          ...prev, 
+          ...result.convertedContent,
+          title: result.convertedContent.title || prev.title
+        }));
+        toast({
+          title: "ジャンル変換完了",
+          description: `${formData.targetGenre}向けに内容を最適化しました。`,
+        });
+      }
+    } catch (error) {
+      console.error('Genre conversion error:', error);
+      toast({
+        title: "変換エラー",
+        description: "ジャンル変換に失敗しました。再度お試しください。",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingField(null);
+    }
+  };
+
   // カテゴリごとの動的フィールドを取得
   const getCurrentCategoryFields = () => {
     return categoryFields[formData.category as keyof typeof categoryFields] || [];
@@ -1264,13 +1342,98 @@ export default function CreatePage() {
               </CardContent>
             </Card>
 
+            {/* ジャンル変換セクション */}
+            {(formData.title && formData.company && formData.overview) && (
+              <Card className="arigato-card border-none bg-gradient-to-r from-purple-50 to-blue-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-stone-800">
+                    <Sparkles className="w-5 h-5 text-purple-700" />
+                    3. ジャンル特化変換（既存内容を最適化）
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="bg-purple-100 border border-purple-200 rounded-xl p-4">
+                      <div className="text-sm text-purple-800 font-medium mb-2">
+                        ✨ 作成済みのプレスリリースを特定ジャンルに最適化
+                      </div>
+                      <div className="text-xs text-purple-600">
+                        既存の内容を保持しながら、各ジャンルで取り上げられやすい角度で内容を再構成します
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="targetGenre">
+                        変換ジャンルを選択してください
+                      </Label>
+                      <Select value={formData.targetGenre} onValueChange={(value) => handleInputChange('targetGenre', value)}>
+                        <SelectTrigger className="mt-2">
+                          <SelectValue placeholder="ジャンルを選択してください" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ニュース・報道">ニュース・報道</SelectItem>
+                          <SelectItem value="ビジネス・経済">ビジネス・経済</SelectItem>
+                          <SelectItem value="テクノロジー・IT">テクノロジー・IT</SelectItem>
+                          <SelectItem value="ライフスタイル">ライフスタイル</SelectItem>
+                          <SelectItem value="ファッション・美容">ファッション・美容</SelectItem>
+                          <SelectItem value="グルメ・食品">グルメ・食品</SelectItem>
+                          <SelectItem value="健康・医療">健康・医療</SelectItem>
+                          <SelectItem value="教育・学習">教育・学習</SelectItem>
+                          <SelectItem value="エンターテイメント">エンターテイメント</SelectItem>
+                          <SelectItem value="スポーツ・フィットネス">スポーツ・フィットネス</SelectItem>
+                          <SelectItem value="旅行・観光">旅行・観光</SelectItem>
+                          <SelectItem value="アート・文化">アート・文化</SelectItem>
+                          <SelectItem value="家庭・育児">家庭・育児</SelectItem>
+                          <SelectItem value="インテリア・住まい">インテリア・住まい</SelectItem>
+                          <SelectItem value="自動車・乗り物">自動車・乗り物</SelectItem>
+                          <SelectItem value="ペット・動物">ペット・動物</SelectItem>
+                          <SelectItem value="環境・サステナビリティ">環境・サステナビリティ</SelectItem>
+                          <SelectItem value="金融・投資">金融・投資</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {formData.targetGenre && (
+                        <div className="mt-3 p-4 bg-purple-50 border border-purple-200 rounded-xl">
+                          <div className="text-sm text-purple-800 font-medium mb-2">
+                            <Sparkles className="w-4 h-4 inline mr-1" />
+                            {formData.targetGenre}での最適化ポイント
+                          </div>
+                          <div className="text-xs text-purple-600">
+                            {getGenreDescription(formData.targetGenre)}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {formData.targetGenre && (
+                      <Button
+                        type="button"
+                        onClick={convertToGenre}
+                        disabled={generatingField === 'genre-conversion'}
+                        className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                      >
+                        {generatingField === 'genre-conversion' ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            {formData.targetGenre}向けに変換中...
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            {formData.targetGenre}向けに最適化
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {formData.category && (
               <>
                 <Card className="arigato-card border-none">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-stone-800">
                       <FileUp className="w-5 h-5 text-blue-700" />
-                      3. 資料アップロード（自動入力）
+                      4. 資料アップロード（自動入力）
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -1391,7 +1554,7 @@ export default function CreatePage() {
             {/* 基本情報 */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>5. 基本情報</CardTitle>
+                    <CardTitle>6. 基本情報</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid md:grid-cols-2 gap-4">
