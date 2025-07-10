@@ -1144,7 +1144,7 @@ export default function CreatePage() {
       const result = await response.json();
       
       if (result.extractedData) {
-        // 空でないフィールドのみを更新
+        // 空でないフィールドのみを更新、ただし既存のカテゴリは保持
         const nonEmptyData = Object.fromEntries(
           Object.entries(result.extractedData).filter(([key, value]) => 
             value && (typeof value === 'string' ? value.trim() !== '' : true)
@@ -1152,7 +1152,12 @@ export default function CreatePage() {
         );
         
         if (Object.keys(nonEmptyData).length > 0) {
-          setFormData(prev => ({ ...prev, ...nonEmptyData }));
+          setFormData(prev => ({ 
+            ...prev, 
+            ...nonEmptyData,
+            // 既存のカテゴリが設定されている場合は保持
+            category: prev.category || nonEmptyData.category
+          }));
           toast({
             title: "AI解析完了",
             description: "資料からAIが各項目を自動生成しました。内容をご確認ください。",
@@ -1486,7 +1491,7 @@ export default function CreatePage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Type className="w-5 h-5" />
-                    3. {formData.category}向け入力項目
+                    5. {formData.category}向け入力項目
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
