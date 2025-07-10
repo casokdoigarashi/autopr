@@ -3,6 +3,9 @@ import { apiRequest } from "./queryClient";
 interface AIGenerationRequest {
   title: string;
   company: string;
+  mediaType?: string;
+  category?: string;
+  extractedText?: string;
 }
 
 interface AIGenerationResponse {

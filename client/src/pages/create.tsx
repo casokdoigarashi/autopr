@@ -83,6 +83,8 @@ interface FormData {
   eventSponsors: string;
   eventParticipationMethod: string;
   eventCost: string;
+  // 媒体別文章スタイル
+  mediaType: string;
 }
 
 // カテゴリごとのフィールド定義
@@ -197,6 +199,7 @@ export default function CreatePage() {
     eventSponsors: "",
     eventParticipationMethod: "",
     eventCost: "",
+    mediaType: "",
   });
 
   const [extracting, setExtracting] = useState(false);
@@ -305,16 +308,30 @@ export default function CreatePage() {
 
     setGeneratingField(fieldName);
     try {
-      const response = await aiGenerationMutation.mutateAsync({
+      const response = await apiRequest('POST', '/api/ai/generate-content', {
         title: formData.title,
-        company: formData.company
+        company: formData.company,
+        field: fieldName,
+        currentValue: formData[fieldName as keyof FormData],
+        mediaType: formData.mediaType,
+        category: formData.category
       });
       
-      if (response[fieldName]) {
-        setFormData(prev => ({ ...prev, [fieldName]: response[fieldName] }));
+      const result = await response.json();
+      if (result.content) {
+        setFormData(prev => ({ ...prev, [fieldName]: result.content }));
+        toast({
+          title: "AI生成完了",
+          description: `${fieldName}の内容を生成しました。`,
+        });
       }
     } catch (error) {
       console.error('Field generation error:', error);
+      toast({
+        title: "生成エラー",
+        description: "AI生成に失敗しました。再度お試しください。",
+        variant: "destructive",
+      });
     } finally {
       setGeneratingField(null);
     }
@@ -865,6 +882,21 @@ export default function CreatePage() {
     });
   };
 
+  const getMediaTypeDescription = (mediaType: string): string => {
+    const descriptions = {
+      "TV": "視覚的で分かりやすい表現、短い文章、エンターテイメント性を重視",
+      "新聞": "事実重視、客観的な文章、5W1Hを明確に、見出しを効果的に活用",
+      "ラジオ": "聞き取りやすい文章、音で理解できる表現、繰り返しを効果的に使用",
+      "雑誌": "詳細な説明、専門性の高い内容、読者層に合わせた文体",
+      "Web": "読みやすい構成、SEOを意識したキーワード、リンクしやすい文章",
+      "SNS": "短文でインパクト重視、ハッシュタグ活用、シェアされやすい文章",
+      "ブログ": "親しみやすい文体、個人的な視点、読者との距離感を近く",
+      "業界誌": "専門用語を適切に使用、業界関係者向けの詳細な技術情報",
+      "一般": "幅広い読者層に対応、バランスの取れた標準的な文章スタイル"
+    };
+    return descriptions[mediaType] || "標準的な文章スタイルで生成されます";
+  };
+
   // カテゴリごとの動的フィールドを取得
   const getCurrentCategoryFields = () => {
     return categoryFields[formData.category as keyof typeof categoryFields] || [];
@@ -1189,13 +1221,56 @@ export default function CreatePage() {
               </CardContent>
             </Card>
 
+            {/* 媒体選択セクション */}
+            <Card className="arigato-card border-none">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-stone-800">
+                  <FileText className="w-5 h-5 text-blue-700" />
+                  2. 媒体別文章スタイル選択
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="mediaType">
+                      対象媒体を選択してください（各媒体に適した文章スタイルで生成されます）
+                    </Label>
+                    <Select value={formData.mediaType} onValueChange={(value) => handleInputChange('mediaType', value)}>
+                      <SelectTrigger className="mt-2">
+                        <SelectValue placeholder="媒体を選択してください" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="TV">TV・テレビ番組</SelectItem>
+                        <SelectItem value="新聞">新聞</SelectItem>
+                        <SelectItem value="ラジオ">ラジオ</SelectItem>
+                        <SelectItem value="雑誌">雑誌</SelectItem>
+                        <SelectItem value="Web">Web・オンラインメディア</SelectItem>
+                        <SelectItem value="SNS">SNS・ソーシャルメディア</SelectItem>
+                        <SelectItem value="ブログ">ブログ・個人メディア</SelectItem>
+                        <SelectItem value="業界誌">業界誌・専門誌</SelectItem>
+                        <SelectItem value="一般">一般向け・汎用</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {formData.mediaType && (
+                      <div className="mt-3 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                        <div className="text-sm text-blue-800 font-medium mb-2">
+                          <Sparkles className="w-4 h-4 inline mr-1" />
+                          {getMediaTypeDescription(formData.mediaType)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {formData.category && (
               <>
                 <Card className="arigato-card border-none">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-stone-800">
                       <FileUp className="w-5 h-5 text-blue-700" />
-                      2. 資料アップロード（自動入力）
+                      3. 資料アップロード（自動入力）
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -1316,7 +1391,7 @@ export default function CreatePage() {
             {/* 基本情報 */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>4. 基本情報</CardTitle>
+                    <CardTitle>5. 基本情報</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid md:grid-cols-2 gap-4">

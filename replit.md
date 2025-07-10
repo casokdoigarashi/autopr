@@ -99,6 +99,7 @@ This is a full-stack web application for creating press releases using AI assist
 ## Changelog
 
 - June 25, 2025. Initial setup
+- July 10, 2025. Added media-specific writing style feature for TV, newspapers, radio, magazines, web, SNS, blogs, industry publications, and general audiences
 
 ## User Preferences
 

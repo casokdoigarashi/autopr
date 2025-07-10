@@ -205,13 +205,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI content generation
   app.post("/api/ai/generate-content", async (req, res) => {
     try {
-      const { title, company, field, currentValue } = req.body;
+      const { title, company, field, currentValue, mediaType, category } = req.body;
       
       if (!title || !company) {
         return res.status(400).json({ message: "Title and company are required" });
       }
 
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      
+      // 媒体別の文章スタイル指示を生成
+      const getMediaStyleInstruction = (mediaType: string): string => {
+        const styles = {
+          "TV": "視覚的で分かりやすい表現を使い、短い文章で構成し、エンターテイメント性を重視した親しみやすい文体で書いてください。専門用語は避け、一般視聴者に理解しやすい表現を心がけてください。",
+          "新聞": "事実を重視した客観的な文章で、5W1H（いつ、どこで、誰が、何を、なぜ、どのように）を明確にし、見出しを効果的に活用した正確で信頼性の高い文体で書いてください。",
+          "ラジオ": "聞き取りやすい文章構成で、音だけで理解できる表現を使い、重要なポイントの繰り返しを効果的に取り入れた、耳に残りやすい文体で書いてください。",
+          "雑誌": "詳細な説明と専門性の高い内容を含み、読者層に合わせた深掘りした情報を提供する文体で書いてください。背景情報や関連データも含めてください。",
+          "Web": "読みやすい構成でSEOを意識したキーワードを自然に含め、リンクやシェアされやすい構成を意識した、オンライン読者に適した文体で書いてください。",
+          "SNS": "短文でインパクトを重視し、ハッシュタグを効果的に活用し、シェアされやすい魅力的で拡散性の高い文体で書いてください。",
+          "ブログ": "親しみやすく個人的な視点を含めた文体で、読者との距離感を近くし、コメントや反応を促すような対話的な文体で書いてください。",
+          "業界誌": "専門用語を適切に使用し、業界関係者向けの詳細な技術情報や専門的な分析を含む、高度な専門性を持った文体で書いてください。",
+          "一般": "幅広い読者層に対応できるバランスの取れた標準的な文章スタイルで書いてください。"
+        };
+        return styles[mediaType] || styles["一般"];
+      };
+
+      const mediaStyleInstruction = mediaType ? getMediaStyleInstruction(mediaType) : "";
       
       let prompt = "";
       
@@ -222,7 +240,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             prompt = `プレスリリースの概要を作成してください。
 会社名：${company}
 タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
 現在の内容：${currentValue || "なし"}
+
+${mediaStyleInstruction}
 
 350-400文字程度で、製品・サービスの価値提案、ターゲットユーザー、主要機能・特徴を含む詳細で魅力的な概要を日本語で作成してください。読者の関心を引きつつ、具体的な情報を盛り込んでください。`;
             break;
@@ -230,7 +252,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             prompt = `プレスリリースの背景を作成してください。
 会社名：${company}
 タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
 現在の内容：${currentValue || "なし"}
+
+${mediaStyleInstruction}
 
 この製品・サービスが開発された背景や市場の状況について、200-300文字程度で日本語で説明してください。`;
             break;
@@ -238,7 +264,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             prompt = `製品・サービス詳細を作成してください。
 会社名：${company}
 タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
 現在の内容：${currentValue || "なし"}
+
+${mediaStyleInstruction}
 
 製品・サービスの具体的な内容、技術仕様、機能、使用方法、導入効果について、280-300文字程度で日本語で詳しく説明してください。技術的な特徴や独自性も含めて具体的に記述してください。`;
             break;
@@ -246,7 +276,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             prompt = `特徴・強みを作成してください。
 会社名：${company}
 タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
 現在の内容：${currentValue || "なし"}
+
+${mediaStyleInstruction}
 
 製品・サービスの主要な特徴や競合優位性について、箇条書きまたは段落形式で日本語で説明してください。`;
             break;
