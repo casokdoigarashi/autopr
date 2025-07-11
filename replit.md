@@ -101,6 +101,7 @@ This is a full-stack web application for creating press releases using AI assist
 - June 25, 2025. Initial setup
 - July 10, 2025. Added media-specific writing style feature for TV, newspapers, radio, magazines, web, SNS, blogs, industry publications, and general audiences
 - July 10, 2025. Added genre conversion feature with 18 specialized categories including News, Business, Technology, Lifestyle, Fashion, Food, Health, Education, Entertainment, Sports, Travel, Art, Family, Interior, Automotive, Pet, Environment, and Finance
+- July 11, 2025. Major PDF generation system overhaul: moved to server-side PDF creation with dedicated API endpoint, added professional fonts and templates, enhanced upload system with memory-based handling, expanded contact fields, and reorganized template structure
 
 ## User Preferences
 
