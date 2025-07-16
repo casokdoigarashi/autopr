@@ -380,7 +380,7 @@ async function insertText({
   y,
   regularfont,
   boldFont,
-  text = "",
+  text = " ",
   fontSize = DEFAULT_FONT_SIZE,
   bold = false,
   lineHeight = 1,
@@ -389,7 +389,9 @@ async function insertText({
   color = [0, 0, 0],
   maxWidth = 0,
 }: InsertTextParameters): Promise<InsertTextReturn> {
-  if (!text) return { width: 0, height: 0, position: { x, y } };
+  if (text == null) {
+    return { width: 0, height: 0, position: { x, y } };
+  }
 
   const { height: pageHeight } = page.getSize();
   let positionX = x;
