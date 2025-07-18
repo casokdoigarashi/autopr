@@ -248,6 +248,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const validatedData = pdfSchema.parse(json);
 
+        console.log(
+          "------------------- Generating PDF with data -------------------",
+        );
+        console.log(validatedData);
+        console.log(
+          "------------------------------------------------------------",
+        );
+
         const file = await generatePDF({
           ...validatedData,
           images: images.map((img) => img.buffer),
