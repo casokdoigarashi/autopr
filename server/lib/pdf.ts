@@ -1222,8 +1222,17 @@ export async function generatePDF(
   pdfDoc.setSubject("Press Release Document");
   pdfDoc.setProducer("");
   pdfDoc.setCreator("Press Release Generator");
-  pdfDoc.setCreationDate(new Date());
-  pdfDoc.setModificationDate(new Date());
+  
+  try {
+    const currentDate = new Date();
+    if (!isNaN(currentDate.getTime())) {
+      pdfDoc.setCreationDate(currentDate);
+      pdfDoc.setModificationDate(currentDate);
+    }
+  } catch (dateError) {
+    console.warn("Could not set PDF dates:", dateError);
+    // Continue without setting dates if there's an issue
+  }
 
   // ページを取得する
   const pages = pdfDoc.getPages();

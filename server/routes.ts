@@ -274,7 +274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error("Error creating press release:", errorMessage);
         res.status(400).json({
           message: "Invalid press release data",
-          error: JSON.parse(errorMessage),
+          error: errorMessage,
         });
       }
     },
