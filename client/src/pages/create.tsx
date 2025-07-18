@@ -78,7 +78,7 @@ export interface FormData {
   contactAddress: string;
   logo: File | null;
   images: File[];
-  sourceDocument: File | null;
+  sourceDocuments: File[];
   // イベント用フィールド
   eventLocation: string;
   eventStartDate: string;
@@ -253,7 +253,7 @@ export default function CreatePage() {
     contactAddress: "",
     logo: null,
     images: [],
-    sourceDocument: null,
+    sourceDocuments: [],
     // イベント用フィールド
     eventLocation: "",
     eventStartDate: "",
@@ -839,15 +839,35 @@ export default function CreatePage() {
 
   const handleSourceDocumentUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const file = files[0];
-    setFormData((prev) => ({ ...prev, sourceDocument: file }));
+    
+    const newFiles = Array.from(files);
+    const currentCount = formData.sourceDocuments.length;
+    const availableSlots = 5 - currentCount;
+    
+    if (newFiles.length > availableSlots) {
+      toast({
+        title: "アップロード制限",
+        description: `追加できる資料は${availableSlots}個までです。`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // 既存の資料に新しいファイルを追加
+    setFormData((prev) => ({ 
+      ...prev, 
+      sourceDocuments: [...prev.sourceDocuments, ...newFiles] 
+    }));
 
     toast({
       title: "資料をアップロードしました",
-      description: "AIが資料を解析して各項目を自動生成しています...",
+      description: `${newFiles.length}個の資料をアップロードしました。AIが解析中です...`,
     });
 
-    await extractDataFromDocument(file);
+    // 各ファイルを順番に解析
+    for (const file of newFiles) {
+      await extractDataFromDocument(file);
+    }
   };
 
   const extractDataFromDocument = async (file: File) => {
@@ -977,8 +997,11 @@ export default function CreatePage() {
     setFormData((prev) => ({ ...prev, logo: null }));
   };
 
-  const removeSourceDocument = () => {
-    setFormData((prev) => ({ ...prev, sourceDocument: null }));
+  const removeSourceDocument = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      sourceDocuments: prev.sourceDocuments.filter((_, i) => i !== index),
+    }));
   };
 
   return (
@@ -1227,7 +1250,7 @@ export default function CreatePage() {
                     <div className="space-y-4">
                       <div>
                         <Label>
-                          プレスリリース用資料（PDF・Word・Excel・テキスト）
+                          プレスリリース用資料（PDF・Word・Excel・テキスト、最大5個）
                         </Label>
                         <div className="mt-2">
                           <input
@@ -1237,6 +1260,7 @@ export default function CreatePage() {
                               handleSourceDocumentUpload(e.target.files)
                             }
                             accept=".pdf,.txt,.doc,.docx,.xlsx,.xls"
+                            multiple
                             className="hidden"
                           />
                           <Button
@@ -1244,7 +1268,7 @@ export default function CreatePage() {
                             onClick={() =>
                               sourceDocumentInputRef.current?.click()
                             }
-                            disabled={extracting}
+                            disabled={extracting || formData.sourceDocuments.length >= 5}
                             className="w-full border-dashed border-2 h-20"
                           >
                             {extracting ? (
@@ -1255,22 +1279,30 @@ export default function CreatePage() {
                             ) : (
                               <>
                                 <Upload className="w-6 h-6 mr-2" />
-                                資料をアップロードして自動入力
+                                資料をアップロードして自動入力（{formData.sourceDocuments.length}/5）
                               </>
                             )}
                           </Button>
-                          {formData.sourceDocument && (
-                            <div className="mt-2 flex items-center gap-2">
-                              <span className="text-sm text-gray-600">
-                                {formData.sourceDocument.name}
-                              </span>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={removeSourceDocument}
-                              >
-                                <X className="w-4 h-4" />
-                              </Button>
+                          {formData.sourceDocuments.length > 0 && (
+                            <div className="mt-4 space-y-2">
+                              {formData.sourceDocuments.map((document, index) => (
+                                <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 rounded border">
+                                  <FileText className="w-4 h-4 text-blue-600" />
+                                  <span className="text-sm text-gray-600 flex-1">
+                                    {document.name}
+                                  </span>
+                                  <span className="text-xs text-gray-400">
+                                    {(document.size / 1024 / 1024).toFixed(1)}MB
+                                  </span>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeSourceDocument(index)}
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              ))}
                             </div>
                           )}
                         </div>

@@ -28,6 +28,7 @@ interface PressReleaseData {
     targetUser: string;
     title: string;
     website?: string;
+    sourceDocuments?: File[];
 }
 
 // PDF生成APIを呼び出す関数
@@ -47,6 +48,7 @@ export async function generatePDF(data: PressReleaseData): Promise<Blob> {
         const curatedData = { ...data };
         delete curatedData.images;
         delete curatedData.logo;
+        delete curatedData.sourceDocuments;
 
         body.append("data", JSON.stringify(curatedData));
 
