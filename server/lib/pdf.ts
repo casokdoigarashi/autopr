@@ -266,6 +266,13 @@ function splitJapaneseStringAdvanced(
 
   return result;
 }
+function splitStringAtLength(text: string, maxLength: number): string[] {
+  if (!text || maxLength <= 0) {
+    return [];
+  }
+
+  return text.match(new RegExp(`.{1,${maxLength}}`, "g")) as string[];
+}
 
 async function insertImage({
   doc,
@@ -362,7 +369,7 @@ function resizeTextToFitWidth(
     maxChars,
   });
 
-  const lines = splitJapaneseStringAdvanced(text, maxChars);
+  const lines = splitStringAtLength(text, maxChars);
 
   // Check if all lines fit within maxWidth
   // If not, we need to restart the splitting process by reducing maxChars
@@ -657,6 +664,7 @@ async function writeFieldFromData({
     regularfont,
     boldFont,
     text: data.overview,
+    maxWidth: width - MARGIN * 2,
     lineHeight: 1.2,
   });
   // 背景・開発経緯・タイトル
@@ -1222,7 +1230,7 @@ export async function generatePDF(
   pdfDoc.setSubject("Press Release Document");
   pdfDoc.setProducer("");
   pdfDoc.setCreator("Press Release Generator");
-  
+
   try {
     const currentDate = new Date();
     if (!isNaN(currentDate.getTime())) {
