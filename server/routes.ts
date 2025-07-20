@@ -223,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pricing: z.string().optional(),
           productDetails: z.string(),
           productServiceName: z.string().optional(),
-          releaseDate: z.string(),
+          releaseDate: z.string().date(),
           releaseSchedule: z.string().optional(),
           representative: z.string().optional(),
           salesChannel: z.string().optional(),
