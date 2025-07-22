@@ -84,6 +84,14 @@ This is a full-stack web application for creating press releases using AI assist
 - **Frontend**: Vite builds to `/dist/public` directory
 - **Backend**: esbuild bundles server code to `/dist/index.js`
 - **Static Serving**: Express serves built frontend assets in production
+- **Deployment Fix**: Custom script copies files from `dist/public` to `dist` for Replit deployment compatibility
+
+### Deployment Process
+1. Run `npm run build` to create production assets
+2. Run `node scripts/build-for-deployment.js` to prepare files for Replit deployment
+3. Deploy using Replit's deployment system
+
+The deployment script (`scripts/build-for-deployment.js`) automatically copies all files from `dist/public` to `dist` directory, resolving the conflict between Vite's output structure and Replit's expected file layout.
 
 ### Environment Configuration
 - **Development**: Hot reload with Vite middleware
@@ -103,6 +111,7 @@ This is a full-stack web application for creating press releases using AI assist
 - July 10, 2025. Added genre conversion feature with 18 specialized categories including News, Business, Technology, Lifestyle, Fashion, Food, Health, Education, Entertainment, Sports, Travel, Art, Family, Interior, Automotive, Pet, Environment, and Finance
 - July 11, 2025. Major PDF generation system overhaul: moved to server-side PDF creation with dedicated API endpoint, added professional fonts and templates, enhanced upload system with memory-based handling, expanded contact fields, and reorganized template structure
 - July 18, 2025. Fixed critical server startup issues: resolved "Invalid time value" error in PDF generation by adding proper date validation, fixed JSON.parse error in error handling that was causing server crashes
+- July 22, 2025. Fixed deployment issue: created `scripts/build-for-deployment.js` to copy files from `dist/public` to `dist` directory, resolving Replit deployment configuration conflict where Vite builds to `dist/public` but deployment expects files directly in `dist`
 
 ## User Preferences
 
