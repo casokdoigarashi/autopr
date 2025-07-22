@@ -68,3 +68,30 @@ export async function generatePDF(data: PressReleaseData): Promise<Blob> {
         throw new Error("Failed to generate PDF");
     }
 }
+
+export async function generateText(data: PressReleaseData): Promise<Blob> {
+    try {
+        const curatedData = { ...data };
+        delete curatedData.images;
+        delete curatedData.logo;
+        delete curatedData.sourceDocuments;
+
+        const res = await fetch("/api/press-releases/text", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(curatedData),
+        });
+
+        if (!res.ok) {
+            throw new Error(`Failed to generate text: ${res.statusText}`);
+        }
+
+        const blob = await res.blob();
+        return blob;
+    } catch (error) {
+        console.error("Error generating text:", error);
+        throw new Error("Failed to generate text");
+    }
+}

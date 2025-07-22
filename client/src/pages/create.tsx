@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { generatePDF } from "@/lib/pdf-generator";
+import { generatePDF, generateText } from "@/lib/pdf-generator";
 import { generateAIContent } from "@/lib/ai-service";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -494,7 +494,7 @@ export default function CreatePage() {
     }
   };
 
-  const generateDocumentOutput = async () => {
+  const generateTextOutput = async () => {
     if (!formData.title || !formData.company) {
       toast({
         title: "入力エラー",
@@ -505,33 +505,17 @@ export default function CreatePage() {
     }
 
     try {
-      // const logoBase64 = formData.logo ? await fileToBase64(formData.logo) : '';
-      const imageBase64s = formData.images
-        ? await Promise.all(formData.images.map((file) => fileToBase64(file)))
-        : [];
-
-      // Generate DOCX-compatible HTML content with embedded images
-      const docxContent = generateDocument(formData, imageBase64s);
-
-      const element = document.createElement("a");
-      const file = new Blob([docxContent], {
-        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      });
-      element.href = URL.createObjectURL(file);
-      element.download = `${formData.title || "プレスリリース"}.docx`;
-      document.body.appendChild(element);
-      element.click();
-      document.body.removeChild(element);
-
+      const textBlob = await generateText(formData);
+      saveAs(textBlob, `${formData.title || "プレスリリース"}.txt`);
       toast({
-        title: "DOCX出力完了",
-        description: "プレスリリースのDOCXドキュメントをダウンロードしました。",
+        title: "テキスト出力完了",
+        description: "プレスリリースのテキストファイルを生成しました。",
       });
     } catch (error) {
-      console.error("Document generation error:", error);
+      console.error("Text generation error:", error);
       toast({
-        title: "生成エラー",
-        description: "ドキュメントの生成に失敗しました。",
+        title: "テキスト生成エラー",
+        description: "テキストの生成に失敗しました。",
         variant: "destructive",
       });
     }
@@ -2123,12 +2107,12 @@ export default function CreatePage() {
                   PDF出力
                 </Button>
                 <Button
-                  onClick={generateDocumentOutput}
+                  onClick={generateTextOutput}
                   variant="secondary"
                   className="w-full"
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  DOCX出力
+                  テキスト出力
                 </Button>
               </CardContent>
             </Card>

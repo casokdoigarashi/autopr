@@ -14,6 +14,7 @@ import fs from "fs";
 import * as XLSX from "xlsx";
 import mammoth from "mammoth";
 import { generatePDF } from "./lib/pdf";
+import { generateTextOutput } from "./lib/text-generator";
 // PDF text extraction using dynamic import
 async function loadPdfExtraction() {
   try {
@@ -1220,6 +1221,59 @@ ${validatedData.message}
       res
         .status(400)
         .json({ message: "Invalid contact form data", error: errorMessage });
+    }
+  });
+
+  // テキスト出力エンドポイント
+  app.post("/api/press-releases/text", async (req, res) => {
+    try {
+      const textSchema = z.object({
+        background: z.string(),
+        businessDescription: z.string(),
+        company: z.string(),
+        companyAddress: z.string().optional(),
+        companyFax: z.string().optional(),
+        companyOverview: z.string(),
+        companyPhone: z.string().optional(),
+        contactAddress: z.string(),
+        contactDepartment: z.string(),
+        contactEmail: z.string(),
+        contactFax: z.string(),
+        contactPerson: z.string(),
+        contactPhone: z.string(),
+        establishedDate: z.string().optional(),
+        features: z.string(),
+        overview: z.string(),
+        pricing: z.string().optional(),
+        productDetails: z.string(),
+        productServiceName: z.string().optional(),
+        releaseDate: z.string(),
+        releaseSchedule: z.string().optional(),
+        representative: z.string().optional(),
+        salesChannel: z.string().optional(),
+        specifications: z.string().optional(),
+        targetUser: z.string(),
+        title: z.string(),
+        website: z.string().optional(),
+      });
+
+      const validatedData = textSchema.parse(req.body);
+
+      const textOutput = generateTextOutput(validatedData);
+
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${encodeURIComponent(validatedData.title || "プレスリリース")}.txt"`,
+      );
+      res.send(textOutput);
+    } catch (error) {
+      console.error("Text generation error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      res.status(500).json({
+        message: "テキスト生成に失敗しました",
+        error: errorMessage,
+      });
     }
   });
 
