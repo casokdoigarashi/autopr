@@ -442,15 +442,15 @@ export default function CreatePage() {
       if (result.content) {
         setFormData((prev) => ({ ...prev, [fieldName]: result.content }));
         toast({
-          title: "AI生成完了",
-          description: `${fieldName}の内容を生成しました。`,
+          title: "AI調整完了",
+          description: `${fieldName}の内容を調整しました。`,
         });
       }
     } catch (error) {
       console.error("Field generation error:", error);
       toast({
-        title: "生成エラー",
-        description: "AI生成に失敗しました。再度お試しください。",
+        title: "調整エラー",
+        description: "AI調整に失敗しました。再度お試しください。",
         variant: "destructive",
       });
     } finally {
@@ -1369,12 +1369,12 @@ export default function CreatePage() {
                                   {generatingField === fieldName ? (
                                     <>
                                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                      AI生成中...
+                                      AI調整中...
                                     </>
                                   ) : (
                                     <>
                                       <Sparkles className="w-4 h-4 mr-2" />
-                                      AIで自動生成
+                                      AIで自動調整
                                     </>
                                   )}
                                 </Button>

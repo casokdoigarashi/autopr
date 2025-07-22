@@ -366,64 +366,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let prompt = "";
 
       if (field) {
-        // 特定のフィールドの内容を生成
-        switch (field) {
-          case "overview":
-            prompt = `プレスリリースの概要を作成してください。
+        // 特定のフィールドの内容を調整
+        if (currentValue && currentValue.trim().length > 0) {
+          // 既存の内容がある場合は調整・改善する
+          switch (field) {
+            case "overview":
+              prompt = `以下の概要文章をより魅力的で読みやすく調整してください。
 会社名：${company}
 タイトル：${title}
 カテゴリ：${category || "一般"}
 対象媒体：${mediaType || "一般"}
-現在の内容：${currentValue || "なし"}
+現在の内容：${currentValue}
+
+${mediaStyleInstruction}
+
+以下の観点で内容を改善してください：
+- より具体的で分かりやすい表現に変更
+- 読者の興味を引く魅力的な表現を追加
+- 文章の流れを自然で読みやすく調整
+- 重要なポイントをより明確に強調
+
+元の内容の意味は保持しつつ、350-400文字程度でより良い表現に調整してください。`;
+              break;
+            case "background":
+              prompt = `以下の背景説明をより説得力があり分かりやすい内容に調整してください。
+会社名：${company}
+タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
+現在の内容：${currentValue}
+
+${mediaStyleInstruction}
+
+以下の観点で内容を改善してください：
+- 市場の状況やニーズをより具体的に表現
+- 開発の必然性を分かりやすく説明
+- 読者が納得できる論理的な流れに調整
+
+元の内容を基に、200-300文字程度でより説得力のある背景説明に調整してください。`;
+              break;
+            case "productDetails":
+              prompt = `以下の製品・サービス詳細をより具体的で魅力的な内容に調整してください。
+会社名：${company}
+タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
+現在の内容：${currentValue}
+
+${mediaStyleInstruction}
+
+以下の観点で内容を改善してください：
+- より具体的で詳細な説明を追加
+- 技術的特徴をより分かりやすく表現
+- 利用者にとってのメリットを明確化
+- 他製品との差別化ポイントを強調
+
+元の内容を基に、280-300文字程度でより魅力的で具体的な説明に調整してください。`;
+              break;
+            case "features":
+              prompt = `以下の特徴・強みをより印象的で分かりやすい内容に調整してください。
+会社名：${company}
+タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
+現在の内容：${currentValue}
+
+${mediaStyleInstruction}
+
+以下の観点で内容を改善してください：
+- 各特徴をより具体的で印象的に表現
+- 利用者にとってのメリットを明確化
+- 競合優位性をより強調
+- 読者が覚えやすい魅力的な表現に変更
+
+元の内容を基に、より魅力的で印象的な特徴説明に調整してください。`;
+              break;
+            default:
+              prompt = `以下の「${field}」の内容をより良い表現に調整してください：
+会社名：${company}
+タイトル：${title}
+現在の内容：${currentValue}
+
+元の内容の意味を保持しつつ、より分かりやすく魅力的な表現に調整してください。文章の流れを自然にし、読者にとって価値のある情報として伝わるよう改善してください。`;
+          }
+        } else {
+          // 既存の内容がない場合は新規生成
+          switch (field) {
+            case "overview":
+              prompt = `プレスリリースの概要を作成してください。
+会社名：${company}
+タイトル：${title}
+カテゴリ：${category || "一般"}
+対象媒体：${mediaType || "一般"}
 
 ${mediaStyleInstruction}
 
 350-400文字程度で、製品・サービスの価値提案、ターゲットユーザー、主要機能・特徴を含む詳細で魅力的な概要を日本語で作成してください。読者の関心を引きつつ、具体的な情報を盛り込んでください。`;
-            break;
-          case "background":
-            prompt = `プレスリリースの背景を作成してください。
+              break;
+            case "background":
+              prompt = `プレスリリースの背景を作成してください。
 会社名：${company}
 タイトル：${title}
 カテゴリ：${category || "一般"}
 対象媒体：${mediaType || "一般"}
-現在の内容：${currentValue || "なし"}
 
 ${mediaStyleInstruction}
 
 この製品・サービスが開発された背景や市場の状況について、200-300文字程度で日本語で説明してください。`;
-            break;
-          case "productDetails":
-            prompt = `製品・サービス詳細を作成してください。
+              break;
+            case "productDetails":
+              prompt = `製品・サービス詳細を作成してください。
 会社名：${company}
 タイトル：${title}
 カテゴリ：${category || "一般"}
 対象媒体：${mediaType || "一般"}
-現在の内容：${currentValue || "なし"}
 
 ${mediaStyleInstruction}
 
 製品・サービスの具体的な内容、技術仕様、機能、使用方法、導入効果について、280-300文字程度で日本語で詳しく説明してください。技術的な特徴や独自性も含めて具体的に記述してください。`;
-            break;
-          case "features":
-            prompt = `特徴・強みを作成してください。
+              break;
+            case "features":
+              prompt = `特徴・強みを作成してください。
 会社名：${company}
 タイトル：${title}
 カテゴリ：${category || "一般"}
 対象媒体：${mediaType || "一般"}
-現在の内容：${currentValue || "なし"}
 
 ${mediaStyleInstruction}
 
 製品・サービスの主要な特徴や競合優位性について、箇条書きまたは段落形式で日本語で説明してください。`;
-            break;
-          default:
-            prompt = `以下の項目について適切な内容を生成してください：
+              break;
+            default:
+              prompt = `以下の項目について適切な内容を生成してください：
 項目：${field}
 会社名：${company}
 タイトル：${title}
-現在の内容：${currentValue || "なし"}
 
 適切で具体的な内容を日本語で作成してください。`;
+          }
         }
       } else {
         // 全体のプレスリリース生成
