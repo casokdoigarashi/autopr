@@ -338,7 +338,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .json({ message: "Title and company are required" });
       }
 
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
 
       // 媒体別の文章スタイル指示を生成
       const getMediaStyleInstruction = (mediaType: string): string => {
@@ -548,7 +548,7 @@ ${mediaStyleInstruction}
         });
       }
 
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
 
       // ジャンル別最適化プロンプト
       const genrePrompts = {
@@ -766,7 +766,7 @@ ${genreInstruction}
           .json({ message: "Document content is required" });
       }
 
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
 
       const prompt = `あなたはプロのライター兼編集者です。以下の文書からプレスリリースに必要な情報を抽出し、魅力的な文章を生成してください。
 
@@ -1232,7 +1232,7 @@ JSON形式のみで回答してください。`;
       // Use Gemini Vision API to extract text from PDF
       const base64Data = file.buffer.toString("base64");
 
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
 
       const result = await model.generateContent([
         {
