@@ -26,7 +26,7 @@ async function loadPdfExtraction() {
   }
 }
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY!);
 
 // PDF text extraction function using pdf-extraction
 async function extractPdfText(pdfBuffer: Buffer): Promise<string> {
