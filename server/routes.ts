@@ -768,18 +768,25 @@ ${genreInstruction}
 
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-      const prompt = `あなたは世界一の編集・ライターです。情緒的でわかりやすくキャッチーで、ウェブやSNSで拡散されやすいタイトルや文章を書いてください。
+      const prompt = `あなたはプロのライター兼編集者です。以下の文書からプレスリリースに必要な情報を抽出し、魅力的な文章を生成してください。
 
-以下の文書を分析し、プレスリリース作成に必要な情報を抽出してください。
-
-文書内容：
+【文書内容】
 ${content}
 
-以下のフィールドに該当する情報を抽出してください：
+【抽出と生成の指示】
+上記の文書を分析し、以下のJSON形式で情報を抽出・生成してください。
+
+1. 文書に明記されている情報（会社名、製品名、日付など）は正確に抽出する
+2. 文書の内容から、魅力的でキャッチーなタイトルや説明文を生成する
+3. 指定された文字数の範囲内で、情緒的でわかりやすく、SNSで拡散されやすい文章を書く
+4. 情報がない項目は空文字""にする
+5. 必ず有効なJSON形式で回答する（JSONの前後に説明文を入れない）
+
+【出力形式】
 {
-  "category": "製品・サービスの種別",
-  "title": "見出し（60文字程度のメインタイトル）",
-  "subtitle": "サブタイトル（100文字程度の補足説明）",
+  "category": "文書の内容から適切なカテゴリを判断（新製品/新サービス/イベント/業務提携/人事/調査レポート/キャンペーン/その他）",
+  "title": "60文字程度の魅力的なメインタイトル",
+  "subtitle": "100文字程度の補足説明",
   "company": "会社名",
   "department": "部署名",
   "representative": "代表者名",
@@ -787,26 +794,24 @@ ${content}
   "website": "ウェブサイトURL",
   "releaseDate": "リリース日（YYYY-MM-DD形式）",
   "productServiceName": "製品・サービス名",
-  "overview": "summary（350-400文字程度の詳細な要約）",
-  "background": "全体概要（200-300文字程度の詳細説明）",
-  "targetUser": "ターゲット・市場について（150文字程度）",
-  "features": "特徴について3つ（300文字程度、配列ではなくて、文字列）",
-  "productDetails": "製品概要（280-300文字程度の詳細な説明）",
+  "overview": "350-400文字程度の詳細な要約（製品・サービスの魅力を伝える）",
+  "background": "200-300文字程度の背景説明（なぜこの製品・サービスが必要なのか）",
+  "targetUser": "150文字程度のターゲット・市場の説明",
+  "features": "300文字程度の特徴説明（3つの特徴を1つの文字列として記述）",
+  "productDetails": "280-300文字程度の製品概要の詳細説明",
   "specifications": "仕様・スペック",
   "pricing": "価格設定",
   "salesChannel": "販売チャネル",
-  "companyOverview": "会社概要（200文字程度）",
-  "businessDescription": "ブランド説明（200文字程度）",
-  "contactPerson": "お問い合わせ担当者",
-  "contactDepartment": "お問い合わせ部署",
+  "companyOverview": "200文字程度の会社概要",
+  "businessDescription": "200文字程度のブランド説明",
+  "contactPerson": "お問い合わせ担当者名",
+  "contactDepartment": "お問い合わせ部署名",
   "contactPhone": "お問い合わせ電話番号",
   "contactEmail": "お問い合わせメールアドレス",
   "contactAddress": "お問い合わせ住所"
 }
 
-該当する情報がない場合は空文字""にしてください。
-特徴については必ず配列形式で3つの要素を含めてください。
-有効なJSONフォーマットでのみ回答してください。`;
+JSON形式のみで回答してください。`;
 
       const result = await model.generateContent(prompt);
       const response = await result.response;
