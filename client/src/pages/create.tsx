@@ -857,9 +857,12 @@ export default function CreatePage() {
   const extractDataFromDocument = async (file: File) => {
     try {
       setExtracting(true);
+      console.log(`資料解析開始: ${file.name}`);
       const text = await readFileAsText(file);
+      console.log(`テキスト抽出完了: ${text.length}文字`);
 
       if (!text || text.trim().length < 5) {
+        console.log("テキストが短すぎます");
         toast({
           title: "ファイル読み込み完了",
           description: `${file.name}をアップロードしました。手動で各項目を入力してください。`,
@@ -867,10 +870,19 @@ export default function CreatePage() {
         return;
       }
 
+      console.log("AI解析APIに送信中...");
       const response = await apiRequest("POST", "/api/ai/analyze-document", {
         content: text,
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("API error response:", errorText);
+        throw new Error(`API error: ${response.status} - ${errorText}`);
+      }
+      
       const result = await response.json();
+      console.log("AI解析結果:", result);
 
       if (result.extractedData) {
         // 空でないフィールドのみを更新、ただし既存のカテゴリは保持
@@ -880,6 +892,8 @@ export default function CreatePage() {
               value && (typeof value === "string" ? value.trim() !== "" : true),
           ),
         );
+
+        console.log("抽出されたデータ項目数:", Object.keys(nonEmptyData).length);
 
         if (Object.keys(nonEmptyData).length > 0) {
           setFormData((prev) => ({
@@ -901,6 +915,7 @@ export default function CreatePage() {
           });
         }
       } else {
+        console.log("extractedDataがありません");
         toast({
           title: "ファイル処理完了",
           description:
@@ -910,8 +925,9 @@ export default function CreatePage() {
     } catch (error) {
       console.error("Document extraction error:", error);
       toast({
-        title: "ファイル処理完了",
-        description: `${file.name}をアップロードしました。手動で各項目を入力してください。`,
+        title: "AI解析エラー",
+        description: `エラーが発生しました: ${error instanceof Error ? error.message : "不明なエラー"}`,
+        variant: "destructive",
       });
     } finally {
       setExtracting(false);

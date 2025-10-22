@@ -760,12 +760,17 @@ ${genreInstruction}
     try {
       const { content } = req.body;
 
+      console.log("=== AI解析API呼び出し ===");
+      console.log("Content length:", content?.length || 0);
+
       if (!content) {
+        console.log("エラー: コンテンツがありません");
         return res
           .status(400)
           .json({ message: "Document content is required" });
       }
 
+      console.log("Gemini APIに送信中...");
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
 
       const prompt = `あなたはプロのライター兼編集者です。以下の文書からプレスリリースに必要な情報を抽出し、魅力的な文章を生成してください。
